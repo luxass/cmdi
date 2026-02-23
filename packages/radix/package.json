@@ -22,6 +22,9 @@
   "dependencies": {
     "@cmdi/core": "workspace:*"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "devDependencies": {
     "@radix-ui/react-dialog": "catalog:ui",
     "@types/react": "catalog:react",

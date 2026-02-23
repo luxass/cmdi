@@ -9,7 +9,7 @@
     "preview": "vitepress preview"
   },
   "devDependencies": {
-    "vitepress": "^1.5.0",
-    "typescript": "catalog:repo"
+    "typescript": "catalog:repo",
+    "vitepress": "^1.6.4"
   }
 }

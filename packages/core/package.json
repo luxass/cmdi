@@ -5,6 +5,9 @@
   "files": [
     "dist"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "exports": {
     ".": {
@@ -19,11 +22,11 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "happy-dom": "catalog:testing",
+    "@testing-library/dom": "catalog:testing",
+    "@testing-library/react": "catalog:testing",
     "@types/react": "catalog:react",
     "@types/react-dom": "catalog:react",
-    "@testing-library/react": "catalog:testing",
-    "@testing-library/dom": "catalog:testing",
+    "happy-dom": "catalog:testing",
     "react": "catalog:react",
     "react-dom": "catalog:react",
     "tsdown": "catalog:build",

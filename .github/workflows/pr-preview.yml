@@ -69,4 +69,4 @@ jobs:
 
       - name: publish packages
         run: |
-          pnpm dlx pkg-pr-new publish --pnpm --compact 'packages/'
+          pnpm dlx pkg-pr-new publish --pnpm --compact 'packages/*'

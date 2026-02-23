@@ -7,8 +7,8 @@ catalogs:
   repo:
     typescript: ^5.9.3
     turbo: ^2.8.10
-    oxlint: ^1.49.0
-    oxfmt: ^0.34.0
+    oxlint: ^1.50.0
+    oxfmt: ^0.35.0
 
   react:
     react: ^19.2.4
@@ -21,7 +21,7 @@ catalogs:
 
   testing:
     vitest: ^4.0.18
-    happy-dom: ^20.6.3
+    happy-dom: ^20.7.0
     jsdom: ^28.1.0
     "@testing-library/react": ^16.3.2
     "@testing-library/dom": ^10.4.1

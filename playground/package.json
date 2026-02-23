@@ -14,11 +14,11 @@
   "dependencies": {
     "@cmdi/base-ui": "workspace:*",
     "@cmdi/radix": "workspace:*",
-    "@tailwindcss/vite": "^4.2.0",
+    "@tailwindcss/vite": "^4.2.1",
     "@tanstack/react-devtools": "^0.9.6",
-    "@tanstack/react-router": "^1.161.3",
-    "@tanstack/react-router-devtools": "^1.161.3",
-    "@tanstack/router-plugin": "^1.161.3",
+    "@tanstack/react-router": "^1.162.6",
+    "@tanstack/react-router-devtools": "^1.162.6",
+    "@tanstack/router-plugin": "^1.162.6",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^0.575.0",
@@ -26,7 +26,7 @@
     "react": "catalog:react",
     "react-dom": "catalog:react",
     "tailwind-merge": "^3.5.0",
-    "tailwindcss": "^4.2.0"
+    "tailwindcss": "^4.2.1"
   },
   "devDependencies": {
     "@tanstack/devtools-vite": "^0.5.1",

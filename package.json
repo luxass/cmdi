@@ -1,0 +1,31 @@
+{
+  "name": "cmdi-monorepo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "test": "vitest run",
+    "typecheck": "turbo run typecheck",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "docs:dev": "pnpm -C docs dev",
+    "docs:build": "pnpm -C docs build",
+    "docs:preview": "pnpm -C docs preview"
+  },
+  "devDependencies": {
+    "happy-dom": "catalog:testing",
+    "jsdom": "catalog:testing",
+    "oxfmt": "catalog:repo",
+    "oxlint": "catalog:repo",
+    "turbo": "catalog:repo",
+    "typescript": "catalog:repo",
+    "vitest": "catalog:testing"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "packageManager": "pnpm@10.30.1"
+}

@@ -1,0 +1,35 @@
+packages:
+  - "packages/*"
+  - playground
+  - docs
+
+catalogs:
+  repo:
+    typescript: ^5.9.3
+    turbo: ^2.8.10
+    oxlint: ^1.49.0
+    oxfmt: ^0.34.0
+
+  react:
+    react: ^19.2.4
+    react-dom: ^19.2.4
+    "@types/react": ^19.2.14
+    "@types/react-dom": ^19.2.3
+
+  build:
+    tsdown: ^0.20.3
+
+  testing:
+    vitest: ^4.0.18
+    happy-dom: ^20.6.3
+    jsdom: ^28.1.0
+    "@testing-library/react": ^16.3.2
+    "@testing-library/dom": ^10.4.1
+
+  ui:
+    "@radix-ui/react-menu": ^2.1.16
+    "@radix-ui/react-dialog": ^1.1.15
+    "@base-ui/react": ^1.2.0
+
+preferWorkspacePackages: true
+strictPeerDependencies: true

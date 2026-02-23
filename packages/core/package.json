@@ -1,0 +1,37 @@
+{
+  "name": "@cmdi/core",
+  "version": "0.0.0",
+  "description": "Core state management and logic for cmdi command palettes",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "happy-dom": "catalog:testing",
+    "@types/react": "catalog:react",
+    "@types/react-dom": "catalog:react",
+    "@testing-library/react": "catalog:testing",
+    "@testing-library/dom": "catalog:testing",
+    "react": "catalog:react",
+    "react-dom": "catalog:react",
+    "tsdown": "catalog:build",
+    "typescript": "catalog:repo",
+    "vitest": "catalog:testing"
+  },
+  "peerDependencies": {
+    "react": "catalog:react",
+    "react-dom": "catalog:react"
+  }
+}

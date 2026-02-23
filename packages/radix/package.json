@@ -1,0 +1,40 @@
+{
+  "name": "@cmdi/radix",
+  "version": "0.0.0",
+  "description": "Radix UI adapter for cmdi command palettes",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@cmdi/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@radix-ui/react-dialog": "catalog:ui",
+    "@types/react": "catalog:react",
+    "@types/react-dom": "catalog:react",
+    "react": "catalog:react",
+    "react-dom": "catalog:react",
+    "tsdown": "catalog:build",
+    "typescript": "catalog:repo",
+    "vitest": "catalog:testing"
+  },
+  "peerDependencies": {
+    "@radix-ui/react-dialog": "catalog:ui",
+    "react": "catalog:react",
+    "react-dom": "catalog:react"
+  }
+}

@@ -36,14 +36,9 @@ export function createCommandStore(options: CommandStoreOptions = {}): CommandSt
     return fuzzySearch(items, search, filter);
   }
 
-  function computeSelectedId(
-    filteredIds: string[],
-    currentSelectedId: string | null,
-  ): string | null {
+  function computeSelectedId(filteredIds: string[], current: string | null): string | null {
     if (filteredIds.length === 0) return null;
-    if (currentSelectedId !== null && filteredIds.includes(currentSelectedId)) {
-      return currentSelectedId;
-    }
+    if (current !== null && filteredIds.includes(current)) return current;
     return filteredIds[0];
   }
 
@@ -86,7 +81,6 @@ export function createCommandStore(options: CommandStoreOptions = {}): CommandSt
 
       const currentIndex = selectedId ? filteredIds.indexOf(selectedId) : -1;
       let nextIndex = currentIndex + 1;
-
       if (nextIndex >= filteredIds.length) {
         nextIndex = loop ? 0 : currentIndex;
       }
@@ -103,7 +97,6 @@ export function createCommandStore(options: CommandStoreOptions = {}): CommandSt
 
       const currentIndex = selectedId ? filteredIds.indexOf(selectedId) : 0;
       let prevIndex = currentIndex - 1;
-
       if (prevIndex < 0) {
         prevIndex = loop ? filteredIds.length - 1 : 0;
       }
@@ -129,24 +122,14 @@ export function createCommandStore(options: CommandStoreOptions = {}): CommandSt
 
     unregisterItem(id: string) {
       if (!state.items.has(id)) return;
-
       const newItems = new Map(state.items);
       newItems.delete(id);
       const filteredIds = computeFilteredIds(newItems, state.search);
-
-      // If the removed item was selected, pick the next best
       let selectedId = state.selectedId;
       if (selectedId === id) {
-        const remaining = filteredIds.filter((fid) => fid !== id);
-        selectedId = remaining[0] ?? null;
+        selectedId = filteredIds[0] ?? null;
       }
-
-      state = {
-        ...state,
-        items: newItems,
-        filteredIds,
-        selectedId,
-      };
+      state = { ...state, items: newItems, filteredIds, selectedId };
       emit();
     },
 

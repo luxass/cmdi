@@ -1,7 +1,6 @@
 import * as React from "react";
 import { useStore, useCommandItem, useCommandState } from "./context";
 
-// Command Input
 export interface CommandInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   placeholder?: string;
 }
@@ -45,7 +44,6 @@ export function CommandInput({
   );
 }
 
-// Command List
 export interface CommandListProps {
   children: React.ReactNode;
   className?: string;
@@ -56,7 +54,6 @@ export function CommandList({ children, className }: CommandListProps) {
   const actions = useCommandState((state) => state.actions);
   const listRef = React.useRef<HTMLDivElement>(null);
 
-  // Scroll selected item into view outside the React render cycle
   React.useEffect(() => {
     let lastSelectedId: string | null = null;
 
@@ -97,7 +94,6 @@ export function CommandList({ children, className }: CommandListProps) {
   );
 }
 
-// Command Item
 export interface CommandItemProps {
   children: React.ReactNode;
   value: string;
@@ -146,7 +142,6 @@ export function CommandItem({
   );
 }
 
-// Command Group
 export interface CommandGroupProps {
   children: React.ReactNode;
   heading?: string;
@@ -163,7 +158,6 @@ export function CommandGroup({ children, heading, className, forceMount }: Comma
   );
 }
 
-// Command Empty
 export interface CommandEmptyProps {
   children?: React.ReactNode;
   className?: string;
@@ -184,7 +178,6 @@ export function CommandEmpty({
   );
 }
 
-// Command Separator
 export interface CommandSeparatorProps {
   className?: string;
 }
@@ -193,7 +186,6 @@ export function CommandSeparator({ className }: CommandSeparatorProps) {
   return <div cmd-separator="" className={className} role="separator" />;
 }
 
-// Command Loading
 export interface CommandLoadingProps {
   children?: React.ReactNode;
   className?: string;

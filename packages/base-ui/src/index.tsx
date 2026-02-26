@@ -15,7 +15,6 @@ import {
 } from "@cmdi/core";
 import type { CommandProviderProps, CommandStoreOptions } from "@cmdi/core";
 
-// Command Root
 interface CommandProps {
   children: React.ReactNode;
   className?: string;
@@ -30,7 +29,6 @@ function CommandRoot({ children, className, store }: CommandProps) {
   );
 }
 
-// Command Dialog — Base UI specific
 interface CommandDialogProps {
   children: React.ReactNode;
   className?: string;
@@ -82,7 +80,6 @@ function CommandDialog({
   );
 }
 
-// Composed Command object
 export const Command = Object.assign(CommandRoot, {
   Dialog: CommandDialog,
   Input: CommandInput,
@@ -94,7 +91,6 @@ export const Command = Object.assign(CommandRoot, {
   Loading: CommandLoading,
 });
 
-// Factory for creating a palette instance bound to a single store
 export function createCommandPalette(options?: CommandStoreOptions) {
   const store = createCommandStore(options);
   const usePaletteActions = createPaletteActionsHook(store);
@@ -121,7 +117,6 @@ export function createCommandPalette(options?: CommandStoreOptions) {
   return { Command: PaletteCommand, usePaletteActions };
 }
 
-// Re-exports from core
 export {
   CommandRoot,
   CommandDialog,

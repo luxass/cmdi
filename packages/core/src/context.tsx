@@ -6,6 +6,7 @@ import {
   useCallback,
   useMemo,
   useEffect,
+  useRef,
 } from "react";
 import type {
   CommandAction,
@@ -13,26 +14,15 @@ import type {
   CommandItemData,
   CommandProviderProps,
   CommandState,
+  CommandStore,
 } from "./types";
 import { fuzzySearch } from "./search";
 
 export const CommandContext = createContext<CommandContextValue | null>(null);
 
-interface Store {
-  getState: () => CommandContextValue["state"];
-  setSearch: (value: string) => void;
-  selectItem: (id: string) => void;
-  selectNext: () => void;
-  selectPrev: () => void;
-  registerItem: (id: string, data: CommandItemData) => void;
-  unregisterItem: (id: string) => void;
-  setOpen: (open: boolean) => void;
-  setLoading: (loading: boolean) => void;
-  setActions: (actions: CommandAction[]) => void;
-  subscribe: (callback: () => void) => () => void;
-}
+type Store = CommandStore;
 
-function createCommandStore(
+export function createCommandStore(
   initialValue: string,
   filter?: (value: string, search: string, keywords?: string[]) => number,
   shouldFilter: boolean = true,
@@ -50,6 +40,8 @@ function createCommandStore(
     open: false,
     actions: [] as CommandAction[],
   };
+
+  const actionRegistry = new Map<string, CommandAction[]>();
 
   function updateFilteredIds() {
     if (!shouldFilter || state.search === "") {
@@ -159,8 +151,22 @@ function createCommandStore(
       emit();
     },
 
-    setActions(actions: CommandAction[]) {
-      state = { ...state, actions };
+    registerActions(id: string, actions: CommandAction[]) {
+      actionRegistry.set(id, actions);
+      state = {
+        ...state,
+        actions: Array.from(actionRegistry.values()).flat(),
+      };
+      emit();
+    },
+
+    unregisterActions(id: string) {
+      if (!actionRegistry.has(id)) return;
+      actionRegistry.delete(id);
+      state = {
+        ...state,
+        actions: Array.from(actionRegistry.values()).flat(),
+      };
       emit();
     },
   };
@@ -174,39 +180,21 @@ export function CommandProvider({
   value: controlledValue,
   onValueChange,
   loop = true,
+  store: providedStore,
 }: CommandProviderProps) {
   const store = useMemo(
-    () => createCommandStore(controlledValue ?? defaultValue, filter, shouldFilter, loop),
+    () => providedStore ?? createCommandStore(controlledValue ?? defaultValue, filter, shouldFilter, loop),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
 
-  // Subscribe to store changes
-  const state = useSyncExternalStore(
-    useCallback((callback) => store.subscribe(callback), [store]),
-    () => store.getState(),
-  );
-
-  const setSearch = useCallback(
-    (value: string) => {
-      store.setSearch(value);
-      onValueChange?.(value);
-    },
+  const contextValue = useMemo<CommandContextValue>(
+    () => ({
+      store,
+      onValueChange,
+    }),
     [store, onValueChange],
   );
-
-  const contextValue: CommandContextValue = {
-    state,
-    setSearch,
-    selectItem: store.selectItem,
-    selectNext: store.selectNext,
-    selectPrev: store.selectPrev,
-    registerItem: store.registerItem,
-    unregisterItem: store.unregisterItem,
-    setOpen: store.setOpen,
-    setLoading: store.setLoading,
-    setActions: store.setActions,
-  };
 
   return <CommandContext.Provider value={contextValue}>{children}</CommandContext.Provider>;
 }
@@ -220,8 +208,24 @@ export function useCommand() {
 }
 
 export function useCommandState<T>(selector: (state: CommandState) => T): T {
-  const { state } = useCommand();
-  return useMemo(() => selector(state), [state, selector]);
+  const { store } = useCommand();
+  const selectorRef = useRef(selector);
+  selectorRef.current = selector;
+
+  const lastRef = useRef<T>(selectorRef.current(store.getState()));
+
+  const getSnapshotWithCache = useCallback(() => {
+    const next = selectorRef.current(store.getState());
+    if (!Object.is(next, lastRef.current)) {
+      lastRef.current = next;
+    }
+    return lastRef.current;
+  }, [store]);
+
+  return useSyncExternalStore(
+    useCallback((callback) => store.subscribe(callback), [store]),
+    getSnapshotWithCache,
+  );
 }
 
 export function useCommandItem(
@@ -230,24 +234,27 @@ export function useCommandItem(
   disabled?: boolean,
   groupId?: string,
 ) {
-  const { registerItem, unregisterItem, state } = useCommand();
+  const { store } = useCommand();
   const id = useId();
+  const isSelected = useCommandState((current) => current.selectedId === id);
+  const isVisible = useCommandState((current) => current.filteredIds.includes(id));
 
   // Register item on mount, unregister on unmount
   useEffect(() => {
-    registerItem(id, { id, value, keywords, disabled, groupId });
-    return () => unregisterItem(id);
-  }, [id, value, keywords, disabled, groupId, registerItem, unregisterItem]);
+    store.registerItem(id, { id, value, keywords, disabled, groupId });
+    return () => store.unregisterItem(id);
+  }, [id, value, keywords, disabled, groupId, store]);
 
   return {
     id,
-    isSelected: state.selectedId === id,
-    isVisible: state.filteredIds.includes(id),
+    isSelected,
+    isVisible,
   };
 }
 
 export function useCommandActions(actions: CommandAction[]) {
-  const { setActions } = useCommand();
+  const { store } = useCommand();
+  const id = useId();
 
   useEffect(() => {
     for (const action of actions) {
@@ -262,10 +269,8 @@ export function useCommandActions(actions: CommandAction[]) {
       }
     }
 
-    setActions(actions);
+    store.registerActions(id, actions);
+  }, [actions, id, store]);
 
-    return () => {
-      setActions([]);
-    };
-  }, [actions, setActions]);
+  useEffect(() => () => store.unregisterActions(id), [id, store]);
 }

@@ -11,6 +11,18 @@ export interface CommandAction {
   label: string;
   action: () => void;
   icon?: React.ReactNode;
+  keywords?: string[];
+  disabled?: boolean;
+}
+
+export interface PaletteAction {
+  id: string;
+  name?: string;
+  label?: string;
+  keywords?: string[];
+  perform: () => void;
+  enabled?: boolean;
+  icon?: React.ReactNode;
 }
 
 export interface CommandState {
@@ -24,8 +36,8 @@ export interface CommandState {
   actions: CommandAction[];
 }
 
-export interface CommandContextValue {
-  state: CommandState;
+export interface CommandStore {
+  getState: () => CommandState;
   setSearch: (value: string) => void;
   selectItem: (id: string) => void;
   selectNext: () => void;
@@ -34,7 +46,14 @@ export interface CommandContextValue {
   unregisterItem: (id: string) => void;
   setOpen: (open: boolean) => void;
   setLoading: (loading: boolean) => void;
-  setActions: (actions: CommandAction[]) => void;
+  registerActions: (id: string, actions: CommandAction[]) => void;
+  unregisterActions: (id: string) => void;
+  subscribe: (callback: () => void) => () => void;
+}
+
+export interface CommandContextValue {
+  store: CommandStore;
+  onValueChange?: (value: string) => void;
 }
 
 export interface CommandProviderProps {
@@ -50,6 +69,7 @@ export interface CommandProviderProps {
   onOpenChange?: (open: boolean) => void;
   defaultOpen?: boolean;
   loading?: boolean;
+  store?: CommandStore;
 }
 
 export interface UseCommandItemOptions {

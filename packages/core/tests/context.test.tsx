@@ -82,7 +82,7 @@ describe("CommandProvider", () => {
 
     function Wrapper() {
       state = useCommandState((st) => st);
-      setSearch = useCommand().setSearch;
+      setSearch = useCommand().store.setSearch;
       return (
         <>
           <TestItem value="apple" testId="apple" />
@@ -142,7 +142,7 @@ describe("CommandProvider", () => {
 
     function Wrapper() {
       state = useCommandState((st) => st);
-      selectNext = useCommand().selectNext;
+      selectNext = useCommand().store.selectNext;
       return (
         <>
           <TestItem value="apple" testId="apple" />
@@ -178,8 +178,8 @@ describe("CommandProvider", () => {
 
     function Wrapper() {
       state = useCommandState((st) => st);
-      selectNext = useCommand().selectNext;
-      selectPrev = useCommand().selectPrev;
+      selectNext = useCommand().store.selectNext;
+      selectPrev = useCommand().store.selectPrev;
       return (
         <>
           <TestItem value="apple" testId="apple" />
@@ -221,7 +221,7 @@ describe("CommandProvider", () => {
 
     function Wrapper() {
       state = useCommandState((st) => st);
-      selectNext = useCommand().selectNext;
+      selectNext = useCommand().store.selectNext;
       return (
         <>
           <TestItem value="apple" testId="apple" />
@@ -262,7 +262,7 @@ describe("CommandProvider", () => {
 
     function Wrapper() {
       state = useCommandState((st) => st);
-      selectNext = useCommand().selectNext;
+      selectNext = useCommand().store.selectNext;
       return (
         <>
           <TestItem value="apple" testId="apple" />
@@ -303,7 +303,7 @@ describe("CommandProvider", () => {
     let setSearch: (value: string) => void;
 
     function Wrapper() {
-      setSearch = useCommand().setSearch;
+      setSearch = useCommand().store.setSearch;
       return null;
     }
 
@@ -331,7 +331,7 @@ describe("CommandProvider", () => {
 
     function Wrapper() {
       state = useCommandState((st) => st);
-      setSearch = useCommand().setSearch;
+      setSearch = useCommand().store.setSearch;
       return (
         <>
           <TestItem value="hello world" testId="hello" />

@@ -9,16 +9,20 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as RadixRouteImport } from './routes/radix'
-import { Route as BaseUiRouteImport } from './routes/base-ui'
+import { Route as RadixRouteRouteImport } from './routes/radix/route'
+import { Route as BaseUiRouteRouteImport } from './routes/base-ui/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as RadixIndexRouteImport } from './routes/radix/index'
+import { Route as BaseUiIndexRouteImport } from './routes/base-ui/index'
+import { Route as RadixExplorerRouteImport } from './routes/radix/explorer'
+import { Route as BaseUiExplorerRouteImport } from './routes/base-ui/explorer'
 
-const RadixRoute = RadixRouteImport.update({
+const RadixRouteRoute = RadixRouteRouteImport.update({
   id: '/radix',
   path: '/radix',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BaseUiRoute = BaseUiRouteImport.update({
+const BaseUiRouteRoute = BaseUiRouteRouteImport.update({
   id: '/base-ui',
   path: '/base-ui',
   getParentRoute: () => rootRouteImport,
@@ -28,35 +32,80 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RadixIndexRoute = RadixIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => RadixRouteRoute,
+} as any)
+const BaseUiIndexRoute = BaseUiIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => BaseUiRouteRoute,
+} as any)
+const RadixExplorerRoute = RadixExplorerRouteImport.update({
+  id: '/explorer',
+  path: '/explorer',
+  getParentRoute: () => RadixRouteRoute,
+} as any)
+const BaseUiExplorerRoute = BaseUiExplorerRouteImport.update({
+  id: '/explorer',
+  path: '/explorer',
+  getParentRoute: () => BaseUiRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/base-ui': typeof BaseUiRoute
-  '/radix': typeof RadixRoute
+  '/base-ui': typeof BaseUiRouteRouteWithChildren
+  '/radix': typeof RadixRouteRouteWithChildren
+  '/base-ui/explorer': typeof BaseUiExplorerRoute
+  '/radix/explorer': typeof RadixExplorerRoute
+  '/base-ui/': typeof BaseUiIndexRoute
+  '/radix/': typeof RadixIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/base-ui': typeof BaseUiRoute
-  '/radix': typeof RadixRoute
+  '/base-ui/explorer': typeof BaseUiExplorerRoute
+  '/radix/explorer': typeof RadixExplorerRoute
+  '/base-ui': typeof BaseUiIndexRoute
+  '/radix': typeof RadixIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/base-ui': typeof BaseUiRoute
-  '/radix': typeof RadixRoute
+  '/base-ui': typeof BaseUiRouteRouteWithChildren
+  '/radix': typeof RadixRouteRouteWithChildren
+  '/base-ui/explorer': typeof BaseUiExplorerRoute
+  '/radix/explorer': typeof RadixExplorerRoute
+  '/base-ui/': typeof BaseUiIndexRoute
+  '/radix/': typeof RadixIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/base-ui' | '/radix'
+  fullPaths:
+    | '/'
+    | '/base-ui'
+    | '/radix'
+    | '/base-ui/explorer'
+    | '/radix/explorer'
+    | '/base-ui/'
+    | '/radix/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/base-ui' | '/radix'
-  id: '__root__' | '/' | '/base-ui' | '/radix'
+  to: '/' | '/base-ui/explorer' | '/radix/explorer' | '/base-ui' | '/radix'
+  id:
+    | '__root__'
+    | '/'
+    | '/base-ui'
+    | '/radix'
+    | '/base-ui/explorer'
+    | '/radix/explorer'
+    | '/base-ui/'
+    | '/radix/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  BaseUiRoute: typeof BaseUiRoute
-  RadixRoute: typeof RadixRoute
+  BaseUiRouteRoute: typeof BaseUiRouteRouteWithChildren
+  RadixRouteRoute: typeof RadixRouteRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -65,14 +114,14 @@ declare module '@tanstack/react-router' {
       id: '/radix'
       path: '/radix'
       fullPath: '/radix'
-      preLoaderRoute: typeof RadixRouteImport
+      preLoaderRoute: typeof RadixRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/base-ui': {
       id: '/base-ui'
       path: '/base-ui'
       fullPath: '/base-ui'
-      preLoaderRoute: typeof BaseUiRouteImport
+      preLoaderRoute: typeof BaseUiRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -82,13 +131,69 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/radix/': {
+      id: '/radix/'
+      path: '/'
+      fullPath: '/radix/'
+      preLoaderRoute: typeof RadixIndexRouteImport
+      parentRoute: typeof RadixRouteRoute
+    }
+    '/base-ui/': {
+      id: '/base-ui/'
+      path: '/'
+      fullPath: '/base-ui/'
+      preLoaderRoute: typeof BaseUiIndexRouteImport
+      parentRoute: typeof BaseUiRouteRoute
+    }
+    '/radix/explorer': {
+      id: '/radix/explorer'
+      path: '/explorer'
+      fullPath: '/radix/explorer'
+      preLoaderRoute: typeof RadixExplorerRouteImport
+      parentRoute: typeof RadixRouteRoute
+    }
+    '/base-ui/explorer': {
+      id: '/base-ui/explorer'
+      path: '/explorer'
+      fullPath: '/base-ui/explorer'
+      preLoaderRoute: typeof BaseUiExplorerRouteImport
+      parentRoute: typeof BaseUiRouteRoute
+    }
   }
 }
 
+interface BaseUiRouteRouteChildren {
+  BaseUiExplorerRoute: typeof BaseUiExplorerRoute
+  BaseUiIndexRoute: typeof BaseUiIndexRoute
+}
+
+const BaseUiRouteRouteChildren: BaseUiRouteRouteChildren = {
+  BaseUiExplorerRoute: BaseUiExplorerRoute,
+  BaseUiIndexRoute: BaseUiIndexRoute,
+}
+
+const BaseUiRouteRouteWithChildren = BaseUiRouteRoute._addFileChildren(
+  BaseUiRouteRouteChildren,
+)
+
+interface RadixRouteRouteChildren {
+  RadixExplorerRoute: typeof RadixExplorerRoute
+  RadixIndexRoute: typeof RadixIndexRoute
+}
+
+const RadixRouteRouteChildren: RadixRouteRouteChildren = {
+  RadixExplorerRoute: RadixExplorerRoute,
+  RadixIndexRoute: RadixIndexRoute,
+}
+
+const RadixRouteRouteWithChildren = RadixRouteRoute._addFileChildren(
+  RadixRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  BaseUiRoute: BaseUiRoute,
-  RadixRoute: RadixRoute,
+  BaseUiRouteRoute: BaseUiRouteRouteWithChildren,
+  RadixRouteRoute: RadixRouteRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

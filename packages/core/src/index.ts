@@ -7,6 +7,7 @@ export {
   useCommandItem,
   useCommandState,
   useCommandActions,
+  createCommandStore,
 } from "./context";
 export { useCommandShortcut, useCommandShortcutDefault } from "./shortcuts";
 export {

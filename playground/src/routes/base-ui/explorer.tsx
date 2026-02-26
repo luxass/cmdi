@@ -10,12 +10,11 @@ function RouteComponent() {
   usePaletteActions([
     {
       id: 'explore-base-ui',
-      name: 'Explore Base UI',
+      label: 'Explore Base UI',
       keywords: ['explore', 'search', 'find', 'discover', 'base ui'],
       perform: () => {
         alert('Exploring Base UI!')
       },
-      enabled: true
     }
   ])
 

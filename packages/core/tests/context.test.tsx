@@ -2,9 +2,9 @@ import { describe, it, expect, vi } from "vitest";
 import { render, act, waitFor } from "@testing-library/react";
 import {
   CommandProvider,
-  useCommand,
   useCommandItem,
   useCommandState,
+  createCommandStore,
 } from "../src/index.js";
 
 function TestItem({
@@ -29,14 +29,15 @@ function TestItem({
 describe("CommandProvider", () => {
   it("provides initial state", () => {
     let state: unknown;
-    
+    const store = createCommandStore();
+
     function TestComponent() {
       state = useCommandState((s) => s);
       return null;
     }
-    
+
     render(
-      <CommandProvider>
+      <CommandProvider store={store}>
         <TestComponent />
       </CommandProvider>
     );
@@ -44,7 +45,6 @@ describe("CommandProvider", () => {
     expect(state).toMatchObject({
       search: "",
       selectedId: null,
-      selectedValue: null,
       items: new Map(),
       filteredIds: [],
       loading: false,
@@ -54,7 +54,8 @@ describe("CommandProvider", () => {
 
   it("registers items automatically", async () => {
     let state: unknown;
-    
+    const store = createCommandStore();
+
     function TestComponent() {
       state = useCommandState((s) => s);
       return (
@@ -64,9 +65,9 @@ describe("CommandProvider", () => {
         </>
       );
     }
-    
+
     render(
-      <CommandProvider>
+      <CommandProvider store={store}>
         <TestComponent />
       </CommandProvider>
     );
@@ -78,11 +79,10 @@ describe("CommandProvider", () => {
 
   it("filters items based on search", async () => {
     let state: unknown;
-    let setSearch: (value: string) => void;
+    const store = createCommandStore();
 
     function Wrapper() {
       state = useCommandState((st) => st);
-      setSearch = useCommand().store.setSearch;
       return (
         <>
           <TestItem value="apple" testId="apple" />
@@ -92,7 +92,7 @@ describe("CommandProvider", () => {
     }
 
     render(
-      <CommandProvider>
+      <CommandProvider store={store}>
         <Wrapper />
       </CommandProvider>
     );
@@ -102,7 +102,7 @@ describe("CommandProvider", () => {
     });
 
     await act(async () => {
-      setSearch("app");
+      store.setSearch("app");
     });
 
     await waitFor(() => {
@@ -112,6 +112,7 @@ describe("CommandProvider", () => {
 
   it("auto-selects first item when items are registered", async () => {
     let state: unknown;
+    const store = createCommandStore();
 
     function Wrapper() {
       state = useCommandState((st) => st);
@@ -124,7 +125,7 @@ describe("CommandProvider", () => {
     }
 
     render(
-      <CommandProvider>
+      <CommandProvider store={store}>
         <Wrapper />
       </CommandProvider>
     );
@@ -138,11 +139,10 @@ describe("CommandProvider", () => {
 
   it("selects next item with selectNext", async () => {
     let state: unknown;
-    let selectNext: () => void;
+    const store = createCommandStore();
 
     function Wrapper() {
       state = useCommandState((st) => st);
-      selectNext = useCommand().store.selectNext;
       return (
         <>
           <TestItem value="apple" testId="apple" />
@@ -152,7 +152,7 @@ describe("CommandProvider", () => {
     }
 
     render(
-      <CommandProvider>
+      <CommandProvider store={store}>
         <Wrapper />
       </CommandProvider>
     );
@@ -165,7 +165,7 @@ describe("CommandProvider", () => {
     const filteredIds = (state as { filteredIds: string[] }).filteredIds;
 
     await act(async () => {
-      selectNext();
+      store.selectNext();
     });
 
     expect((state as { selectedId: string }).selectedId).toBe(filteredIds[1]);
@@ -173,13 +173,10 @@ describe("CommandProvider", () => {
 
   it("selects previous item with selectPrev", async () => {
     let state: unknown;
-    let selectNext: () => void;
-    let selectPrev: () => void;
+    const store = createCommandStore();
 
     function Wrapper() {
       state = useCommandState((st) => st);
-      selectNext = useCommand().store.selectNext;
-      selectPrev = useCommand().store.selectPrev;
       return (
         <>
           <TestItem value="apple" testId="apple" />
@@ -190,7 +187,7 @@ describe("CommandProvider", () => {
     }
 
     render(
-      <CommandProvider>
+      <CommandProvider store={store}>
         <Wrapper />
       </CommandProvider>
     );
@@ -203,13 +200,13 @@ describe("CommandProvider", () => {
     const filteredIds = (state as { filteredIds: string[] }).filteredIds;
 
     await act(async () => {
-      selectNext();
+      store.selectNext();
     });
 
     expect((state as { selectedId: string }).selectedId).toBe(filteredIds[1]);
 
     await act(async () => {
-      selectPrev();
+      store.selectPrev();
     });
 
     expect((state as { selectedId: string }).selectedId).toBe(filteredIds[0]);
@@ -217,11 +214,10 @@ describe("CommandProvider", () => {
 
   it("loops navigation when loop is true", async () => {
     let state: unknown;
-    let selectNext: () => void;
+    const store = createCommandStore({ loop: true });
 
     function Wrapper() {
       state = useCommandState((st) => st);
-      selectNext = useCommand().store.selectNext;
       return (
         <>
           <TestItem value="apple" testId="apple" />
@@ -231,7 +227,7 @@ describe("CommandProvider", () => {
     }
 
     render(
-      <CommandProvider loop={true}>
+      <CommandProvider store={store}>
         <Wrapper />
       </CommandProvider>
     );
@@ -244,13 +240,13 @@ describe("CommandProvider", () => {
     const filteredIds = (state as { filteredIds: string[] }).filteredIds;
 
     await act(async () => {
-      selectNext();
+      store.selectNext();
     });
 
     expect((state as { selectedId: string }).selectedId).toBe(filteredIds[1]);
 
     await act(async () => {
-      selectNext();
+      store.selectNext();
     });
 
     expect((state as { selectedId: string }).selectedId).toBe(filteredIds[0]);
@@ -258,11 +254,10 @@ describe("CommandProvider", () => {
 
   it("does not loop navigation when loop is false", async () => {
     let state: unknown;
-    let selectNext: () => void;
+    const store = createCommandStore({ loop: false });
 
     function Wrapper() {
       state = useCommandState((st) => st);
-      selectNext = useCommand().store.selectNext;
       return (
         <>
           <TestItem value="apple" testId="apple" />
@@ -272,7 +267,7 @@ describe("CommandProvider", () => {
     }
 
     render(
-      <CommandProvider loop={false}>
+      <CommandProvider store={store}>
         <Wrapper />
       </CommandProvider>
     );
@@ -285,13 +280,13 @@ describe("CommandProvider", () => {
     const filteredIds = (state as { filteredIds: string[] }).filteredIds;
 
     await act(async () => {
-      selectNext();
+      store.selectNext();
     });
 
     expect((state as { selectedId: string }).selectedId).toBe(filteredIds[1]);
 
     await act(async () => {
-      selectNext();
+      store.selectNext();
     });
 
     expect((state as { selectedId: string }).selectedId).toBe(filteredIds[1]);
@@ -299,22 +294,20 @@ describe("CommandProvider", () => {
 
   it("calls onValueChange when search changes", async () => {
     const onValueChange = vi.fn();
-
-    let setSearch: (value: string) => void;
+    const store = createCommandStore({ onValueChange });
 
     function Wrapper() {
-      setSearch = useCommand().store.setSearch;
       return null;
     }
 
     render(
-      <CommandProvider onValueChange={onValueChange}>
+      <CommandProvider store={store}>
         <Wrapper />
       </CommandProvider>
     );
 
     await act(async () => {
-      setSearch("test");
+      store.setSearch("test");
     });
 
     expect(onValueChange).toHaveBeenCalledWith("test");
@@ -327,11 +320,10 @@ describe("CommandProvider", () => {
     });
 
     let state: unknown;
-    let setSearch: (value: string) => void;
+    const store = createCommandStore({ filter: customFilter });
 
     function Wrapper() {
       state = useCommandState((st) => st);
-      setSearch = useCommand().store.setSearch;
       return (
         <>
           <TestItem value="hello world" testId="hello" />
@@ -341,13 +333,13 @@ describe("CommandProvider", () => {
     }
 
     render(
-      <CommandProvider filter={customFilter}>
+      <CommandProvider store={store}>
         <Wrapper />
       </CommandProvider>
     );
 
     await act(async () => {
-      setSearch("hello");
+      store.setSearch("hello");
     });
 
     expect(customFilter).toHaveBeenCalled();

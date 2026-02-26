@@ -10,12 +10,11 @@ function RouteComponent() {
   usePaletteActions([
     {
       id: 'explore-radix',
-      name: 'Explore Radix',
+      label: 'Explore Radix',
       keywords: ['explore', 'search', 'find', 'discover', 'radix'],
       perform: () => {
         alert('Exploring Radix!')
       },
-      enabled: true
     }
   ])
 

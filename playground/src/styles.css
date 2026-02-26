@@ -136,6 +136,7 @@
 
 [cmd-list] {
   @apply max-h-[300px] overflow-y-auto p-1;
+  overscroll-behavior: contain;
 }
 
 [cmd-group] {

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useCommand, useCommandItem, useCommandState } from "./context";
+import { useStore, useCommandItem, useCommandState } from "./context";
 
 // Command Input
 export interface CommandInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -12,7 +12,7 @@ export function CommandInput({
   onKeyDown,
   ...props
 }: CommandInputProps) {
-  const { store, onValueChange } = useCommand();
+  const store = useStore();
   const search = useCommandState((state) => state.search);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -23,10 +23,10 @@ export function CommandInput({
       e.preventDefault();
       store.selectPrev();
     } else if (e.key === "Enter") {
-      const selectedId = store.getState().selectedId;
+      e.preventDefault();
+      const { selectedId } = store.getState();
       if (selectedId) {
-        const selectedElement = document.getElementById(selectedId);
-        selectedElement?.click();
+        document.getElementById(selectedId)?.click();
       }
     }
     onKeyDown?.(e);
@@ -38,10 +38,7 @@ export function CommandInput({
       cmd-input=""
       className={className}
       value={search}
-      onChange={(e) => {
-        store.setSearch(e.target.value);
-        onValueChange?.(e.target.value);
-      }}
+      onChange={(e) => store.setSearch(e.target.value)}
       onKeyDown={handleKeyDown}
       placeholder={placeholder}
     />
@@ -55,10 +52,30 @@ export interface CommandListProps {
 }
 
 export function CommandList({ children, className }: CommandListProps) {
+  const store = useStore();
   const actions = useCommandState((state) => state.actions);
+  const listRef = React.useRef<HTMLDivElement>(null);
+
+  // Scroll selected item into view outside the React render cycle
+  React.useEffect(() => {
+    let lastSelectedId: string | null = null;
+
+    return store.subscribe(() => {
+      const { selectedId } = store.getState();
+      if (selectedId === lastSelectedId) return;
+      lastSelectedId = selectedId;
+
+      if (!selectedId || !listRef.current) return;
+
+      const el = document.getElementById(selectedId);
+      if (el && listRef.current.contains(el)) {
+        el.scrollIntoView({ block: "nearest" });
+      }
+    });
+  }, [store]);
 
   return (
-    <div cmd-list="" className={className}>
+    <div ref={listRef} cmd-list="" className={className}>
       {children}
       {actions.length > 0 && (
         <div cmd-actions="">
@@ -66,7 +83,7 @@ export function CommandList({ children, className }: CommandListProps) {
             <CommandItem
               key={action.id}
               value={action.label}
-              onSelect={action.action}
+              onSelect={action.perform}
               icon={action.icon}
               keywords={action.keywords}
               disabled={action.disabled}
@@ -105,14 +122,6 @@ export function CommandItem({
   forceMount,
 }: CommandItemProps) {
   const { id, isSelected, isVisible } = useCommandItem(value, keywords, disabled);
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      if (!disabled) {
-        onSelect?.();
-      }
-    }
-  };
 
   if (!isVisible && !forceMount) return null;
 
@@ -121,7 +130,6 @@ export function CommandItem({
       cmd-item=""
       className={className}
       role="option"
-      tabIndex={disabled ? -1 : 0}
       aria-disabled={Boolean(disabled)}
       aria-selected={Boolean(isSelected)}
       data-selected={isSelected}
@@ -130,7 +138,6 @@ export function CommandItem({
       data-value={value}
       id={id}
       onClick={() => !disabled && onSelect?.()}
-      onKeyDown={handleKeyDown}
     >
       {icon && <span data-slot="icon">{icon}</span>}
       <span data-slot="item">{children}</span>
@@ -188,17 +195,18 @@ export function CommandSeparator({ className }: CommandSeparatorProps) {
 
 // Command Loading
 export interface CommandLoadingProps {
+  children?: React.ReactNode;
   className?: string;
 }
 
-export function CommandLoading({ className }: CommandLoadingProps) {
+export function CommandLoading({ children, className }: CommandLoadingProps) {
   const loading = useCommandState((state) => state.loading);
 
   if (!loading) return null;
 
   return (
     <div cmd-loading="" className={className} role="progressbar" aria-busy="true">
-      {null}
+      {children}
     </div>
   );
 }

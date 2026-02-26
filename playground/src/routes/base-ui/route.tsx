@@ -1,5 +1,5 @@
 import { BaseUIPalette } from '@/components/base-ui-palette';
-import { useCommandShortcutDefault } from '@cmdi/radix';
+import { useCommandShortcutDefault } from '@cmdi/base-ui';
 import { createFileRoute, Link, Outlet, useLocation } from '@tanstack/react-router';
 import { CommandIcon, Compass, Home } from 'lucide-react';
 import React from 'react';

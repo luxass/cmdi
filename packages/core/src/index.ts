@@ -1,13 +1,12 @@
 export * from "./types";
-export * from "./search";
+export { score, fuzzySearch } from "./search";
+export { createCommandStore } from "./store";
 export {
   CommandProvider,
-  CommandContext,
-  useCommand,
-  useCommandItem,
+  useStore,
   useCommandState,
-  useCommandActions,
-  createCommandStore,
+  useCommandItem,
+  createPaletteActionsHook,
 } from "./context";
 export { useCommandShortcut, useCommandShortcutDefault } from "./shortcuts";
 export {

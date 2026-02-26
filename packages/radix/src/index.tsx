@@ -3,6 +3,8 @@ import * as Dialog from "@radix-ui/react-dialog";
 import {
   CommandProvider,
   useCommandShortcutDefault,
+  createPaletteActionsHook,
+  createCommandStore,
   CommandInput,
   CommandList,
   CommandItem,
@@ -10,32 +12,31 @@ import {
   CommandEmpty,
   CommandSeparator,
   CommandLoading,
-  useCommand,
-  useCommandItem,
-  createCommandStore,
 } from "@cmdi/core";
-import type { CommandProviderProps, PaletteAction } from "@cmdi/core";
+import type { CommandProviderProps, CommandStoreOptions } from "@cmdi/core";
 
-// Main Command component
-interface CommandProps extends CommandProviderProps {
+// Command Root
+interface CommandProps {
   children: React.ReactNode;
   className?: string;
+  store: CommandProviderProps["store"];
 }
 
-function CommandRoot({ children, className, ...props }: CommandProps) {
+function CommandRoot({ children, className, store }: CommandProps) {
   return (
-    <CommandProvider {...props}>
+    <CommandProvider store={store}>
       <div className={className}>{children}</div>
     </CommandProvider>
   );
 }
 
-// Command Dialog - Radix UI specific
-interface CommandDialogProps extends CommandProviderProps {
+// Command Dialog — Radix UI specific
+interface CommandDialogProps {
   children: React.ReactNode;
   className?: string;
   overlayClassName?: string;
   contentClassName?: string;
+  store: CommandProviderProps["store"];
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   defaultOpen?: boolean;
@@ -49,7 +50,7 @@ function CommandDialog({
   className,
   overlayClassName,
   contentClassName,
-  ...props
+  store,
 }: CommandDialogProps) {
   const [internalOpen, setInternalOpen] = React.useState(defaultOpen ?? false);
   const isControlled = open !== undefined;
@@ -65,7 +66,6 @@ function CommandDialog({
     [isControlled, onOpenChange],
   );
 
-  // Setup cmd+k shortcut
   useCommandShortcutDefault(() => handleOpenChange(true), !isOpen);
 
   return (
@@ -77,7 +77,7 @@ function CommandDialog({
           <Dialog.Description className="sr-only">
             Search for commands and actions
           </Dialog.Description>
-          <CommandProvider {...props}>
+          <CommandProvider store={store}>
             <div className={className}>{children}</div>
           </CommandProvider>
         </Dialog.Content>
@@ -86,6 +86,7 @@ function CommandDialog({
   );
 }
 
+// Composed Command object
 export const Command = Object.assign(CommandRoot, {
   Dialog: CommandDialog,
   Input: CommandInput,
@@ -97,52 +98,16 @@ export const Command = Object.assign(CommandRoot, {
   Loading: CommandLoading,
 });
 
-export interface CreateCommandPaletteOptions {}
+// Factory for creating a palette instance bound to a single store
+export function createCommandPalette(options?: CommandStoreOptions) {
+  const store = createCommandStore(options);
+  const usePaletteActions = createPaletteActionsHook(store);
 
-export function createCommandPalette(_options: CreateCommandPaletteOptions = {}) {
-  const store = createCommandStore("");
-
-  function usePaletteActions(actions: PaletteAction[]) {
-    const id = React.useId();
-    const normalized = React.useMemo(
-      () =>
-        actions.map((action) => {
-          if (!action.id) {
-            throw new Error("usePaletteActions: action.id is required");
-          }
-          const label = action.name ?? action.label;
-          if (!label) {
-            throw new Error("usePaletteActions: action.name is required");
-          }
-          if (!action.perform) {
-            throw new Error("usePaletteActions: action.perform is required");
-          }
-          if (action.keywords !== undefined && !Array.isArray(action.keywords)) {
-            throw new Error("usePaletteActions: action.keywords must be a string[]");
-          }
-          return {
-            id: action.id,
-            label,
-            action: action.perform,
-            icon: action.icon,
-            keywords: action.keywords,
-            disabled: action.enabled === false,
-          };
-        }),
-      [actions],
-    );
-
-    React.useEffect(() => {
-      store.registerActions(id, normalized);
-      return () => store.unregisterActions(id);
-    }, [id, normalized]);
-  }
-
-  function CommandRootWithStore(props: CommandProps) {
+  function CommandRootWithStore(props: Omit<CommandProps, "store">) {
     return <CommandRoot {...props} store={store} />;
   }
 
-  function CommandDialogWithStore(props: CommandDialogProps) {
+  function CommandDialogWithStore(props: Omit<CommandDialogProps, "store">) {
     return <CommandDialog {...props} store={store} />;
   }
 
@@ -160,6 +125,7 @@ export function createCommandPalette(_options: CreateCommandPaletteOptions = {})
   return { Command: PaletteCommand, usePaletteActions };
 }
 
+// Re-exports from core
 export {
   CommandRoot,
   CommandDialog,
@@ -170,9 +136,9 @@ export {
   CommandEmpty,
   CommandSeparator,
   CommandLoading,
-  useCommand,
-  useCommandItem,
+  createPaletteActionsHook,
   useCommandShortcutDefault,
+  createCommandStore,
 };
 
 export type {
@@ -184,4 +150,5 @@ export type {
   CommandSeparatorProps,
   CommandLoadingProps,
 } from "@cmdi/core";
+
 export type { CommandProps, CommandDialogProps };

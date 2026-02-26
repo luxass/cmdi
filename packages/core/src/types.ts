@@ -9,26 +9,15 @@ export interface CommandItemData {
 export interface CommandAction {
   id: string;
   label: string;
-  action: () => void;
-  icon?: React.ReactNode;
-  keywords?: string[];
-  disabled?: boolean;
-}
-
-export interface PaletteAction {
-  id: string;
-  name?: string;
-  label?: string;
   keywords?: string[];
   perform: () => void;
-  enabled?: boolean;
   icon?: React.ReactNode;
+  disabled?: boolean;
 }
 
 export interface CommandState {
   search: string;
   selectedId: string | null;
-  selectedValue: string | null;
   items: Map<string, CommandItemData>;
   filteredIds: string[];
   loading: boolean;
@@ -36,8 +25,17 @@ export interface CommandState {
   actions: CommandAction[];
 }
 
+export interface CommandStoreOptions {
+  initialSearch?: string;
+  filter?: (value: string, search: string, keywords?: string[]) => number;
+  shouldFilter?: boolean;
+  loop?: boolean;
+  onValueChange?: (value: string) => void;
+}
+
 export interface CommandStore {
   getState: () => CommandState;
+  subscribe: (callback: () => void) => () => void;
   setSearch: (value: string) => void;
   selectItem: (id: string) => void;
   selectNext: () => void;
@@ -48,41 +46,11 @@ export interface CommandStore {
   setLoading: (loading: boolean) => void;
   registerActions: (id: string, actions: CommandAction[]) => void;
   unregisterActions: (id: string) => void;
-  subscribe: (callback: () => void) => () => void;
-}
-
-export interface CommandContextValue {
-  store: CommandStore;
-  onValueChange?: (value: string) => void;
 }
 
 export interface CommandProviderProps {
   children: React.ReactNode;
-  filter?: (value: string, search: string, keywords?: string[]) => number;
-  shouldFilter?: boolean;
-  defaultValue?: string;
-  value?: string;
-  onValueChange?: (value: string) => void;
-  onSelect?: (value: string) => void;
-  loop?: boolean;
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  defaultOpen?: boolean;
-  loading?: boolean;
-  store?: CommandStore;
-}
-
-export interface UseCommandItemOptions {
-  value: string;
-  keywords?: string[];
-  disabled?: boolean;
-  groupId?: string;
-}
-
-export interface UseCommandItemReturn {
-  id: string;
-  isSelected: boolean;
-  isVisible: boolean;
+  store: CommandStore;
 }
 
 export interface UseCommandShortcutOptions {

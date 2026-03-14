@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen } from "../../../test/test-utils";
 import {
   CommandActions,
   CommandList,
@@ -61,6 +61,7 @@ describe("useCommandActions", () => {
     );
 
     expect(screen.getAllByText("Add room")).toHaveLength(1);
+    expect(screen.getByText("Add room")).toBeInTheDocument();
   });
 
   it("unregisters actions on unmount", () => {
@@ -83,11 +84,11 @@ describe("useCommandActions", () => {
 
     const { rerender } = render(<Wrapper show />);
 
-    expect(screen.getByText("Add room")).toBeTruthy();
+    expect(screen.getByText("Add room")).toBeInTheDocument();
 
     rerender(<Wrapper show={false} />);
 
-    expect(screen.queryByText("Add room")).toBeNull();
+    expect(screen.queryByText("Add room")).not.toBeInTheDocument();
   });
 
   it("can infer the palette from local context", () => {
@@ -104,6 +105,6 @@ describe("useCommandActions", () => {
       </CommandPaletteProvider>,
     );
 
-    expect(screen.getByText("Open settings")).toBeTruthy();
+    expect(screen.getByText("Open settings")).toBeInTheDocument();
   });
 });

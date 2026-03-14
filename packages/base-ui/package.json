@@ -26,9 +26,9 @@
     "access": "public"
   },
   "devDependencies": {
+    "@base-ui/react": "catalog:ui",
     "@testing-library/dom": "catalog:testing",
     "@testing-library/react": "catalog:testing",
-    "@base-ui/react": "catalog:ui",
     "@types/react": "catalog:react",
     "@types/react-dom": "catalog:react",
     "react": "catalog:react",

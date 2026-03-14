@@ -26,9 +26,9 @@
     "access": "public"
   },
   "devDependencies": {
+    "@radix-ui/react-dialog": "catalog:ui",
     "@testing-library/dom": "catalog:testing",
     "@testing-library/react": "catalog:testing",
-    "@radix-ui/react-dialog": "catalog:ui",
     "@types/react": "catalog:react",
     "@types/react-dom": "catalog:react",
     "react": "catalog:react",

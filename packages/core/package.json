@@ -1,6 +1,6 @@
 {
   "name": "@cmdi/core",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "description": "Core state management and logic for cmdi command palettes",
   "files": [
     "dist"

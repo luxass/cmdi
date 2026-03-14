@@ -27,6 +27,8 @@
   },
   "devDependencies": {
     "@base-ui/react": "catalog:ui",
+    "@testing-library/dom": "catalog:testing",
+    "@testing-library/react": "catalog:testing",
     "@types/react": "catalog:react",
     "@types/react-dom": "catalog:react",
     "react": "catalog:react",

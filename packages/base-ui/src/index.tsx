@@ -2,7 +2,11 @@ import * as React from "react";
 import { Dialog } from "@base-ui/react";
 import {
   CommandProvider,
+  CommandPaletteProvider,
+  useCommandShortcut,
   useCommandShortcutDefault,
+  useCommandActions,
+  createCommandStore,
   CommandInput,
   CommandList,
   CommandItem,
@@ -10,34 +14,99 @@ import {
   CommandEmpty,
   CommandSeparator,
   CommandLoading,
-  useCommand,
-  useCommandItem,
+  CommandActions,
 } from "@cmdi/core";
-import type { CommandProviderProps } from "@cmdi/core";
+import type { CommandAction, CommandStoreOptions } from "@cmdi/core";
 
-// Main Command component
-interface CommandProps extends CommandProviderProps {
+interface CommandRootSharedProps extends Omit<CommandStoreOptions, "initialSearch"> {
   children: React.ReactNode;
   className?: string;
+  palette?: string;
+  value?: string;
+  defaultValue?: string;
+  label?: string;
 }
 
-function CommandRoot({ children, className, ...props }: CommandProps) {
-  return (
-    <CommandProvider {...props}>
-      <div className={className}>{children}</div>
-    </CommandProvider>
-  );
-}
+export interface CommandProps extends CommandRootSharedProps {}
 
-// Command Dialog - Base UI specific
-interface CommandDialogProps extends CommandProviderProps {
-  children: React.ReactNode;
-  className?: string;
+export interface CommandDialogProps extends CommandRootSharedProps {
   overlayClassName?: string;
   contentClassName?: string;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   defaultOpen?: boolean;
+}
+
+interface CreateCommandPaletteOptions extends Omit<CommandDialogProps, "children" | "open" | "onOpenChange" | "defaultOpen"> {}
+
+let paletteCounter = 0;
+
+function createPaletteId() {
+  paletteCounter += 1;
+  return `cmdi-base-ui-${paletteCounter}`;
+}
+
+function useManagedCommandStore({
+  value,
+  defaultValue,
+  filter,
+  shouldFilter,
+  loop,
+  onValueChange,
+}: Pick<CommandRootSharedProps, "value" | "defaultValue" | "filter" | "shouldFilter" | "loop" | "onValueChange">) {
+  const [store] = React.useState(() =>
+    createCommandStore({
+      initialSearch: value ?? defaultValue ?? "",
+      filter,
+      shouldFilter,
+      loop,
+      onValueChange,
+    }),
+  );
+
+  React.useEffect(() => {
+    store.configure({ filter, shouldFilter, loop, onValueChange });
+  }, [filter, loop, onValueChange, shouldFilter, store]);
+
+  React.useEffect(() => {
+    if (value !== undefined) {
+      store.setSearch(value);
+    }
+  }, [store, value]);
+
+  return store;
+}
+
+function CommandRoot({
+  children,
+  className,
+  palette,
+  value,
+  defaultValue,
+  filter,
+  shouldFilter,
+  loop,
+  onValueChange,
+  label,
+}: CommandProps) {
+  const store = useManagedCommandStore({
+    value,
+    defaultValue,
+    filter,
+    shouldFilter,
+    loop,
+    onValueChange,
+  });
+
+  return (
+    <CommandPaletteProvider palette={palette ?? null}>
+      <CommandProvider store={store}>
+        <div className={className} aria-label={label}>
+          {children}
+        </div>
+      </CommandProvider>
+    </CommandPaletteProvider>
+  );
 }
 
 function CommandDialog({
@@ -48,40 +117,55 @@ function CommandDialog({
   className,
   overlayClassName,
   contentClassName,
-  ...props
+  palette,
+  value,
+  defaultValue,
+  filter,
+  shouldFilter,
+  loop,
+  onValueChange,
+  label,
 }: CommandDialogProps) {
+  const store = useManagedCommandStore({
+    value,
+    defaultValue,
+    filter,
+    shouldFilter,
+    loop,
+    onValueChange,
+  });
   const [internalOpen, setInternalOpen] = React.useState(defaultOpen ?? false);
   const isControlled = open !== undefined;
   const isOpen = isControlled ? open : internalOpen;
 
   const handleOpenChange = React.useCallback(
-    (newOpen: boolean) => {
+    (nextOpen: boolean) => {
       if (!isControlled) {
-        setInternalOpen(newOpen);
+        setInternalOpen(nextOpen);
       }
-      onOpenChange?.(newOpen);
+      onOpenChange?.(nextOpen);
     },
     [isControlled, onOpenChange],
   );
-
-  // Setup cmd+k shortcut
-  useCommandShortcutDefault(() => handleOpenChange(true), !isOpen);
 
   return (
     <Dialog.Root open={isOpen} onOpenChange={handleOpenChange}>
       <Dialog.Portal>
         <Dialog.Backdrop cmd-overlay="" className={overlayClassName} />
         <Dialog.Popup cmd-dialog="" className={contentClassName}>
-          <CommandProvider {...props}>
-            <div className={className}>{children}</div>
-          </CommandProvider>
+          <CommandPaletteProvider palette={palette ?? null}>
+            <CommandProvider store={store}>
+              <div className={className} aria-label={label ?? "Command Palette"}>
+                {children}
+              </div>
+            </CommandProvider>
+          </CommandPaletteProvider>
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>
   );
 }
 
-// Export composed Command component with Dialog
 export const Command = Object.assign(CommandRoot, {
   Dialog: CommandDialog,
   Input: CommandInput,
@@ -91,9 +175,39 @@ export const Command = Object.assign(CommandRoot, {
   Empty: CommandEmpty,
   Separator: CommandSeparator,
   Loading: CommandLoading,
+  Actions: CommandActions,
 });
 
-// Export individual components
+export function createCommandPalette(options: CreateCommandPaletteOptions = {}) {
+  const palette = options.palette ?? createPaletteId();
+
+  function CommandRootWithPalette(props: CommandProps) {
+    return <CommandRoot {...options} {...props} palette={props.palette ?? palette} />;
+  }
+
+  function CommandDialogWithPalette(props: CommandDialogProps) {
+    return <CommandDialog {...options} {...props} palette={props.palette ?? palette} />;
+  }
+
+  function usePaletteActions(actions: CommandAction[]) {
+    useCommandActions(palette, actions);
+  }
+
+  const PaletteCommand = Object.assign(CommandRootWithPalette, {
+    Dialog: CommandDialogWithPalette,
+    Input: CommandInput,
+    List: CommandList,
+    Item: CommandItem,
+    Group: CommandGroup,
+    Empty: CommandEmpty,
+    Separator: CommandSeparator,
+    Loading: CommandLoading,
+    Actions: CommandActions,
+  });
+
+  return { Command: PaletteCommand, usePaletteActions, palette };
+}
+
 export {
   CommandRoot,
   CommandDialog,
@@ -104,21 +218,21 @@ export {
   CommandEmpty,
   CommandSeparator,
   CommandLoading,
-  useCommand,
-  useCommandItem,
+  CommandActions,
+  createCommandStore,
+  useCommandShortcut,
   useCommandShortcutDefault,
+  useCommandActions,
 };
 
-// Re-export types from core
 export type {
-  CommandInputProps,
-  CommandListProps,
-  CommandItemProps,
-  CommandGroupProps,
+  CommandAction,
+  CommandActionsProps,
   CommandEmptyProps,
-  CommandSeparatorProps,
+  CommandGroupProps,
+  CommandInputProps,
+  CommandItemProps,
+  CommandListProps,
   CommandLoadingProps,
+  CommandSeparatorProps,
 } from "@cmdi/core";
-
-// Export adapter-specific types
-export type { CommandProps, CommandDialogProps };

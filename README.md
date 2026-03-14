@@ -23,31 +23,42 @@ npm install @cmdi/base-ui
 ## Usage
 
 ```tsx
-import { Command } from "@cmdi/radix"; // or '@cmdi/base-ui'
+import { Command, useCommandActions, useCommandShortcutDefault } from "@cmdi/radix"; // or '@cmdi/base-ui'
+
+const palette = "app";
+
+function AppCommandActions() {
+  useCommandActions(palette, [
+    {
+      id: "copy-url",
+      value: "Copy page URL",
+      keywords: ["clipboard", "share"],
+      onSelect: () => navigator.clipboard.writeText(window.location.href),
+    },
+  ]);
+
+  return null;
+}
 
 function MyCommandPalette() {
+  const [open, setOpen] = useState(false);
+
+  useCommandShortcutDefault(() => setOpen(true), !open);
+
   return (
-    <Command>
+    <Command.Dialog palette={palette} open={open} onOpenChange={setOpen}>
+      <AppCommandActions />
       <Command.Input placeholder="Type a command..." />
       <Command.List>
         <Command.Empty>No results found.</Command.Empty>
         <Command.Group heading="Actions">
-          <Command.Item
-            value="copy"
-            keywords={["duplicate", "clipboard"]}
-            onSelect={() => console.log("Copy")}
-          >
-            Copy
+          <Command.Item value="settings" onSelect={() => setOpen(false)}>
+            Settings
           </Command.Item>
-          <Command.Item value="paste">Paste</Command.Item>
         </Command.Group>
-        <Command.Separator />
-        <Command.Group heading="Settings">
-          <Command.Item value="settings">Settings</Command.Item>
-          <Command.Item value="profile">Profile</Command.Item>
-        </Command.Group>
+        <Command.Actions />
       </Command.List>
-    </Command>
+    </Command.Dialog>
   );
 }
 ```
@@ -60,6 +71,7 @@ function MyCommandPalette() {
 - **Fast fuzzy search** - Built-in scoring algorithm with keyword support
 - **Keyboard navigation** - Arrow keys, Enter to select
 - **Accessible** - Built on top of accessible UI primitives
+- **Route-safe action registration** - Register commands by palette id without wrapping the app in context
 
 ## Development
 

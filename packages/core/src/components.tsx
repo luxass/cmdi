@@ -1,7 +1,6 @@
 import * as React from "react";
-import { useCommand, useCommandItem } from "./context";
+import { useStore, useCommandItem, useCommandState } from "./context";
 
-// Command Input
 export interface CommandInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   placeholder?: string;
 }
@@ -12,15 +11,22 @@ export function CommandInput({
   onKeyDown,
   ...props
 }: CommandInputProps) {
-  const { state, setSearch, selectNext, selectPrev } = useCommand();
+  const store = useStore();
+  const search = useCommandState((state) => state.search);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      selectNext();
+      store.selectNext();
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      selectPrev();
+      store.selectPrev();
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      const { selectedId } = store.getState();
+      if (selectedId) {
+        document.getElementById(selectedId)?.click();
+      }
     }
     onKeyDown?.(e);
   };
@@ -30,46 +36,47 @@ export function CommandInput({
       {...props}
       cmd-input=""
       className={className}
-      value={state.search}
-      onChange={(e) => setSearch(e.target.value)}
+      value={search}
+      onChange={(e) => store.setSearch(e.target.value)}
       onKeyDown={handleKeyDown}
       placeholder={placeholder}
     />
   );
 }
 
-// Command List
 export interface CommandListProps {
   children: React.ReactNode;
   className?: string;
 }
 
 export function CommandList({ children, className }: CommandListProps) {
-  const { state } = useCommand();
-  const actions = state.actions;
+  const store = useStore();
+  const listRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    let lastSelectedId: string | null = null;
+
+    return store.subscribe(() => {
+      const { selectedId } = store.getState();
+      if (selectedId === lastSelectedId) return;
+      lastSelectedId = selectedId;
+
+      if (!selectedId || !listRef.current) return;
+
+      const el = document.getElementById(selectedId);
+      if (el && listRef.current.contains(el)) {
+        el.scrollIntoView({ block: "nearest" });
+      }
+    });
+  }, [store]);
 
   return (
-    <div cmd-list="" className={className}>
+    <div ref={listRef} cmd-list="" className={className}>
       {children}
-      {actions.length > 0 && (
-        <div cmd-actions="">
-          {actions.map((action) => (
-            <CommandItem
-              key={action.id}
-              value={action.id}
-              onSelect={action.action}
-              icon={action.icon}
-            >
-              {action.label}
-            </CommandItem>
-          ))}
-        </div>
-      )}
     </div>
   );
 }
 
-// Command Item
 export interface CommandItemProps {
   children: React.ReactNode;
   value: string;
@@ -78,7 +85,7 @@ export interface CommandItemProps {
   onSelect?: () => void;
   className?: string;
   icon?: React.ReactNode;
-  shortcut?: string;
+  shortcut?: React.ReactNode;
   forceMount?: boolean;
 }
 
@@ -118,7 +125,6 @@ export function CommandItem({
   );
 }
 
-// Command Group
 export interface CommandGroupProps {
   children: React.ReactNode;
   heading?: string;
@@ -135,7 +141,6 @@ export function CommandGroup({ children, heading, className, forceMount }: Comma
   );
 }
 
-// Command Empty
 export interface CommandEmptyProps {
   children?: React.ReactNode;
   className?: string;
@@ -145,9 +150,9 @@ export function CommandEmpty({
   children = "No results found.",
   className,
 }: CommandEmptyProps) {
-  const { state } = useCommand();
+  const filteredLength = useCommandState((state) => state.filteredIds.length);
 
-  if (state.filteredIds.length > 0) return null;
+  if (filteredLength > 0) return null;
 
   return (
     <div cmd-empty="" className={className} role="presentation">
@@ -156,7 +161,6 @@ export function CommandEmpty({
   );
 }
 
-// Command Separator
 export interface CommandSeparatorProps {
   className?: string;
 }
@@ -165,19 +169,19 @@ export function CommandSeparator({ className }: CommandSeparatorProps) {
   return <div cmd-separator="" className={className} role="separator" />;
 }
 
-// Command Loading
 export interface CommandLoadingProps {
+  children?: React.ReactNode;
   className?: string;
 }
 
-export function CommandLoading({ className }: CommandLoadingProps) {
-  const { state } = useCommand();
+export function CommandLoading({ children, className }: CommandLoadingProps) {
+  const loading = useCommandState((state) => state.loading);
 
-  if (!state.loading) return null;
+  if (!loading) return null;
 
   return (
     <div cmd-loading="" className={className} role="progressbar" aria-busy="true">
-      {null}
+      {children}
     </div>
   );
 }

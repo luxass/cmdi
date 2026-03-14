@@ -1,4 +1,4 @@
-import { createCommandPalette } from "@cmdi/radix";
+import { Command } from "@cmdi/radix";
 import {
   SearchIcon,
   CommandIcon,
@@ -18,7 +18,7 @@ import { setBackground } from "@/lib/background";
 import { triggerConfetti } from "@/lib/confetti";
 import { funFacts } from "@/lib/fun-facts";
 
-export const { usePaletteActions, Command } = createCommandPalette({});
+export const RADIX_PALETTE_ID = "radix-playground";
 
 interface RadixPaletteProps {
   open: boolean;
@@ -53,6 +53,7 @@ export function RadixPalette({ open, setOpen }: RadixPaletteProps) {
 
   return (
     <Command.Dialog
+      palette={RADIX_PALETTE_ID}
       open={open}
       onOpenChange={setOpen}
       className="bg-popover text-popover-foreground rounded-xl! p-1 flex size-full flex-col overflow-hidden"
@@ -242,6 +243,8 @@ export function RadixPalette({ open, setOpen }: RadixPaletteProps) {
             <span className="flex-1">Profile</span>
           </Command.Item>
         </Command.Group>
+
+        <Command.Actions />
 
       </Command.List>
     </Command.Dialog>

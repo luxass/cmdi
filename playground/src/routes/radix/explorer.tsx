@@ -1,4 +1,5 @@
-import { usePaletteActions } from '@/components/radix-palette';
+import { RADIX_PALETTE_ID } from '@/components/radix-palette';
+import { useCommandActions } from '@cmdi/radix';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { Compass, ArrowLeft, Zap } from 'lucide-react';
 
@@ -7,12 +8,12 @@ export const Route = createFileRoute('/radix/explorer')({
 })
 
 function RouteComponent() {
-  usePaletteActions([
+  useCommandActions(RADIX_PALETTE_ID, [
     {
       id: 'explore-radix',
-      label: 'Explore Radix',
+      value: 'Explore Radix',
       keywords: ['explore', 'search', 'find', 'discover', 'radix'],
-      perform: () => {
+      onSelect: () => {
         alert('Exploring Radix!')
       },
     }
@@ -58,10 +59,9 @@ function RouteComponent() {
         <div className="rounded-xl border bg-card p-6">
           <h3 className="font-medium mb-3">How it works</h3>
           <p className="text-sm text-muted-foreground">
-            The <code className="text-foreground bg-muted px-1.5 py-0.5 rounded text-xs">usePaletteActions</code> hook 
-            allows each route to register its own set of commands. These actions are merged with 
-            the default palette actions, giving you fine-grained control over what commands are available 
-            on each page.
+            The <code className="text-foreground bg-muted px-1.5 py-0.5 rounded text-xs">useCommandActions</code> hook 
+            registers route-specific actions against the <code className="text-foreground bg-muted px-1.5 py-0.5 rounded text-xs">radix-playground</code> palette. 
+            Those actions only render where <code className="text-foreground bg-muted px-1.5 py-0.5 rounded text-xs">Command.Actions</code> is placed inside that palette.
           </p>
         </div>
       </div>

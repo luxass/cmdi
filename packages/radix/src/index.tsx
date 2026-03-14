@@ -2,8 +2,10 @@ import * as React from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   CommandProvider,
+  CommandPaletteProvider,
+  useCommandShortcut,
   useCommandShortcutDefault,
-  createPaletteActionsHook,
+  useCommandActions,
   createCommandStore,
   CommandInput,
   CommandList,
@@ -12,32 +14,99 @@ import {
   CommandEmpty,
   CommandSeparator,
   CommandLoading,
+  CommandActions,
 } from "@cmdi/core";
-import type { CommandProviderProps, CommandStoreOptions } from "@cmdi/core";
+import type { CommandAction, CommandStoreOptions } from "@cmdi/core";
 
-interface CommandProps {
+interface CommandRootSharedProps extends Omit<CommandStoreOptions, "initialSearch"> {
   children: React.ReactNode;
   className?: string;
-  store: CommandProviderProps["store"];
+  palette?: string;
+  value?: string;
+  defaultValue?: string;
+  label?: string;
 }
 
-function CommandRoot({ children, className, store }: CommandProps) {
-  return (
-    <CommandProvider store={store}>
-      <div className={className}>{children}</div>
-    </CommandProvider>
-  );
-}
+export interface CommandProps extends CommandRootSharedProps {}
 
-interface CommandDialogProps {
-  children: React.ReactNode;
-  className?: string;
+export interface CommandDialogProps extends CommandRootSharedProps {
   overlayClassName?: string;
   contentClassName?: string;
-  store: CommandProviderProps["store"];
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   defaultOpen?: boolean;
+}
+
+interface CreateCommandPaletteOptions extends Omit<CommandDialogProps, "children" | "open" | "onOpenChange" | "defaultOpen"> {}
+
+let paletteCounter = 0;
+
+function createPaletteId() {
+  paletteCounter += 1;
+  return `cmdi-radix-${paletteCounter}`;
+}
+
+function useManagedCommandStore({
+  value,
+  defaultValue,
+  filter,
+  shouldFilter,
+  loop,
+  onValueChange,
+}: Pick<CommandRootSharedProps, "value" | "defaultValue" | "filter" | "shouldFilter" | "loop" | "onValueChange">) {
+  const [store] = React.useState(() =>
+    createCommandStore({
+      initialSearch: value ?? defaultValue ?? "",
+      filter,
+      shouldFilter,
+      loop,
+      onValueChange,
+    }),
+  );
+
+  React.useEffect(() => {
+    store.configure({ filter, shouldFilter, loop, onValueChange });
+  }, [filter, loop, onValueChange, shouldFilter, store]);
+
+  React.useEffect(() => {
+    if (value !== undefined) {
+      store.setSearch(value);
+    }
+  }, [store, value]);
+
+  return store;
+}
+
+function CommandRoot({
+  children,
+  className,
+  palette,
+  value,
+  defaultValue,
+  filter,
+  shouldFilter,
+  loop,
+  onValueChange,
+  label,
+}: CommandProps) {
+  const store = useManagedCommandStore({
+    value,
+    defaultValue,
+    filter,
+    shouldFilter,
+    loop,
+    onValueChange,
+  });
+
+  return (
+    <CommandPaletteProvider palette={palette ?? null}>
+      <CommandProvider store={store}>
+        <div className={className} aria-label={label}>
+          {children}
+        </div>
+      </CommandProvider>
+    </CommandPaletteProvider>
+  );
 }
 
 function CommandDialog({
@@ -48,36 +117,51 @@ function CommandDialog({
   className,
   overlayClassName,
   contentClassName,
-  store,
+  palette,
+  value,
+  defaultValue,
+  filter,
+  shouldFilter,
+  loop,
+  onValueChange,
+  label,
 }: CommandDialogProps) {
+  const store = useManagedCommandStore({
+    value,
+    defaultValue,
+    filter,
+    shouldFilter,
+    loop,
+    onValueChange,
+  });
   const [internalOpen, setInternalOpen] = React.useState(defaultOpen ?? false);
   const isControlled = open !== undefined;
   const isOpen = isControlled ? open : internalOpen;
 
   const handleOpenChange = React.useCallback(
-    (newOpen: boolean) => {
+    (nextOpen: boolean) => {
       if (!isControlled) {
-        setInternalOpen(newOpen);
+        setInternalOpen(nextOpen);
       }
-      onOpenChange?.(newOpen);
+      onOpenChange?.(nextOpen);
     },
     [isControlled, onOpenChange],
   );
-
-  useCommandShortcutDefault(() => handleOpenChange(true), !isOpen);
 
   return (
     <Dialog.Root open={isOpen} onOpenChange={handleOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay cmd-overlay="" className={overlayClassName} />
         <Dialog.Content cmd-dialog="" className={contentClassName}>
-          <Dialog.Title className="sr-only">Command Palette</Dialog.Title>
+          <Dialog.Title className="sr-only">{label ?? "Command Palette"}</Dialog.Title>
           <Dialog.Description className="sr-only">
             Search for commands and actions
           </Dialog.Description>
-          <CommandProvider store={store}>
-            <div className={className}>{children}</div>
-          </CommandProvider>
+          <CommandPaletteProvider palette={palette ?? null}>
+            <CommandProvider store={store}>
+              <div className={className}>{children}</div>
+            </CommandProvider>
+          </CommandPaletteProvider>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
@@ -93,22 +177,26 @@ export const Command = Object.assign(CommandRoot, {
   Empty: CommandEmpty,
   Separator: CommandSeparator,
   Loading: CommandLoading,
+  Actions: CommandActions,
 });
 
-export function createCommandPalette(options?: CommandStoreOptions) {
-  const store = createCommandStore(options);
-  const usePaletteActions = createPaletteActionsHook(store);
+export function createCommandPalette(options: CreateCommandPaletteOptions = {}) {
+  const palette = options.palette ?? createPaletteId();
 
-  function CommandRootWithStore(props: Omit<CommandProps, "store">) {
-    return <CommandRoot {...props} store={store} />;
+  function CommandRootWithPalette(props: CommandProps) {
+    return <CommandRoot {...options} {...props} palette={props.palette ?? palette} />;
   }
 
-  function CommandDialogWithStore(props: Omit<CommandDialogProps, "store">) {
-    return <CommandDialog {...props} store={store} />;
+  function CommandDialogWithPalette(props: CommandDialogProps) {
+    return <CommandDialog {...options} {...props} palette={props.palette ?? palette} />;
   }
 
-  const PaletteCommand = Object.assign(CommandRootWithStore, {
-    Dialog: CommandDialogWithStore,
+  function usePaletteActions(actions: CommandAction[]) {
+    useCommandActions(palette, actions);
+  }
+
+  const PaletteCommand = Object.assign(CommandRootWithPalette, {
+    Dialog: CommandDialogWithPalette,
     Input: CommandInput,
     List: CommandList,
     Item: CommandItem,
@@ -116,9 +204,10 @@ export function createCommandPalette(options?: CommandStoreOptions) {
     Empty: CommandEmpty,
     Separator: CommandSeparator,
     Loading: CommandLoading,
+    Actions: CommandActions,
   });
 
-  return { Command: PaletteCommand, usePaletteActions };
+  return { Command: PaletteCommand, usePaletteActions, palette };
 }
 
 export {
@@ -131,19 +220,21 @@ export {
   CommandEmpty,
   CommandSeparator,
   CommandLoading,
-  createPaletteActionsHook,
-  useCommandShortcutDefault,
+  CommandActions,
   createCommandStore,
+  useCommandShortcut,
+  useCommandShortcutDefault,
+  useCommandActions,
 };
 
 export type {
-  CommandInputProps,
-  CommandListProps,
-  CommandItemProps,
-  CommandGroupProps,
+  CommandAction,
+  CommandActionsProps,
   CommandEmptyProps,
-  CommandSeparatorProps,
+  CommandGroupProps,
+  CommandInputProps,
+  CommandItemProps,
+  CommandListProps,
   CommandLoadingProps,
+  CommandSeparatorProps,
 } from "@cmdi/core";
-
-export type { CommandProps, CommandDialogProps };

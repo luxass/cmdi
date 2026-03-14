@@ -23,8 +23,7 @@ Custom CSS class for styling.
 
 ## Notes
 
-- Renders registered actions from `useCommandActions` automatically
-- Children render first, then actions
+- Place `Command.Actions` inside the list where registered actions should render
 - Handles keyboard navigation (arrow keys)
 - Manages scroll position
 

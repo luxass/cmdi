@@ -1,4 +1,4 @@
-import { createCommandPalette } from "@cmdi/base-ui";
+import { Command } from "@cmdi/base-ui";
 import {
   SearchIcon,
   CommandIcon,
@@ -18,7 +18,7 @@ import { setBackground } from "@/lib/background";
 import { triggerConfetti } from "@/lib/confetti";
 import { funFacts } from "@/lib/fun-facts";
 
-export const { usePaletteActions, Command } = createCommandPalette({});
+export const BASE_UI_PALETTE_ID = "base-ui-playground";
 
 interface BaseUIPaletteProps {
   open: boolean;
@@ -53,6 +53,7 @@ export function BaseUIPalette({ open, setOpen }: BaseUIPaletteProps) {
 
   return (
     <Command.Dialog
+      palette={BASE_UI_PALETTE_ID}
       open={open}
       onOpenChange={setOpen}
       className="bg-popover text-popover-foreground rounded-xl! p-1 flex size-full flex-col overflow-hidden"
@@ -242,6 +243,8 @@ export function BaseUIPalette({ open, setOpen }: BaseUIPaletteProps) {
             <span className="flex-1">Profile</span>
           </Command.Item>
         </Command.Group>
+
+        <Command.Actions />
 
       </Command.List>
     </Command.Dialog>

@@ -8,11 +8,17 @@ export interface CommandItemData {
 
 export interface CommandAction {
   id: string;
-  label: string;
+  value?: string;
+  label?: string;
   keywords?: string[];
-  perform: () => void;
+  onSelect?: () => void;
+  perform?: () => void;
   icon?: React.ReactNode;
+  children?: React.ReactNode;
+  shortcut?: React.ReactNode;
   disabled?: boolean;
+  className?: string;
+  forceMount?: boolean;
 }
 
 export interface CommandState {
@@ -22,7 +28,6 @@ export interface CommandState {
   filteredIds: string[];
   loading: boolean;
   open: boolean;
-  actions: CommandAction[];
 }
 
 export interface CommandStoreOptions {
@@ -36,6 +41,7 @@ export interface CommandStoreOptions {
 export interface CommandStore {
   getState: () => CommandState;
   subscribe: (callback: () => void) => () => void;
+  configure: (options: CommandStoreOptions) => void;
   setSearch: (value: string) => void;
   selectItem: (id: string) => void;
   selectNext: () => void;
@@ -44,8 +50,6 @@ export interface CommandStore {
   unregisterItem: (id: string) => void;
   setOpen: (open: boolean) => void;
   setLoading: (loading: boolean) => void;
-  registerActions: (id: string, actions: CommandAction[]) => void;
-  unregisterActions: (id: string) => void;
 }
 
 export interface CommandProviderProps {

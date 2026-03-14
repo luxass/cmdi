@@ -51,7 +51,6 @@ export interface CommandListProps {
 
 export function CommandList({ children, className }: CommandListProps) {
   const store = useStore();
-  const actions = useCommandState((state) => state.actions);
   const listRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
@@ -74,22 +73,6 @@ export function CommandList({ children, className }: CommandListProps) {
   return (
     <div ref={listRef} cmd-list="" className={className}>
       {children}
-      {actions.length > 0 && (
-        <div cmd-actions="">
-          {actions.map((action) => (
-            <CommandItem
-              key={action.id}
-              value={action.label}
-              onSelect={action.perform}
-              icon={action.icon}
-              keywords={action.keywords}
-              disabled={action.disabled}
-            >
-              {action.label}
-            </CommandItem>
-          ))}
-        </div>
-      )}
     </div>
   );
 }
@@ -102,7 +85,7 @@ export interface CommandItemProps {
   onSelect?: () => void;
   className?: string;
   icon?: React.ReactNode;
-  shortcut?: string;
+  shortcut?: React.ReactNode;
   forceMount?: boolean;
 }
 

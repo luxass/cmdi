@@ -8,16 +8,29 @@ import {
   useRef,
 } from "react";
 import type {
-  CommandAction,
   CommandProviderProps,
   CommandState,
   CommandStore,
 } from "./types";
 
 const CommandContext = createContext<CommandStore | null>(null);
+const CommandPaletteContext = createContext<string | null>(null);
 
 export function CommandProvider({ children, store }: CommandProviderProps) {
   return <CommandContext.Provider value={store}>{children}</CommandContext.Provider>;
+}
+
+export interface CommandPaletteProviderProps {
+  children: React.ReactNode;
+  palette: string | null;
+}
+
+export function CommandPaletteProvider({ children, palette }: CommandPaletteProviderProps) {
+  return (
+    <CommandPaletteContext.Provider value={palette}>
+      {children}
+    </CommandPaletteContext.Provider>
+  );
 }
 
 export function useStore(): CommandStore {
@@ -26,6 +39,18 @@ export function useStore(): CommandStore {
     throw new Error("useStore must be used within a CommandProvider");
   }
   return store;
+}
+
+export function useOptionalCommandPalette(): string | null {
+  return useContext(CommandPaletteContext);
+}
+
+export function useCommandPalette(): string {
+  const palette = useOptionalCommandPalette();
+  if (!palette) {
+    throw new Error("A palette id is required. Pass a palette prop or use a palette-bound helper.");
+  }
+  return palette;
 }
 
 export function useCommandState<T>(selector: (state: CommandState) => T): T {
@@ -66,15 +91,4 @@ export function useCommandItem(
   }, [id, value, keywords, disabled, groupId, store]);
 
   return { id, isSelected, isVisible };
-}
-
-export function createPaletteActionsHook(store: CommandStore) {
-  return function usePaletteActions(actions: CommandAction[]) {
-    const id = useId();
-
-    useEffect(() => {
-      store.registerActions(id, actions);
-      return () => store.unregisterActions(id);
-    }, [actions, id]);
-  };
 }

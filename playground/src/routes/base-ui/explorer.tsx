@@ -1,4 +1,5 @@
-import { usePaletteActions } from '@/components/base-ui-palette';
+import { BASE_UI_PALETTE_ID } from '@/components/base-ui-palette';
+import { useCommandActions } from '@cmdi/base-ui';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { Compass, ArrowLeft, Zap } from 'lucide-react';
 
@@ -7,12 +8,12 @@ export const Route = createFileRoute('/base-ui/explorer')({
 })
 
 function RouteComponent() {
-  usePaletteActions([
+  useCommandActions(BASE_UI_PALETTE_ID, [
     {
       id: 'explore-base-ui',
-      label: 'Explore Base UI',
+      value: 'Explore Base UI',
       keywords: ['explore', 'search', 'find', 'discover', 'base ui'],
-      perform: () => {
+      onSelect: () => {
         alert('Exploring Base UI!')
       },
     }
@@ -58,10 +59,9 @@ function RouteComponent() {
         <div className="rounded-xl border bg-card p-6">
           <h3 className="font-medium mb-3">How it works</h3>
           <p className="text-sm text-muted-foreground">
-            The <code className="text-foreground bg-muted px-1.5 py-0.5 rounded text-xs">usePaletteActions</code> hook 
-            allows each route to register its own set of commands. These actions are merged with 
-            the default palette actions, giving you fine-grained control over what commands are available 
-            on each page.
+            The <code className="text-foreground bg-muted px-1.5 py-0.5 rounded text-xs">useCommandActions</code> hook 
+            registers route-specific actions against the <code className="text-foreground bg-muted px-1.5 py-0.5 rounded text-xs">base-ui-playground</code> palette. 
+            Those actions only render where <code className="text-foreground bg-muted px-1.5 py-0.5 rounded text-xs">Command.Actions</code> is placed inside that palette.
           </p>
         </div>
       </div>

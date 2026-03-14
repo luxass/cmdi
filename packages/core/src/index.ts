@@ -6,7 +6,9 @@ export {
   useStore,
   useCommandState,
   useCommandItem,
-  createPaletteActionsHook,
+  CommandPaletteProvider,
+  useCommandPalette,
+  useOptionalCommandPalette,
 } from "./context";
 export { useCommandShortcut, useCommandShortcutDefault } from "./shortcuts";
 export {
@@ -18,6 +20,7 @@ export {
   CommandSeparator,
   CommandLoading,
 } from "./components";
+export { CommandActions, useCommandActions } from "./actions";
 export type {
   CommandInputProps,
   CommandListProps,
@@ -27,3 +30,4 @@ export type {
   CommandSeparatorProps,
   CommandLoadingProps,
 } from "./components";
+export type { CommandActionsProps } from "./actions";

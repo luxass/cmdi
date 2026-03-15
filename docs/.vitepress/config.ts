@@ -8,28 +8,34 @@ export default defineConfig({
     siteTitle: "cmdi",
     nav: [
       { text: "Guide", link: "/guide/getting-started" },
-      { text: "API", link: "/api/command-provider" },
+      { text: "Migration", link: "/guide/migrating-from-cmdk-shadcn" },
+      { text: "API", link: "/api/command-root" },
       { text: "Playground", link: "http://localhost:3000" },
     ],
     sidebar: [
       {
         text: "Guide",
         items: [
-          { text: "Getting Started", link: "/guide/getting-started" },
           { text: "Installation", link: "/guide/installation" },
+          { text: "Getting Started", link: "/guide/getting-started" },
           { text: "Basic Usage", link: "/guide/basic-usage" },
+          { text: "Migration from cmdk + shadcn", link: "/guide/migrating-from-cmdk-shadcn" },
           { text: "Styling", link: "/guide/styling" },
         ],
       },
       {
         text: "API",
         items: [
-          { text: "CommandProvider", link: "/api/command-provider" },
+          { text: "Command", link: "/api/command-root" },
+          { text: "Dialog Composition", link: "/api/command-dialog" },
           { text: "Command Input", link: "/api/command-input" },
           { text: "Command List", link: "/api/command-list" },
           { text: "Command Item", link: "/api/command-item" },
           { text: "Command Group", link: "/api/command-group" },
-          { text: "Command Dialog", link: "/api/command-dialog" },
+          { text: "Command Empty", link: "/api/command-empty" },
+          { text: "Command Separator", link: "/api/command-separator" },
+          { text: "Command Loading", link: "/api/command-loading" },
+          { text: "Command.Actions", link: "/api/command-actions" },
           { text: "useCommandActions", link: "/api/use-command-actions" },
         ],
       },

@@ -1,55 +1,208 @@
 import * as React from "react";
-import { useStore, useCommandItem, useCommandState } from "./context";
+import {
+  CommandProvider,
+  useCommandItem,
+  useCommandState,
+  useStore,
+} from "./context";
+import { createCommandStore } from "./store";
+import type { CommandStoreOptions } from "./types";
 
-export interface CommandInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  placeholder?: string;
+const GroupContext = React.createContext<string | null>(null);
+
+function normalizeText(value: string) {
+  return value.replace(/\s+/g, " ").trim();
 }
 
-export function CommandInput({
-  placeholder,
-  className,
-  onKeyDown,
-  ...props
-}: CommandInputProps) {
-  const store = useStore();
-  const search = useCommandState((state) => state.search);
+function extractItemText(node: Node): string {
+  if (node.nodeType === Node.TEXT_NODE) {
+    return node.textContent ?? "";
+  }
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      store.selectNext();
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      store.selectPrev();
-    } else if (e.key === "Enter") {
-      e.preventDefault();
-      const { selectedId } = store.getState();
-      if (selectedId) {
-        document.getElementById(selectedId)?.click();
-      }
-    }
-    onKeyDown?.(e);
-  };
+  if (!(node instanceof HTMLElement)) {
+    return "";
+  }
+
+  const slot = node.dataset.slot;
+  if (
+    slot === "command-shortcut" ||
+    slot === "shortcut" ||
+    slot === "icon" ||
+    node.tagName === "KBD" ||
+    node.tagName === "SVG"
+  ) {
+    return "";
+  }
+
+  return Array.from(node.childNodes)
+    .map(extractItemText)
+    .join(" ");
+}
+
+function useManagedCommandStore({
+  value,
+  defaultValue,
+  filter,
+  shouldFilter,
+  loop,
+  onValueChange,
+  disablePointerSelection,
+}: Pick<
+  CommandProps,
+  "value" | "defaultValue" | "filter" | "shouldFilter" | "loop" | "onValueChange" | "disablePointerSelection"
+>) {
+  const [store] = React.useState(() =>
+    createCommandStore({
+      initialValue: value ?? defaultValue,
+      value,
+      filter,
+      shouldFilter,
+      loop,
+      onValueChange,
+      disablePointerSelection,
+    }),
+  );
+
+  React.useEffect(() => {
+    store.configure({ value, filter, shouldFilter, loop, onValueChange, disablePointerSelection });
+  }, [disablePointerSelection, filter, loop, onValueChange, shouldFilter, store, value]);
+
+  return store;
+}
+
+export interface CommandProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "value" | "defaultValue" | "onValueChange">,
+    Omit<CommandStoreOptions, "initialSearch" | "initialValue"> {
+  children: React.ReactNode;
+  defaultValue?: string;
+  label?: string;
+  palette?: string;
+}
+
+export const CommandRoot = React.forwardRef<HTMLDivElement, CommandProps>(function CommandRoot(
+  {
+    children,
+    className,
+    palette,
+    value,
+    defaultValue,
+    filter,
+    shouldFilter,
+    loop,
+    onValueChange,
+    disablePointerSelection,
+    label,
+    ...props
+  },
+  ref,
+) {
+  const store = useManagedCommandStore({
+    value,
+    defaultValue,
+    filter,
+    shouldFilter,
+    loop,
+    onValueChange,
+    disablePointerSelection,
+  });
 
   return (
-    <input
-      {...props}
-      cmd-input=""
-      className={className}
-      value={search}
-      onChange={(e) => store.setSearch(e.target.value)}
-      onKeyDown={handleKeyDown}
-      placeholder={placeholder}
-    />
+    <CommandProvider store={store} palette={palette ?? null}>
+      <div
+        ref={ref}
+        cmd-root=""
+        className={className}
+        aria-label={label}
+        {...props}
+      >
+        {children}
+      </div>
+    </CommandProvider>
   );
+});
+
+export interface CommandInputProps
+  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "defaultValue"> {
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
 }
 
-export interface CommandListProps {
+export const CommandInput = React.forwardRef<HTMLInputElement, CommandInputProps>(
+  function CommandInput(
+    { className, onKeyDown, onChange, onValueChange, value, defaultValue, ...props },
+    ref,
+  ) {
+    const store = useStore();
+    const search = useCommandState((state) => state.search);
+    const isControlled = value !== undefined;
+
+    React.useEffect(() => {
+      if (isControlled) {
+        store.setSearch(value ?? "");
+      }
+    }, [isControlled, store, value]);
+
+    React.useEffect(() => {
+      if (!isControlled && typeof defaultValue === "string" && search === "") {
+        store.setSearch(defaultValue);
+      }
+    }, [defaultValue, isControlled, search, store]);
+
+    const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        store.selectNext();
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        store.selectPrev();
+      } else if (event.key === "Enter") {
+        event.preventDefault();
+        const { selectedId } = store.getState();
+        if (selectedId) {
+          document.getElementById(selectedId)?.click();
+        }
+      }
+
+      onKeyDown?.(event);
+    };
+
+    const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+      const nextValue = event.target.value;
+
+      if (!isControlled) {
+        store.setSearch(nextValue);
+      }
+
+      onValueChange?.(nextValue);
+      onChange?.(event);
+    };
+
+    return (
+      <input
+        {...props}
+        ref={ref}
+        cmd-input=""
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded="true"
+        className={className}
+        value={isControlled ? value : search}
+        onChange={handleChange}
+        onKeyDown={handleKeyDown}
+      />
+    );
+  },
+);
+
+export interface CommandListProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
-  className?: string;
 }
 
-export function CommandList({ children, className }: CommandListProps) {
+export const CommandList = React.forwardRef<HTMLDivElement, CommandListProps>(function CommandList(
+  { children, className, ...props },
+  ref,
+) {
   const store = useStore();
   const listRef = React.useRef<HTMLDivElement>(null);
 
@@ -58,54 +211,123 @@ export function CommandList({ children, className }: CommandListProps) {
 
     return store.subscribe(() => {
       const { selectedId } = store.getState();
-      if (selectedId === lastSelectedId) return;
+      if (selectedId === lastSelectedId) {
+        return;
+      }
+
       lastSelectedId = selectedId;
 
-      if (!selectedId || !listRef.current) return;
+      if (!selectedId || !listRef.current) {
+        return;
+      }
 
-      const el = document.getElementById(selectedId);
-      if (el && listRef.current.contains(el)) {
-        el.scrollIntoView({ block: "nearest" });
+      const element = document.getElementById(selectedId);
+      if (element && listRef.current.contains(element)) {
+        element.scrollIntoView({ block: "nearest" });
       }
     });
   }, [store]);
 
   return (
-    <div ref={listRef} cmd-list="" className={className}>
+    <div
+      {...props}
+      ref={(node) => {
+        listRef.current = node;
+        if (typeof ref === "function") {
+          ref(node);
+        } else if (ref) {
+          ref.current = node;
+        }
+      }}
+      cmd-list=""
+      className={className}
+      role="listbox"
+    >
       {children}
     </div>
   );
-}
+});
 
-export interface CommandItemProps {
-  children: React.ReactNode;
-  value: string;
+export interface CommandItemProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "onSelect"> {
+  children?: React.ReactNode;
+  value?: string;
   keywords?: string[];
   disabled?: boolean;
-  onSelect?: () => void;
-  className?: string;
-  icon?: React.ReactNode;
-  shortcut?: React.ReactNode;
+  onSelect?: (value: string) => void;
   forceMount?: boolean;
 }
 
-export function CommandItem({
-  children,
-  value,
-  keywords,
-  disabled,
-  onSelect,
-  className,
-  icon,
-  shortcut,
-  forceMount,
-}: CommandItemProps) {
-  const { id, isSelected, isVisible } = useCommandItem(value, keywords, disabled);
+export const CommandItem = React.forwardRef<HTMLDivElement, CommandItemProps>(function CommandItem(
+  {
+    children,
+    value,
+    keywords,
+    disabled,
+    onSelect,
+    className,
+    forceMount,
+    onClick,
+    onPointerMove,
+    ...props
+  },
+  ref,
+) {
+  const groupId = React.useContext(GroupContext);
+  const localRef = React.useRef<HTMLDivElement>(null);
+  const [resolvedValue, setResolvedValue] = React.useState(value);
+  const { id, isSelected, isVisible } = useCommandItem(resolvedValue, keywords, disabled, groupId ?? undefined);
+  const store = useStore();
 
-  if (!isVisible && !forceMount) return null;
+  React.useEffect(() => {
+    if (value) {
+      setResolvedValue(value);
+      return;
+    }
+
+    const node = localRef.current;
+    if (!node) {
+      return;
+    }
+
+    const inferredValue = normalizeText(extractItemText(node));
+    if (inferredValue && inferredValue !== resolvedValue) {
+      setResolvedValue(inferredValue);
+    }
+  }, [children, resolvedValue, value]);
+
+  if (!isVisible && !forceMount) {
+    return null;
+  }
+
+  const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (!disabled && resolvedValue) {
+      store.selectItem(id);
+      onSelect?.(resolvedValue);
+    }
+
+    onClick?.(event);
+  };
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!disabled && !store.getConfig().disablePointerSelection) {
+      store.selectItem(id, false);
+    }
+
+    onPointerMove?.(event);
+  };
 
   return (
     <div
+      {...props}
+      ref={(node) => {
+        localRef.current = node;
+        if (typeof ref === "function") {
+          ref(node);
+        } else if (ref) {
+          ref.current = node;
+        }
+      }}
       cmd-item=""
       className={className}
       role="option"
@@ -114,74 +336,138 @@ export function CommandItem({
       data-selected={isSelected}
       data-disabled={disabled}
       data-visible={isVisible}
-      data-value={value}
+      data-value={resolvedValue}
       id={id}
-      onClick={() => !disabled && onSelect?.()}
+      onClick={handleClick}
+      onPointerMove={handlePointerMove}
     >
-      {icon && <span data-slot="icon">{icon}</span>}
-      <span data-slot="item">{children}</span>
-      {shortcut && <kbd data-slot="shortcut">{shortcut}</kbd>}
+      {children ?? resolvedValue}
     </div>
   );
-}
+});
 
-export interface CommandGroupProps {
+export interface CommandGroupProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
-  heading?: string;
-  className?: string;
+  heading?: React.ReactNode;
   forceMount?: boolean;
+  value?: string;
 }
 
-export function CommandGroup({ children, heading, className, forceMount }: CommandGroupProps) {
+export const CommandGroup = React.forwardRef<HTMLDivElement, CommandGroupProps>(function CommandGroup(
+  { children, heading, className, forceMount, value, ...props },
+  ref,
+) {
+  const groupId = React.useId();
+  const isVisible = useCommandState((state) => {
+    for (const item of state.items.values()) {
+      if (item.groupId === groupId && state.filteredIds.includes(item.id)) {
+        return true;
+      }
+    }
+
+    return false;
+  });
+
+  const hidden = !forceMount && !isVisible;
+
   return (
-    <div cmd-group="" className={className} data-force-mount={forceMount} role="group">
-      {heading && <div cmd-group-heading="">{heading}</div>}
-      <div cmd-group-items="">{children}</div>
-    </div>
+    <GroupContext.Provider value={groupId}>
+      <div
+        {...props}
+        ref={ref}
+        cmd-group=""
+        className={className}
+        data-force-mount={forceMount}
+        data-value={value}
+        hidden={hidden}
+        role="group"
+      >
+        {heading ? <div cmd-group-heading="">{heading}</div> : null}
+        <div cmd-group-items="">{children}</div>
+      </div>
+    </GroupContext.Provider>
   );
-}
+});
 
-export interface CommandEmptyProps {
+export interface CommandEmptyProps extends React.HTMLAttributes<HTMLDivElement> {
   children?: React.ReactNode;
-  className?: string;
 }
 
-export function CommandEmpty({
-  children = "No results found.",
-  className,
-}: CommandEmptyProps) {
-  const filteredLength = useCommandState((state) => state.filteredIds.length);
+export const CommandEmpty = React.forwardRef<HTMLDivElement, CommandEmptyProps>(
+  function CommandEmpty({ children = "No results found.", className, ...props }, ref) {
+    const filteredLength = useCommandState((state) => state.filteredIds.length);
 
-  if (filteredLength > 0) return null;
+    if (filteredLength > 0) {
+      return null;
+    }
 
-  return (
-    <div cmd-empty="" className={className} role="presentation">
-      {children}
-    </div>
-  );
+    return (
+      <div
+        {...props}
+        ref={ref}
+        cmd-empty=""
+        className={className}
+        role="presentation"
+      >
+        {children}
+      </div>
+    );
+  },
+);
+
+export interface CommandSeparatorProps extends React.HTMLAttributes<HTMLDivElement> {
+  alwaysRender?: boolean;
 }
 
-export interface CommandSeparatorProps {
-  className?: string;
-}
+export const CommandSeparator = React.forwardRef<HTMLDivElement, CommandSeparatorProps>(
+  function CommandSeparator({ className, alwaysRender, ...props }, ref) {
+    const search = useCommandState((state) => state.search);
 
-export function CommandSeparator({ className }: CommandSeparatorProps) {
-  return <div cmd-separator="" className={className} role="separator" />;
-}
+    if (search && !alwaysRender) {
+      return null;
+    }
 
-export interface CommandLoadingProps {
+    return (
+      <div
+        {...props}
+        ref={ref}
+        cmd-separator=""
+        className={className}
+        role="separator"
+      />
+    );
+  },
+);
+
+export interface CommandLoadingProps extends React.HTMLAttributes<HTMLDivElement> {
   children?: React.ReactNode;
-  className?: string;
+  progress?: number;
+  label?: string;
 }
 
-export function CommandLoading({ children, className }: CommandLoadingProps) {
-  const loading = useCommandState((state) => state.loading);
+export const CommandLoading = React.forwardRef<HTMLDivElement, CommandLoadingProps>(
+  function CommandLoading({ children, className, progress, label = "Loading...", ...props }, ref) {
+    const loading = useCommandState((state) => state.loading);
 
-  if (!loading) return null;
+    if (!loading && progress === undefined) {
+      return null;
+    }
 
-  return (
-    <div cmd-loading="" className={className} role="progressbar" aria-busy="true">
-      {children}
-    </div>
-  );
-}
+    return (
+      <div
+        {...props}
+        ref={ref}
+        cmd-loading=""
+        className={className}
+        role="progressbar"
+        aria-busy="true"
+        aria-label={label}
+        aria-valuenow={progress}
+        aria-valuemin={progress !== undefined ? 0 : undefined}
+        aria-valuemax={progress !== undefined ? 100 : undefined}
+      >
+        {children}
+      </div>
+    );
+  },
+);

@@ -1,9 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "../../../test/test-utils";
+import { renderWithUser, screen } from "../../../test/test-utils";
 import {
   CommandActions,
   CommandList,
-  CommandPaletteProvider,
   CommandProvider,
   createCommandStore,
   useCommandActions,
@@ -12,8 +11,7 @@ import {
 function HouseActions() {
   useCommandActions("house", [
     {
-      id: "house.add-room",
-      value: "Add room",
+      label: "Add room",
       onSelect: vi.fn(),
     },
   ]);
@@ -24,8 +22,7 @@ function HouseActions() {
 function LocalActions() {
   useCommandActions([
     {
-      id: "local.settings",
-      value: "Open settings",
+      label: "Open settings",
       onSelect: vi.fn(),
     },
   ]);
@@ -38,25 +35,21 @@ describe("useCommandActions", () => {
     const houseStore = createCommandStore();
     const companyStore = createCommandStore();
 
-    render(
-      <>
+    renderWithUser(
+        <>
         <HouseActions />
 
-        <CommandPaletteProvider palette="house">
-          <CommandProvider store={houseStore}>
-            <CommandList>
-              <CommandActions />
-            </CommandList>
-          </CommandProvider>
-        </CommandPaletteProvider>
+        <CommandProvider store={houseStore} palette="house">
+          <CommandList>
+            <CommandActions />
+          </CommandList>
+        </CommandProvider>
 
-        <CommandPaletteProvider palette="company">
-          <CommandProvider store={companyStore}>
-            <CommandList>
-              <CommandActions />
-            </CommandList>
-          </CommandProvider>
-        </CommandPaletteProvider>
+        <CommandProvider store={companyStore} palette="company">
+          <CommandList>
+            <CommandActions />
+          </CommandList>
+        </CommandProvider>
       </>,
     );
 
@@ -71,18 +64,16 @@ describe("useCommandActions", () => {
       return (
         <>
           {show ? <HouseActions /> : null}
-          <CommandPaletteProvider palette="house">
-            <CommandProvider store={houseStore}>
-              <CommandList>
-                <CommandActions />
-              </CommandList>
-            </CommandProvider>
-          </CommandPaletteProvider>
+          <CommandProvider store={houseStore} palette="house">
+            <CommandList>
+              <CommandActions />
+            </CommandList>
+          </CommandProvider>
         </>
       );
     }
 
-    const { rerender } = render(<Wrapper show />);
+    const { rerender } = renderWithUser(<Wrapper show />);
 
     expect(screen.getByText("Add room")).toBeInTheDocument();
 
@@ -94,15 +85,13 @@ describe("useCommandActions", () => {
   it("can infer the palette from local context", () => {
     const store = createCommandStore();
 
-    render(
-      <CommandPaletteProvider palette="local">
+    renderWithUser(
+      <CommandProvider store={store} palette="local">
         <LocalActions />
-        <CommandProvider store={store}>
-          <CommandList>
-            <CommandActions />
-          </CommandList>
-        </CommandProvider>
-      </CommandPaletteProvider>,
+        <CommandList>
+          <CommandActions />
+        </CommandList>
+      </CommandProvider>,
     );
 
     expect(screen.getByText("Open settings")).toBeInTheDocument();

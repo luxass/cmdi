@@ -13,36 +13,35 @@ import type {
   CommandStore,
 } from "./types";
 
-const CommandContext = createContext<CommandStore | null>(null);
-const CommandPaletteContext = createContext<string | null>(null);
-
-export function CommandProvider({ children, store }: CommandProviderProps) {
-  return <CommandContext.Provider value={store}>{children}</CommandContext.Provider>;
-}
-
-export interface CommandPaletteProviderProps {
-  children: React.ReactNode;
+interface CommandContextValue {
+  store: CommandStore;
   palette: string | null;
 }
 
-export function CommandPaletteProvider({ children, palette }: CommandPaletteProviderProps) {
+const CommandContext = createContext<CommandContextValue | null>(null);
+
+export function CommandProvider({
+  children,
+  store,
+  palette = null,
+}: CommandProviderProps) {
   return (
-    <CommandPaletteContext.Provider value={palette}>
+    <CommandContext.Provider value={{ store, palette }}>
       {children}
-    </CommandPaletteContext.Provider>
+    </CommandContext.Provider>
   );
 }
 
 export function useStore(): CommandStore {
-  const store = useContext(CommandContext);
-  if (!store) {
+  const context = useContext(CommandContext);
+  if (!context) {
     throw new Error("useStore must be used within a CommandProvider");
   }
-  return store;
+  return context.store;
 }
 
 export function useOptionalCommandPalette(): string | null {
-  return useContext(CommandPaletteContext);
+  return useContext(CommandContext)?.palette ?? null;
 }
 
 export function useCommandPalette(): string {
@@ -75,7 +74,7 @@ export function useCommandState<T>(selector: (state: CommandState) => T): T {
 }
 
 export function useCommandItem(
-  value: string,
+  value: string | undefined,
   keywords?: string[],
   disabled?: boolean,
   groupId?: string,
@@ -83,9 +82,13 @@ export function useCommandItem(
   const store = useStore();
   const id = useId();
   const isSelected = useCommandState((state) => state.selectedId === id);
-  const isVisible = useCommandState((state) => state.filteredIds.includes(id));
+  const isVisible = useCommandState((state) => (value ? state.filteredIds.includes(id) : true));
 
   useEffect(() => {
+    if (!value) {
+      return;
+    }
+
     store.registerItem(id, { id, value, keywords, disabled, groupId });
     return () => store.unregisterItem(id);
   }, [id, value, keywords, disabled, groupId, store]);

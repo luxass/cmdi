@@ -222,7 +222,7 @@ For styling specific parts of items:
 Every component accepts a `className` prop that merges with the default:
 
 ```tsx
-<Command.Dialog className="my-dialog" />
+<Command className="my-command" />
 <Command.Input className="my-input" />
 <Command.Item className="my-item" />
 

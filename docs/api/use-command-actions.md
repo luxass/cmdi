@@ -5,12 +5,36 @@ Register custom actions against a specific command palette without wrapping the 
 ## Usage
 
 ```tsx
-import { Command, useCommandActions } from "@cmdi/radix";
+import { Command, Dialog, useCommandActions } from "@cmdi/radix";
+import { Outlet } from "@tanstack/react-router";
 
-const palette = "house";
+const HOUSE_PALETTE = "house";
 
-function HouseRouteActions() {
-  useCommandActions(palette, [
+function HouseLayout() {
+  return (
+    <>
+      <Outlet />
+
+      <Dialog.Root open={open} onOpenChange={setOpen}>
+        <Dialog.Portal>
+          <Dialog.Overlay />
+          <Dialog.Content>
+            <Command palette={HOUSE_PALETTE}>
+              <Command.Input placeholder="Search house..." />
+              <Command.List>
+                <Command.Empty>No results.</Command.Empty>
+                <Command.Actions />
+              </Command.List>
+            </Command>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </>
+  );
+}
+
+function HouseRoomsPage() {
+  useCommandActions(HOUSE_PALETTE, [
     {
       id: "house.add-room",
       value: "Add room",
@@ -19,20 +43,7 @@ function HouseRouteActions() {
     },
   ]);
 
-  return null;
-}
-
-function HousePalette() {
-  return (
-    <Command.Dialog palette={palette} open={open} onOpenChange={setOpen}>
-      <HouseRouteActions />
-      <Command.Input placeholder="Search house..." />
-      <Command.List>
-        <Command.Empty>No results.</Command.Empty>
-        <Command.Actions />
-      </Command.List>
-    </Command.Dialog>
-  );
+  return <div>Rooms</div>;
 }
 ```
 
@@ -49,11 +60,9 @@ useCommandActions(actions) // only when a palette is already available from cont
 type CommandAction = {
   id: string
   value: string
-  onSelect: () => void
+  onSelect: (value: string) => void
   keywords?: string[]
   disabled?: boolean
-  icon?: ReactNode
-  shortcut?: ReactNode
   children?: ReactNode
   className?: string
   forceMount?: boolean
@@ -62,7 +71,9 @@ type CommandAction = {
 
 ## Notes
 
-- Actions only render where you place `Command.Actions`
+- actions only render where you place `Command.Actions`
 - `palette` ids isolate actions from one palette to another
-- Actions unregister automatically when the component unmounts
-- Use a stable palette id per route family, such as `"house"` or `"company"`
+- actions unregister automatically when the component unmounts
+- use a stable palette id per route family, such as `"house"` or `"company"`
+- the common pattern is: mount the palette in a layout, then call `useCommandActions(palette, actions)` from subpages in that route branch
+- only use `useCommandActions(actions)` without a palette when the hook runs under the `Command` root itself

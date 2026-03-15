@@ -1,225 +1,128 @@
 # Basic Usage
 
-Let's build a real command palette with all the features.
+`cmdi` keeps the core command API headless and close to `cmdk`.
 
-## Full Example
-
-Here's everything together:
+## Static Items
 
 ```tsx
-import { useState } from "react";
-import { Command, useCommandActions } from "@cmdi/radix";
-import { Copy, Paste, Settings, User, FileText } from "lucide-react";
+import { Command } from "@cmdi/radix";
 
-const actions = [
-  { id: "copy", label: "Copy", action: () => console.log("copy"), icon: Copy },
-  { id: "paste", label: "Paste", action: () => console.log("paste"), icon: Paste },
-  { id: "settings", label: "Settings", action: () => console.log("settings"), icon: Settings },
-];
-
-const staticItems = [
-  { id: "profile", label: "Profile", icon: User },
-  { id: "file", label: "New File", icon: FileText },
-];
-
-function CommandPalette() {
-  const [open, setOpen] = useState(false);
-
-  // Auto-register actions - they're searchable and selectable!
-  useCommandActions(actions);
-
+function StaticPalette() {
   return (
-    <Command.Dialog open={open} onOpenChange={setOpen}>
-      <Command.Input placeholder="Type a command or search..." />
-      
+    <Command>
+      <Command.Input placeholder="Search..." />
       <Command.List>
-        <Command.Loading />
-        
-        <Command.Empty>
-          No results found.
-        </Command.Empty>
-
-        {/* Static items - great for suggestions */}
-        <Command.Group heading="Suggestions">
-          {staticItems.map((item) => (
-            <Command.Item
-              key={item.id}
-              value={item.id}
-              icon={<item.icon className="w-4 h-4" />}
-              onSelect={() => console.log(item.id)}
-            >
-              {item.label}
-            </Command.Item>
-          ))}
+        <Command.Empty>No results found.</Command.Empty>
+        <Command.Group heading="Navigation">
+          <Command.Item value="home" onSelect={() => navigate("/")}>
+            Home
+          </Command.Item>
+          <Command.Item value="settings" onSelect={() => navigate("/settings")}>
+            Settings
+          </Command.Item>
         </Command.Group>
-
-        <Command.Separator />
-
-        {/* Actions from useCommandActions appear here automatically */}
       </Command.List>
-    </Command.Dialog>
+    </Command>
   );
 }
 ```
 
-## Component Breakdown
+Place `Command` inline or inside a dialog wrapper built from the adapter's re-exported dialog primitives.
 
-### Command.Dialog
-
-The root component that wraps everything:
+## Registered Actions
 
 ```tsx
-<Command.Dialog 
-  open={isOpen}           // Controlled open state
-  onOpenChange={setOpen}  // Open/close callback
-  className="my-dialog"   // Custom className
->
-  {/* Children */}
-</Command.Dialog>
-```
+import { Command, Dialog, useCommandActions } from "@cmdi/radix";
+import { Outlet } from "@tanstack/react-router";
 
-### Command.Input
+const HOUSE_PALETTE = "house";
 
-The search input. It automatically:
-
-- Binds to search state
-- Updates results as you type
-- Handles arrow key navigation
-
-```tsx
-<Command.Input 
-  placeholder="Search..." 
-  // All native input props work too!
-  autoFocus
-/>
-```
-
-### Command.List
-
-Container for items. Handles:
-
-- Scroll management
-- Keyboard navigation
-- Empty states
-- Loading states
-
-```tsx
-<Command.List>
-  <Command.Loading />     {/* Shows during async load */}
-  <Command.Empty>No results</Command.Empty>  {/* Shows when no matches */}
-  <Command.Item>...</Command.Item>
-</Command.List>
-```
-
-### Command.Item
-
-An actionable item:
-
-```tsx
-<Command.Item
-  value="unique-id"           // Used for search (required)
-  onSelect={() => doSomething()}  // Called on Enter/click
-  icon={<Icon />}             // Optional icon
-  shortcut="⌘C"              // Optional keyboard shortcut
-  disabled={false}            // Disable selection
->
-  Label Text
-</Command.Item>
-```
-
-### Command.Group
-
-Group related items:
-
-```tsx
-<Command.Group heading="Actions">
-  <Command.Item value="copy">Copy</Command.Item>
-  <Command.Item value="paste">Paste</Command.Item>
-</Command.Group>
-```
-
-### Command.Separator
-
-Visual divider:
-
-```tsx
-<Command.List>
-  <Command.Group>...</Command.Group>
-  <Command.Separator />
-  <Command.Group>...</Command.Group>
-</Command.List>
-```
-
-## The useCommandActions Hook
-
-This is the magic sauce. Instead of manually creating items:
-
-```tsx
-// Before: manually creating items
-<Command.List>
-  <Command.Item value="copy" onSelect={handleCopy}>Copy</Command.Item>
-  <Command.Item value="paste" onSelect={handlePaste}>Paste</Command.Item>
-</Command.List>
-
-// After: just define actions
-const actions = [
-  { id: "copy", label: "Copy", action: handleCopy },
-  { id: "paste", label: "Paste", action: handlePaste },
-];
-
-function MyCommands() {
-  useCommandActions(actions);  // Done!
-  
+function HouseLayout() {
   return (
-    <Command.List>
-      {/* Actions render automatically */}
-    </Command.List>
+    <>
+      <Outlet />
+
+      <Dialog.Root open={open} onOpenChange={setOpen}>
+        <Dialog.Portal>
+          <Dialog.Overlay />
+          <Dialog.Content>
+            <Command palette={HOUSE_PALETTE}>
+              <Command.Input placeholder="Search house..." />
+              <Command.List>
+                <Command.Empty>No house commands.</Command.Empty>
+                <Command.Actions />
+              </Command.List>
+            </Command>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </>
   );
+}
+
+function HouseRoomsPage() {
+  useCommandActions(HOUSE_PALETTE, [
+    {
+      id: "house.add-room",
+      value: "Add room",
+      keywords: ["create", "room"],
+      onSelect: () => openAddRoom(),
+    },
+  ]);
+
+  return <div>Rooms</div>;
 }
 ```
 
-Benefits:
+Rules:
 
-- ✅ Less boilerplate
-- ✅ Actions are searchable
-- ✅ Actions participate in keyboard navigation
-- ✅ Works with fuzzy search
-- ✅ Actions render after children
+- `palette` ids isolate one action registry from another
+- actions unregister automatically on unmount
+- `Command.Actions` is the explicit render point
+- a layout-mounted palette and subpage-mounted actions are the intended route pattern
 
-## Pro Tips
+## Controlled Selection
 
-### 1. Disable Filtering
-
-For static lists that you manage yourself:
+Use `value` and `onValueChange` on `Command` when you want to control the selected item value.
 
 ```tsx
-<CommandProvider shouldFilter={false}>
-  <Command.List>
-    {/* All items always shown */}
-  </Command.List>
-</CommandProvider>
+const [selectedValue, setSelectedValue] = useState("home");
+
+<Command value={selectedValue} onValueChange={setSelectedValue}>
+  <Command.Input placeholder="Search..." />
+  <Command.List>{/* ... */}</Command.List>
+</Command>;
 ```
 
-### 2. Custom Filter
+## Controlled Search
 
-Use your own search algorithm:
+Use `Command.Input value=... onValueChange=...` when you want to control the search string.
 
 ```tsx
-<CommandProvider filter={myCustomFilter}>
+const [search, setSearch] = useState("");
+
+<Command>
+  <Command.Input value={search} onValueChange={setSearch} />
+  <Command.List>{/* ... */}</Command.List>
+</Command>;
 ```
 
-### 3. Loop Control
+## Filtering and Navigation
 
-Disable keyboard loop at list edges:
+`Command` supports:
 
-```tsx
-<CommandProvider loop={false}>
-```
+- `filter` for custom scoring
+- `shouldFilter={false}` to disable built-in filtering
+- `loop={false}` to stop keyboard navigation at list edges
+- `defaultValue` to seed the initial selected item value
 
-### 4. Default Selection
+## Component Notes
 
-Set initial selected item:
+- `Command.Item` can infer its value from rendered text, matching `cmdk`
+- `Command.Item onSelect` receives the resolved item value
+- `Command.Group` hides itself when none of its items are visible
+- `Command.Separator` hides while searching unless `alwaysRender` is set
 
-```tsx
-<CommandProvider defaultValue="first-item">
-```
+## Low-Level APIs
+
+Most users do not need store or provider APIs directly. If you are building your own primitives on top of `@cmdi/core`, use `CommandProvider` and `createCommandStore()` as advanced internals.

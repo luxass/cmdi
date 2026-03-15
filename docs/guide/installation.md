@@ -44,8 +44,8 @@ npm install react react-dom @base-ui/react
 | Package | Description | Peer Dependencies |
 |---------|-------------|-------------------|
 | `@cmdi/core` | Core state management & logic | react, react-dom |
-| `@cmdi/radix` | Radix UI Dialog adapter | react, react-dom, @radix-ui/react-dialog |
-| `@cmdi/base-ui` | Base UI Dialog adapter | react, react-dom, @base-ui/react |
+| `@cmdi/radix` | Headless command primitives + Radix dialog re-exports | react, react-dom, @radix-ui/react-dialog |
+| `@cmdi/base-ui` | Headless command primitives + Base UI dialog re-exports | react, react-dom, @base-ui/react |
 
 ## Quick Start
 
@@ -88,4 +88,5 @@ import { Command } from "@cmdi/radix";
 
 - **[Getting Started](/guide/getting-started)** - Build your first command palette
 - **[Basic Usage](/guide/basic-usage)** - Learn all components
+- **[Migration from cmdk + shadcn](/guide/migrating-from-cmdk-shadcn)** - Move existing command menus over with minimal churn
 - **[Styling](/guide/styling)** - Make it look amazing

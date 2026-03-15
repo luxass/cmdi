@@ -7,7 +7,7 @@ titleTemplate: A vendor-agnostic command palette for React
 hero:
   name: cmdi
   text: A vendor-agnostic command palette for React
-  tagline: Complete control over styling and behavior. No forced UI libraries.
+  tagline: Command palettes with cmdk-like primitives, adapter-backed dialogs, and route-safe action registration.
   actions:
     - theme: brand
       text: Get Started
@@ -26,9 +26,9 @@ features:
   - title: TypeScript First
     details: Full type safety out of the box. Autocomplete for everything.
   - title: Actions Made Easy
-    details: Register actions with a simple hook. They automatically render and are searchable.
+    details: Register actions with a hook and render them exactly where you place Command.Actions.
   - title: Accessible
-    details: Built on accessible primitives. Full keyboard navigation and screen reader support.
+    details: Built on accessible dialog primitives with keyboard navigation and searchable command items.
 ---
 
 <script setup>

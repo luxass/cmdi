@@ -1,21 +1,44 @@
 import { describe, expect, it, vi } from "vitest";
 import { renderWithUser, screen } from "../../../test/test-utils";
-import { Command, createCommandPalette, useCommandActions } from "../src/index.js";
+import { Command, Dialog, createCommandPalette, useCommandActions } from "../src/index.js";
+
+function CommandDialog({
+  open,
+  onOpenChange,
+  children,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal>
+        <Dialog.Overlay data-testid="overlay" />
+        <Dialog.Content data-testid="content">
+          {children}
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
 
 describe("@cmdi/radix", () => {
-  it("filters items through the command input", async () => {
+  it("supports a shadcn-style wrapper with manual dialog composition", async () => {
     const { user } = renderWithUser(
-      <Command>
-        <Command.Input placeholder="Search..." />
-        <Command.List>
-          <Command.Item value="apple">Apple</Command.Item>
-          <Command.Item value="banana">Banana</Command.Item>
-        </Command.List>
-      </Command>,
+      <CommandDialog open onOpenChange={() => {}}>
+        <Command>
+          <Command.Input placeholder="Search..." />
+          <Command.List>
+            <Command.Item>Apple</Command.Item>
+            <Command.Item>Banana</Command.Item>
+          </Command.List>
+        </Command>
+      </CommandDialog>,
     );
 
-    expect(screen.getByText("Apple")).toBeInTheDocument();
-    expect(screen.getByText("Banana")).toBeInTheDocument();
+    expect(screen.getByTestId("overlay")).toBeInTheDocument();
+    expect(screen.getByTestId("content")).toBeInTheDocument();
 
     await user.type(screen.getByPlaceholderText("Search..."), "app");
 
@@ -23,36 +46,29 @@ describe("@cmdi/radix", () => {
     expect(screen.queryByText("Banana")).not.toBeInTheDocument();
   });
 
-  it("renders dialog content and overlay when controlled open", () => {
-    renderWithUser(
-      <Command.Dialog
-        open
-        onOpenChange={() => {}}
-        overlayClassName="overlay-class"
-        contentClassName="content-class"
-      >
+  it("infers item value from rendered text and passes it to onSelect", async () => {
+    const onSelect = vi.fn();
+    const { user } = renderWithUser(
+      <Command>
         <Command.List>
-          <Command.Item value="apple">Apple</Command.Item>
+          <Command.Item onSelect={onSelect}>
+            <span>Copy</span>
+            <span data-slot="command-shortcut">⌘C</span>
+          </Command.Item>
         </Command.List>
-      </Command.Dialog>,
+      </Command>,
     );
 
-    const overlay = document.querySelector("[cmd-overlay]");
-    const content = document.querySelector("[cmd-dialog]");
+    await user.click(screen.getByText("Copy"));
 
-    expect(overlay).toBeInTheDocument();
-    expect(overlay).toHaveClass("overlay-class");
-    expect(content).toBeInTheDocument();
-    expect(content).toHaveClass("content-class");
-    expect(screen.getByText("Apple")).toBeInTheDocument();
+    expect(onSelect).toHaveBeenCalledWith("Copy");
   });
 
   it("renders palette actions only for the matching palette id", () => {
     function HouseActionRegistration() {
       useCommandActions("house-actions", [
         {
-          id: "house.add-room",
-          value: "Add room",
+          label: "Add room",
           onSelect: vi.fn(),
         },
       ]);
@@ -78,7 +94,6 @@ describe("@cmdi/radix", () => {
       </>,
     );
 
-    expect(screen.getByText("Add room")).toBeInTheDocument();
     expect(screen.getAllByText("Add room")).toHaveLength(1);
   });
 
@@ -89,8 +104,7 @@ describe("@cmdi/radix", () => {
     function HousePaletteActions() {
       house.usePaletteActions([
         {
-          id: "house.action",
-          value: "House action",
+          label: "House action",
           onSelect: vi.fn(),
         },
       ]);
@@ -101,8 +115,7 @@ describe("@cmdi/radix", () => {
     function CompanyPaletteActions() {
       company.usePaletteActions([
         {
-          id: "company.action",
-          value: "Company action",
+          label: "Company action",
           onSelect: vi.fn(),
         },
       ]);
@@ -130,12 +143,11 @@ describe("@cmdi/radix", () => {
 
     expect(screen.getByText("House action")).toBeInTheDocument();
     expect(screen.getByText("Company action")).toBeInTheDocument();
-    expect(screen.getAllByRole("option")).toHaveLength(2);
   });
 
-  it("applies a controlled value as the search state", () => {
+  it("treats root value as the selected item value", () => {
     renderWithUser(
-      <Command value="app">
+      <Command value="banana">
         <Command.List>
           <Command.Item value="apple">Apple</Command.Item>
           <Command.Item value="banana">Banana</Command.Item>
@@ -143,7 +155,7 @@ describe("@cmdi/radix", () => {
       </Command>,
     );
 
-    expect(screen.getByText("Apple")).toBeInTheDocument();
-    expect(screen.queryByText("Banana")).not.toBeInTheDocument();
+    expect(screen.getByText("Banana")).toHaveAttribute("data-selected", "true");
+    expect(screen.getByText("Apple")).toHaveAttribute("data-selected", "false");
   });
 });

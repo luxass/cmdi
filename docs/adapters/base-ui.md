@@ -1,81 +1,39 @@
 # Base UI Adapter
 
-The Base UI adapter uses [Base UI](https://base-ui.com/react/components/dialog) for the modal overlay.
+`@cmdi/base-ui` re-exports the headless `cmdi` command primitives and the Base UI dialog primitives.
 
 ## Installation
 
 ```bash
-npm install @cmdi/base-ui @base-ui/react
+pnpm add @cmdi/base-ui @base-ui/react
 ```
 
 ## Usage
 
 ```tsx
-import { Command } from "@cmdi/base-ui";
+import { Command, Dialog } from "@cmdi/base-ui";
 
 function App() {
   return (
-    <Command.Dialog>
-      <Command.Input placeholder="Search..." />
-      <Command.List>
-        <Command.Item value="hello">Hello</Command.Item>
-      </Command.List>
-    </Command.Dialog>
+    <Dialog.Root open={open} onOpenChange={setOpen}>
+      <Dialog.Portal>
+        <Dialog.Backdrop />
+        <Dialog.Popup>
+          <Command>
+            <Command.Input placeholder="Search..." />
+            <Command.List>
+              <Command.Item value="hello">Hello</Command.Item>
+            </Command.List>
+          </Command>
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
 ```
 
-## Features
+## Notes
 
-- **Modern** - Built on Base UI's new Dialog component
-- **Performant** - Lightweight and optimized
-- **Flexible** - Easy to customize
-- **Accessible** - WAI-ARIA compliant
-
-## Props
-
-All props from `Command.Dialog` are supported:
-
-```tsx
-<Command.Dialog
-  open={isOpen}
-  onOpenChange={setOpen}
-  className="my-dialog"
-  overlayClassName="my-overlay"
-  contentClassName="my-content"
->
-  {/* ... */}
-</Command.Dialog>
-```
-
-## Styling
-
-The adapter applies these attributes:
-
-- `cmd-dialog` - Dialog content
-- `cmd-overlay` - Backdrop overlay
-
-```css
-[cmd-overlay] {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.5);
-}
-
-[cmd-dialog] {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background: white;
-  padding: 24px;
-  border-radius: 8px;
-}
-```
-
-## Choosing Between Radix and Base UI
-
-Both adapters provide the same API. Choose based on:
-
-- **Radix UI** - More mature, more components, larger ecosystem
-- **Base UI** - More modern API, lighter bundle, Headless UI team
+- `Command` stays headless; the dialog shell is your Base UI composition
+- `cmdi` does not ship keyboard shortcut hooks
+- pass `palette` to `Command` when using `useCommandActions()` across route boundaries

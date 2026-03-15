@@ -26,17 +26,17 @@ Unique identifier for the item. Used for search and selection.
 ### onSelect
 
 ```tsx
-<Command.Item onSelect={() => handleAction()}>
+<Command.Item value="action-label" onSelect={(value) => handleAction(value)}>
   Action Label
 </Command.Item>
 ```
 
-Callback when item is selected (via click or Enter key).
+Callback when item is selected (via click or Enter key). Receives the resolved item value.
 
 ### icon
 
 ```tsx
-<Command.Item icon={<MyIcon />}>
+<Command.Item value="action-label" icon={<MyIcon />}>
   Action Label
 </Command.Item>
 ```
@@ -46,7 +46,7 @@ Optional icon to display before the label.
 ### shortcut
 
 ```tsx
-<Command.Item shortcut="⌘K">
+<Command.Item value="action-label" shortcut="⌘K">
   Action Label
 </Command.Item>
 ```
@@ -56,7 +56,7 @@ Optional keyboard shortcut to display after the label.
 ### disabled
 
 ```tsx
-<Command.Item disabled>
+<Command.Item value="disabled-action" disabled>
   Disabled Action
 </Command.Item>
 ```
@@ -66,7 +66,7 @@ Disable the item. Disabled items can't be selected.
 ### forceMount
 
 ```tsx
-<Command.Item forceMount>
+<Command.Item value="always-visible" forceMount>
   Always Visible
 </Command.Item>
 ```

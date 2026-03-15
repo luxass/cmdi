@@ -1,73 +1,29 @@
-# Command Dialog
+# Dialog Composition
 
-Wraps your command palette in a dialog with overlay.
+`cmdi` does not own a dialog component. Compose `Command` inside your dialog library.
 
 ## Usage
 
 ```tsx
-<Command.Dialog open={open} onOpenChange={setOpen}>
-  <Command.Input placeholder="Search..." />
-  <Command.List>
-    <Command.Item value="one">One</Command.Item>
-  </Command.List>
-</Command.Dialog>
+import { Command, Dialog } from "@cmdi/radix";
+
+<Dialog.Root open={open} onOpenChange={setOpen}>
+  <Dialog.Portal>
+    <Dialog.Overlay />
+    <Dialog.Content>
+      <Command>
+        <Command.Input placeholder="Search..." />
+        <Command.List>
+          <Command.Item value="one">One</Command.Item>
+        </Command.List>
+      </Command>
+    </Dialog.Content>
+  </Dialog.Portal>
+</Dialog.Root>
 ```
 
-## Props
+## Notes
 
-### open
-
-```tsx
-<Command.Dialog open={isOpen} />
-```
-
-Controlled open state.
-
-### onOpenChange
-
-```tsx
-<Command.Dialog onOpenChange={setOpen} />
-```
-
-Callback when open state changes.
-
-### defaultOpen
-
-```tsx
-<Command.Dialog defaultOpen={false} />
-```
-
-Initial open state.
-
-### className
-
-```tsx
-<Command.Dialog className="my-dialog" />
-```
-
-ClassName for the dialog content.
-
-### overlayClassName
-
-```tsx
-<Command.Dialog overlayClassName="my-overlay" />
-```
-
-ClassName for the overlay/backdrop.
-
-### contentClassName
-
-```tsx
-<Command.Dialog contentClassName="my-content" />
-```
-
-Alias for `className` on the content element.
-
-## Keyboard Shortcuts
-
-The dialog automatically opens with `⌘K` (Mac) or `Ctrl+K` (Windows/Linux).
-
-## Attributes
-
-- `cmd-dialog` - Applied to the dialog content
-- `cmd-overlay` - Applied to the overlay backdrop
+- `cmdi` does not auto-bind `Cmd/Ctrl+K`
+- use the dialog primitives re-exported by `@cmdi/radix` or `@cmdi/base-ui`, or keep your own shadcn dialog wrapper
+- `Command` remains fully headless and adapter-agnostic inside the dialog content

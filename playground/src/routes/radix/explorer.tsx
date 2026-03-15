@@ -10,11 +10,13 @@ export const Route = createFileRoute('/radix/explorer')({
 function RouteComponent() {
   useCommandActions(RADIX_PALETTE_ID, [
     {
-      id: 'explore-radix',
-      value: 'Explore Radix',
-      keywords: ['explore', 'search', 'find', 'discover', 'radix'],
+      label: 'Jump to How It Works',
+      keywords: ['explain', 'guide', 'details', 'radix'],
       onSelect: () => {
-        alert('Exploring Radix!')
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        window.requestAnimationFrame(() => {
+          document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
       },
     }
   ])
@@ -42,7 +44,7 @@ function RouteComponent() {
           
           <p className="text-muted-foreground mb-6">
             On this page, we add a custom action to the command palette that demonstrates 
-            route-specific functionality. Try opening the palette (⌘K) and searching for "Explore".
+            route-specific functionality. Try opening the palette (⌘K) and searching for "How it works".
           </p>
 
           <div className="rounded-lg bg-muted p-4">
@@ -51,12 +53,12 @@ function RouteComponent() {
               <span className="font-medium text-sm">Current Page Actions</span>
             </div>
             <ul className="text-sm text-muted-foreground space-y-1">
-              <li>• <code className="text-foreground">Explore Radix</code> - Opens an alert (try it!)</li>
+              <li>• <code className="text-foreground">Jump to How It Works</code> - Scrolls to the explanation below</li>
             </ul>
           </div>
         </div>
 
-        <div className="rounded-xl border bg-card p-6">
+        <div id="how-it-works" className="rounded-xl border bg-card p-6">
           <h3 className="font-medium mb-3">How it works</h3>
           <p className="text-sm text-muted-foreground">
             The <code className="text-foreground bg-muted px-1.5 py-0.5 rounded text-xs">useCommandActions</code> hook 

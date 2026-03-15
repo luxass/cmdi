@@ -1,5 +1,5 @@
 import { BaseUIPalette } from '@/components/base-ui-palette';
-import { useCommandShortcutDefault } from '@cmdi/base-ui';
+import { usePaletteShortcut } from '@/hooks/use-palette-shortcut';
 import { createFileRoute, Link, Outlet, useLocation } from '@tanstack/react-router';
 import { CommandIcon, Compass, Home } from 'lucide-react';
 import React from 'react';
@@ -13,7 +13,7 @@ function RouteComponent() {
   const location = useLocation();
   const isExplorer = location.pathname === '/base-ui/explorer';
 
-  useCommandShortcutDefault(() => setOpen(true), !open);
+  usePaletteShortcut(() => setOpen(true), !open);
 
   return (
     <>
@@ -72,7 +72,6 @@ function RouteComponent() {
       </div>
 
       <Outlet />
-
       <BaseUIPalette open={open} setOpen={setOpen} />
     </>
   );

@@ -23,9 +23,30 @@ npm install @cmdi/base-ui
 ## Usage
 
 ```tsx
-import { Command, useCommandActions, useCommandShortcutDefault } from "@cmdi/radix"; // or '@cmdi/base-ui'
+import { useEffect, useState } from "react";
+import { Command, Dialog, useCommandActions } from "@cmdi/radix"; // or '@cmdi/base-ui'
 
 const palette = "app";
+
+function usePaletteShortcut(callback: () => void, enabled = true) {
+  useEffect(() => {
+    if (!enabled) return;
+
+    function onKeyDown(event: KeyboardEvent) {
+      const key = event.key.toLowerCase();
+      const isMetaK = event.metaKey && key === "k";
+      const isCtrlK = event.ctrlKey && key === "k";
+
+      if (!isMetaK && !isCtrlK) return;
+
+      event.preventDefault();
+      callback();
+    }
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [callback, enabled]);
+}
 
 function AppCommandActions() {
   useCommandActions(palette, [
@@ -43,34 +64,42 @@ function AppCommandActions() {
 function MyCommandPalette() {
   const [open, setOpen] = useState(false);
 
-  useCommandShortcutDefault(() => setOpen(true), !open);
+  usePaletteShortcut(() => setOpen(true), !open);
 
   return (
-    <Command.Dialog palette={palette} open={open} onOpenChange={setOpen}>
-      <AppCommandActions />
-      <Command.Input placeholder="Type a command..." />
-      <Command.List>
-        <Command.Empty>No results found.</Command.Empty>
-        <Command.Group heading="Actions">
-          <Command.Item value="settings" onSelect={() => setOpen(false)}>
-            Settings
-          </Command.Item>
-        </Command.Group>
-        <Command.Actions />
-      </Command.List>
-    </Command.Dialog>
+    <Dialog.Root open={open} onOpenChange={setOpen}>
+      <Dialog.Portal>
+        <Dialog.Overlay />
+        <Dialog.Content>
+          <Command palette={palette}>
+            <AppCommandActions />
+            <Command.Input placeholder="Type a command..." />
+            <Command.List>
+              <Command.Empty>No results found.</Command.Empty>
+              <Command.Group heading="Actions">
+                <Command.Item value="settings" onSelect={() => setOpen(false)}>
+                  Settings
+                </Command.Item>
+              </Command.Group>
+              <Command.Actions />
+            </Command.List>
+          </Command>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
 ```
 
 ## Features
 
-- **Vendor agnostic** - Use Radix UI, Base UI, or any other headless UI library
+- **Headless core** - Compose the command primitives with your own dialog and styling
 - **React 19** - Built for the latest React version
 - **TypeScript** - Full type safety
 - **Fast fuzzy search** - Built-in scoring algorithm with keyword support
-- **Keyboard navigation** - Arrow keys, Enter to select
-- **Accessible** - Built on top of accessible UI primitives
+- **Keyboard navigation** - Arrow keys, Enter to select, selected value control
+- **Userland shortcuts** - Bring your own `Cmd/Ctrl+K` binding
+- **Shadcn-friendly** - Drop the primitives into a wrapper file with minimal churn
 - **Route-safe action registration** - Register commands by palette id without wrapping the app in context
 
 ## Development

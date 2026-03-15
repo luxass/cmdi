@@ -1,5 +1,5 @@
 import { RadixPalette } from '@/components/radix-palette';
-import { useCommandShortcutDefault } from '@cmdi/radix';
+import { usePaletteShortcut } from '@/hooks/use-palette-shortcut';
 import { createFileRoute, Link, Outlet, useLocation } from '@tanstack/react-router';
 import { CommandIcon, Compass, Home } from 'lucide-react';
 import React from 'react';
@@ -13,7 +13,7 @@ function RouteComponent() {
   const location = useLocation();
   const isExplorer = location.pathname === '/radix/explorer';
 
-  useCommandShortcutDefault(() => setOpen(true), !open);
+  usePaletteShortcut(() => setOpen(true), !open);
 
   return (
     <>
@@ -72,7 +72,6 @@ function RouteComponent() {
       </div>
 
       <Outlet />
-
       <RadixPalette open={open} setOpen={setOpen} />
     </>
   );

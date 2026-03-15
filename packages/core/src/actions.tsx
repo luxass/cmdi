@@ -35,19 +35,12 @@ function emitRegistry(registry: PaletteActionRegistry) {
 }
 
 function validateAction(action: CommandAction) {
-  const value = action.value ?? action.label;
-  const onSelect = action.onSelect ?? action.perform;
-
-  if (!action.id) {
-    throw new Error("Command actions require an id.");
+  if (!action.label) {
+    throw new Error(`Command action requires a label.`);
   }
 
-  if (!value) {
-    throw new Error(`Command action "${action.id}" requires a value.`);
-  }
-
-  if (!onSelect) {
-    throw new Error(`Command action "${action.id}" requires an onSelect handler.`);
+  if (!action.onSelect) {
+    throw new Error(`Command action "${action.label}" requires an onSelect handler.`);
   }
 }
 
@@ -67,12 +60,10 @@ function useResolvedPalette(palette?: string) {
 function getActionSignature(actions: CommandAction[]) {
   return actions
     .map((action) => [
-      action.id,
-      action.value ?? action.label ?? "",
+      action.id ?? action.label,
+      action.label,
       (action.keywords ?? []).join(","),
       action.disabled ? "1" : "0",
-      action.className ?? "",
-      action.forceMount ? "1" : "0",
     ].join("|"))
     .join("::");
 }
@@ -131,53 +122,45 @@ export function useCommandActions(
   }, [actions, entryId, palette, signature]);
 }
 
-export interface CommandActionsProps {
+export interface CommandActionsProps extends React.HTMLAttributes<HTMLDivElement> {
   palette?: string;
-  className?: string;
 }
 
-export function CommandActions({ palette, className }: CommandActionsProps) {
-  const resolvedPalette = useResolvedPalette(palette);
-  const actions = React.useSyncExternalStore(
-    React.useCallback((callback: () => void) => {
-      const registry = getRegistry(resolvedPalette);
-      registry.listeners.add(callback);
-      return () => {
-        registry.listeners.delete(callback);
-        if (registry.entries.size === 0 && registry.listeners.size === 0) {
-          registries.delete(resolvedPalette);
-        }
-      };
-    }, [resolvedPalette]),
-    React.useCallback(() => getRegistry(resolvedPalette).snapshot, [resolvedPalette]),
-  );
+export const CommandActions = React.forwardRef<HTMLDivElement, CommandActionsProps>(
+  function CommandActions({ palette, className, ...props }, ref) {
+    const resolvedPalette = useResolvedPalette(palette);
+    const actions = React.useSyncExternalStore(
+      React.useCallback((callback: () => void) => {
+        const registry = getRegistry(resolvedPalette);
+        registry.listeners.add(callback);
+        return () => {
+          registry.listeners.delete(callback);
+          if (registry.entries.size === 0 && registry.listeners.size === 0) {
+            registries.delete(resolvedPalette);
+          }
+        };
+      }, [resolvedPalette]),
+      React.useCallback(() => getRegistry(resolvedPalette).snapshot, [resolvedPalette]),
+    );
 
-  if (actions.length === 0) {
-    return null;
-  }
+    if (actions.length === 0) {
+      return null;
+    }
 
-  return (
-    <div cmd-actions="" className={className}>
-      {actions.map((action) => {
-        const value = action.value ?? action.label ?? "";
-        const onSelect = action.onSelect ?? action.perform;
-
-        return (
+    return (
+      <div ref={ref} cmd-actions="" className={className} {...props}>
+        {actions.map((action) => (
           <CommandItem
-            key={action.id}
-            value={value}
+            key={action.id ?? action.label}
+            value={action.label}
             keywords={action.keywords}
             disabled={action.disabled}
-            onSelect={onSelect}
-            className={action.className}
-            icon={action.icon}
-            shortcut={action.shortcut as React.ReactNode}
-            forceMount={action.forceMount}
+            onSelect={() => action.onSelect()}
           >
-            {action.children ?? value}
+            {action.label}
           </CommandItem>
-        );
-      })}
-    </div>
-  );
-}
+        ))}
+      </div>
+    );
+  },
+);

@@ -6,12 +6,12 @@ export {
   useStore,
   useCommandState,
   useCommandItem,
-  CommandPaletteProvider,
   useCommandPalette,
   useOptionalCommandPalette,
 } from "./context";
-export { useCommandShortcut, useCommandShortcutDefault } from "./shortcuts";
+export { Command, createCommandPalette } from "./command";
 export {
+  CommandRoot,
   CommandInput,
   CommandList,
   CommandItem,
@@ -22,6 +22,7 @@ export {
 } from "./components";
 export { CommandActions, useCommandActions } from "./actions";
 export type {
+  CommandProps,
   CommandInputProps,
   CommandListProps,
   CommandItemProps,

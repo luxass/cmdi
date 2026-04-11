@@ -22,17 +22,17 @@ Everything else in your wrapper can stay close to the existing shadcn shape.
 
 `cmdi` uses `cmd-*` attributes instead of `cmdk-*`. Update your CSS selectors:
 
-| cmdk | cmdi |
-|---|---|
-| `[cmdk-root]` | `[cmd-root]` |
-| `[cmdk-input]` | `[cmd-input]` |
-| `[cmdk-list]` | `[cmd-list]` |
-| `[cmdk-item]` | `[cmd-item]` |
-| `[cmdk-group]` | `[cmd-group]` |
+| cmdk                   | cmdi                  |
+| ---------------------- | --------------------- |
+| `[cmdk-root]`          | `[cmd-root]`          |
+| `[cmdk-input]`         | `[cmd-input]`         |
+| `[cmdk-list]`          | `[cmd-list]`          |
+| `[cmdk-item]`          | `[cmd-item]`          |
+| `[cmdk-group]`         | `[cmd-group]`         |
 | `[cmdk-group-heading]` | `[cmd-group-heading]` |
-| `[cmdk-empty]` | `[cmd-empty]` |
-| `[cmdk-separator]` | `[cmd-separator]` |
-| `[cmdk-loading]` | `[cmd-loading]` |
+| `[cmdk-empty]`         | `[cmd-empty]`         |
+| `[cmdk-separator]`     | `[cmd-separator]`     |
+| `[cmdk-loading]`       | `[cmd-loading]`       |
 
 A quick find-and-replace of `cmdk-` → `cmd-` in your CSS files handles this in one pass.
 

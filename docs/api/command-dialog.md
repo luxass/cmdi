@@ -19,7 +19,7 @@ import { Command, Dialog } from "@cmdi/radix";
       </Command>
     </Dialog.Content>
   </Dialog.Portal>
-</Dialog.Root>
+</Dialog.Root>;
 ```
 
 ## Notes

@@ -9,8 +9,8 @@ import {
   CommandSeparator,
   CommandLoading,
 } from "./components";
-import type { CommandAction } from "./types";
 import type { CommandProps } from "./components";
+import type { CommandAction } from "./types";
 
 let paletteCounter = 0;
 

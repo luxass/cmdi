@@ -1,6 +1,7 @@
 import * as React from "react";
-import { useOptionalCommandPalette } from "./context";
+
 import { CommandItem } from "./components";
+import { useOptionalCommandPalette } from "./context";
 import type { CommandAction } from "./types";
 
 interface PaletteActionRegistry {
@@ -59,12 +60,14 @@ function useResolvedPalette(palette?: string) {
 
 function getActionSignature(actions: CommandAction[]) {
   return actions
-    .map((action) => [
-      action.id ?? action.value,
-      action.value,
-      (action.keywords ?? []).join(","),
-      action.disabled ? "1" : "0",
-    ].join("|"))
+    .map((action) =>
+      [
+        action.id ?? action.value,
+        action.value,
+        (action.keywords ?? []).join(","),
+        action.disabled ? "1" : "0",
+      ].join("|"),
+    )
     .join("::");
 }
 
@@ -77,7 +80,7 @@ export function useCommandActions(
   const palette = useResolvedPalette(
     typeof paletteOrActions === "string" ? paletteOrActions : undefined,
   );
-  const actions = typeof paletteOrActions === "string" ? maybeActions ?? [] : paletteOrActions;
+  const actions = typeof paletteOrActions === "string" ? (maybeActions ?? []) : paletteOrActions;
   const entryId = React.useId();
   const signature = getActionSignature(actions);
 
@@ -130,16 +133,19 @@ export const CommandActions = React.forwardRef<HTMLDivElement, CommandActionsPro
   function CommandActions({ palette, className, ...props }, ref) {
     const resolvedPalette = useResolvedPalette(palette);
     const actions = React.useSyncExternalStore(
-      React.useCallback((callback: () => void) => {
-        const registry = getRegistry(resolvedPalette);
-        registry.listeners.add(callback);
-        return () => {
-          registry.listeners.delete(callback);
-          if (registry.entries.size === 0 && registry.listeners.size === 0) {
-            registries.delete(resolvedPalette);
-          }
-        };
-      }, [resolvedPalette]),
+      React.useCallback(
+        (callback: () => void) => {
+          const registry = getRegistry(resolvedPalette);
+          registry.listeners.add(callback);
+          return () => {
+            registry.listeners.delete(callback);
+            if (registry.entries.size === 0 && registry.listeners.size === 0) {
+              registries.delete(resolvedPalette);
+            }
+          };
+        },
+        [resolvedPalette],
+      ),
       React.useCallback(() => getRegistry(resolvedPalette).snapshot, [resolvedPalette]),
     );
 

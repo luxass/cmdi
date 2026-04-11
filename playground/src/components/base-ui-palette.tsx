@@ -1,14 +1,7 @@
-import { Command, Dialog } from "@cmdi/base-ui";
-import {
-  SearchIcon,
-  CommandIcon,
-  Copy,
-  Home,
-  Map,
-  Palette,
-} from "lucide-react";
-import { useNavigate } from "@tanstack/react-router";
 import { setBackground } from "@/lib/background";
+import { Command, Dialog } from "@cmdi/base-ui";
+import { useNavigate } from "@tanstack/react-router";
+import { SearchIcon, CommandIcon, Copy, Home, Map, Palette } from "lucide-react";
 
 export const BASE_UI_PALETTE_ID = "base-ui-playground";
 
@@ -72,7 +65,7 @@ export function BaseUIPalette({ open, setOpen }: BaseUIPaletteProps) {
               >
                 <Command.Item
                   value="go-home"
-                  onSelect={() => handleNavigate('/')}
+                  onSelect={() => handleNavigate("/")}
                   className="relative flex cursor-pointer select-none items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none hover:bg-accent hover:text-accent-foreground data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground"
                 >
                   <Home className="w-4 h-4" />
@@ -80,7 +73,7 @@ export function BaseUIPalette({ open, setOpen }: BaseUIPaletteProps) {
                 </Command.Item>
                 <Command.Item
                   value="go-radix"
-                  onSelect={() => handleNavigate('/radix')}
+                  onSelect={() => handleNavigate("/radix")}
                   className="relative flex cursor-pointer select-none items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none hover:bg-accent hover:text-accent-foreground data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground"
                 >
                   <Map className="w-4 h-4" />
@@ -88,7 +81,7 @@ export function BaseUIPalette({ open, setOpen }: BaseUIPaletteProps) {
                 </Command.Item>
                 <Command.Item
                   value="go-base-ui"
-                  onSelect={() => handleNavigate('/base-ui')}
+                  onSelect={() => handleNavigate("/base-ui")}
                   className="relative flex cursor-pointer select-none items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none hover:bg-accent hover:text-accent-foreground data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground"
                 >
                   <Map className="w-4 h-4" />
@@ -112,7 +105,10 @@ export function BaseUIPalette({ open, setOpen }: BaseUIPaletteProps) {
                 </Command.Item>
                 <Command.Item
                   value="set-background-blue"
-                  onSelect={() => { setBackground('blue'); setOpen(false); }}
+                  onSelect={() => {
+                    setBackground("blue");
+                    setOpen(false);
+                  }}
                   className="relative flex cursor-pointer select-none items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none hover:bg-accent hover:text-accent-foreground data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground"
                 >
                   <Palette className="w-4 h-4 text-blue-500" />
@@ -121,11 +117,10 @@ export function BaseUIPalette({ open, setOpen }: BaseUIPaletteProps) {
               </Command.Group>
 
               <Command.Actions />
-
             </Command.List>
           </Command>
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>
-  )
+  );
 }

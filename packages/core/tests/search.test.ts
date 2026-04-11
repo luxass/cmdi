@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+
 import { score, fuzzySearch } from "../src/search.js";
 
 describe("score", () => {

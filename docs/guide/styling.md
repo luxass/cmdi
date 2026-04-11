@@ -30,9 +30,9 @@ Here's a complete, copy-pasteable theme:
   border: 1px solid #1f1f1f;
   border-radius: 16px;
   overflow: hidden;
-  box-shadow: 
-    0 0 0 1px rgba(255,255,255,0.05),
-    0 25px 50px -12px rgba(0,0,0,0.5);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.05),
+    0 25px 50px -12px rgba(0, 0, 0, 0.5);
 }
 
 /* Input */
@@ -160,26 +160,26 @@ Here's a complete, copy-pasteable theme:
 
 ### Main Elements
 
-| Element | Attribute | Description |
-|---------|----------|-------------|
-| Root | `cmd-root` | Root container (when not in Dialog) |
-| Dialog | `cmd-dialog` | Modal content wrapper |
-| Overlay | `cmd-overlay` | Backdrop behind dialog |
-| Input | `cmd-input` | Search input field |
-| List | `cmd-list` | Container for items |
+| Element | Attribute     | Description                         |
+| ------- | ------------- | ----------------------------------- |
+| Root    | `cmd-root`    | Root container (when not in Dialog) |
+| Dialog  | `cmd-dialog`  | Modal content wrapper               |
+| Overlay | `cmd-overlay` | Backdrop behind dialog              |
+| Input   | `cmd-input`   | Search input field                  |
+| List    | `cmd-list`    | Container for items                 |
 
 ### Items
 
-| Element | Attribute | Description |
-|---------|----------|-------------|
-| Item | `cmd-item` | Individual selectable item |
-| Group | `cmd-group` | Group container |
-| Group Heading | `cmd-group-heading` | Group title |
-| Group Items | `cmd-group-items` | Items wrapper inside group |
-| Empty | `cmd-empty` | Shown when no results |
-| Separator | `cmd-separator` | Visual divider |
-| Loading | `cmd-loading` | Loading indicator |
-| Actions | `cmd-actions` | Container for useCommandActions |
+| Element       | Attribute           | Description                     |
+| ------------- | ------------------- | ------------------------------- |
+| Item          | `cmd-item`          | Individual selectable item      |
+| Group         | `cmd-group`         | Group container                 |
+| Group Heading | `cmd-group-heading` | Group title                     |
+| Group Items   | `cmd-group-items`   | Items wrapper inside group      |
+| Empty         | `cmd-empty`         | Shown when no results           |
+| Separator     | `cmd-separator`     | Visual divider                  |
+| Loading       | `cmd-loading`       | Loading indicator               |
+| Actions       | `cmd-actions`       | Container for useCommandActions |
 
 ### Data Attributes
 
@@ -208,13 +208,16 @@ For styling specific parts of items:
 
 ```css
 /* Icon */
-[data-slot="icon"] { }
+[data-slot="icon"] {
+}
 
 /* Label text */
-[data-slot="item"] { }
+[data-slot="item"] {
+}
 
 /* Keyboard shortcut */
-[data-slot="shortcut"] { }
+[data-slot="shortcut"] {
+}
 ```
 
 ## Custom Classes
@@ -238,7 +241,9 @@ Add smooth transitions:
 
 ```css
 [cmd-item] {
-  transition: background 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
 
 [cmd-dialog] {
@@ -261,7 +266,11 @@ Add smooth transitions:
 }
 
 @keyframes overlayIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 ```

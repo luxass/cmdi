@@ -5,10 +5,7 @@ An individual command item that can be selected.
 ## Usage
 
 ```tsx
-<Command.Item 
-  value="my-action"
-  onSelect={() => console.log("selected!")}
->
+<Command.Item value="my-action" onSelect={() => console.log("selected!")}>
   My Action
 </Command.Item>
 ```
@@ -87,5 +84,5 @@ Custom CSS class for styling.
 
 - `cmd-item` - Applied to the item element
 - `data-slot="icon"` - Icon wrapper
-- `data-slot="item"` - Label wrapper  
+- `data-slot="item"` - Label wrapper
 - `data-slot="shortcut"` - Shortcut wrapper

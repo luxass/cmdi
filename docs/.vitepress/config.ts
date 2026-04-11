@@ -47,9 +47,7 @@ export default defineConfig({
         ],
       },
     ],
-    socialLinks: [
-      { icon: "github", link: "https://github.com/luxass/cmdi" },
-    ],
+    socialLinks: [{ icon: "github", link: "https://github.com/luxass/cmdi" }],
     footer: {
       message: "Released under the MIT License.",
       copyright: "Copyright © 2026 Lucas Nørgård",

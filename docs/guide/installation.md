@@ -6,10 +6,10 @@ Get cmdi up and running in your project in under 2 minutes.
 
 cmdi works with your favorite UI library:
 
-| Adapter | Package | UI Library |
-|---------|---------|------------|
-| Radix UI | `@cmdi/radix` | Radix UI |
-| Base UI | `@cmdi/base-ui` | Base UI |
+| Adapter  | Package         | UI Library |
+| -------- | --------------- | ---------- |
+| Radix UI | `@cmdi/radix`   | Radix UI   |
+| Base UI  | `@cmdi/base-ui` | Base UI    |
 
 ## Quick Install
 
@@ -41,11 +41,11 @@ npm install react react-dom @base-ui/react
 
 ## Package Overview
 
-| Package | Description | Peer Dependencies |
-|---------|-------------|-------------------|
-| `@cmdi/core` | Core state management & logic | react, react-dom |
-| `@cmdi/radix` | Headless command primitives + Radix dialog re-exports | react, react-dom, @radix-ui/react-dialog |
-| `@cmdi/base-ui` | Headless command primitives + Base UI dialog re-exports | react, react-dom, @base-ui/react |
+| Package         | Description                                             | Peer Dependencies                        |
+| --------------- | ------------------------------------------------------- | ---------------------------------------- |
+| `@cmdi/core`    | Core state management & logic                           | react, react-dom                         |
+| `@cmdi/radix`   | Headless command primitives + Radix dialog re-exports   | react, react-dom, @radix-ui/react-dialog |
+| `@cmdi/base-ui` | Headless command primitives + Base UI dialog re-exports | react, react-dom, @base-ui/react         |
 
 ## Quick Start
 
@@ -77,11 +77,11 @@ cmdi is written in TypeScript. Full autocomplete out of the box:
 ```tsx
 import { Command } from "@cmdi/radix";
 
-<Command.Item 
+<Command.Item
   value="my-action"
   onSelect={() => {}}
   // All props fully typed
-/>
+/>;
 ```
 
 ## What's Next?

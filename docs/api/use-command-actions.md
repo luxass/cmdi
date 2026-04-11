@@ -50,20 +50,20 @@ function HouseRoomsPage() {
 ## Signature
 
 ```ts
-useCommandActions(palette, actions)
-useCommandActions(actions) // only when a palette is already available from context
+useCommandActions(palette, actions);
+useCommandActions(actions); // only when a palette is already available from context
 ```
 
 ## Action shape
 
 ```ts
 type CommandAction = {
-  id?: string
-  value: string
-  onSelect: () => void
-  keywords?: string[]
-  disabled?: boolean
-}
+  id?: string;
+  value: string;
+  onSelect: () => void;
+  keywords?: string[];
+  disabled?: boolean;
+};
 ```
 
 ## Notes

@@ -10,11 +10,13 @@ function RadixDemo() {
     <div className="container mx-auto px-4 py-8 max-w-4xl">
       <div className="rounded-xl border bg-card p-6">
         <h2 className="text-lg font-semibold mb-4">Current Palette Actions</h2>
-        
+
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="rounded-lg bg-muted p-4">
             <div className="flex items-center gap-2 mb-2">
-              <span className="text-xs font-medium text-muted-foreground uppercase">Navigation</span>
+              <span className="text-xs font-medium text-muted-foreground uppercase">
+                Navigation
+              </span>
             </div>
             <ul className="text-sm space-y-1">
               <li className="flex items-center gap-2">
@@ -51,7 +53,9 @@ function RadixDemo() {
 
         <div className="rounded-lg bg-muted p-4 mt-4">
           <div className="flex items-center gap-2 mb-2">
-            <span className="text-xs font-medium text-muted-foreground uppercase">Explorer Page</span>
+            <span className="text-xs font-medium text-muted-foreground uppercase">
+              Explorer Page
+            </span>
           </div>
           <ul className="text-sm space-y-1">
             <li className="flex items-center gap-2">
@@ -65,7 +69,11 @@ function RadixDemo() {
           The layout-mounted palette provides shared navigation and utility actions. The
           <code className="text-foreground bg-muted px-1.5 py-0.5 rounded text-xs"> Explorer </code>
           page adds its own route-scoped action with
-          <code className="text-foreground bg-muted px-1.5 py-0.5 rounded text-xs"> useCommandActions </code>.
+          <code className="text-foreground bg-muted px-1.5 py-0.5 rounded text-xs">
+            {" "}
+            useCommandActions{" "}
+          </code>
+          .
         </p>
       </div>
     </div>

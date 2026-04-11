@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+
 import { renderWithUser, screen } from "../../../test/test-utils";
 import { Command, Dialog, createCommandPalette, useCommandActions } from "../src/index.js";
 
@@ -15,9 +16,7 @@ function CommandDialog({
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Backdrop data-testid="overlay" />
-        <Dialog.Popup data-testid="content">
-          {children}
-        </Dialog.Popup>
+        <Dialog.Popup data-testid="content">{children}</Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>
   );

@@ -79,11 +79,7 @@ Use registered actions when commands come from routes, features, or plugins inst
 
 ```tsx
 import { useEffect, useState } from "react";
-import {
-  Command,
-  Dialog,
-  useCommandActions,
-} from "@cmdi/radix";
+import { Command, Dialog, useCommandActions } from "@cmdi/radix";
 
 const palette = "app";
 

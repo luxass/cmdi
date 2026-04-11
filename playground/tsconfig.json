@@ -8,7 +8,7 @@
       "@cmdi/base-ui": ["../packages/base-ui/src/index.tsx"],
       "@cmdi/radix": ["../packages/radix/src/index.tsx"],
       "@cmdi/core": ["../packages/core/src/index.ts"],
-      "@/*": ["./src/*"],
+      "@/*": ["./src/*"]
     },
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["vite/client"],

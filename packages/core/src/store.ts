@@ -1,10 +1,5 @@
-import type {
-  CommandItemData,
-  CommandState,
-  CommandStore,
-  CommandStoreOptions,
-} from "./types";
 import { fuzzySearch } from "./search";
+import type { CommandItemData, CommandState, CommandStore, CommandStoreOptions } from "./types";
 
 function arraysEqual(left: string[], right: string[]) {
   return left.length === right.length && left.every((value, index) => value === right[index]);
@@ -64,7 +59,11 @@ export function createCommandStore(options: CommandStoreOptions = {}): CommandSt
     return fuzzySearch(items, search, config.filter);
   }
 
-  function findIdByValue(filteredIds: string[], items: Map<string, CommandItemData>, value: string | null) {
+  function findIdByValue(
+    filteredIds: string[],
+    items: Map<string, CommandItemData>,
+    value: string | null,
+  ) {
     if (!value) {
       return null;
     }
@@ -97,7 +96,8 @@ export function createCommandStore(options: CommandStoreOptions = {}): CommandSt
       nextState.selectedId,
       config.value ?? nextState.value,
     );
-    const selectedValue = config.value ?? getItemValue(nextState.items, selectedId) ?? nextState.value;
+    const selectedValue =
+      config.value ?? getItemValue(nextState.items, selectedId) ?? nextState.value;
 
     return {
       ...nextState,

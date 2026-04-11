@@ -1,17 +1,17 @@
-import { BaseUIPalette } from '@/components/base-ui-palette';
-import { usePaletteShortcut } from '@/hooks/use-palette-shortcut';
-import { createFileRoute, Link, Outlet, useLocation } from '@tanstack/react-router';
-import { CommandIcon, Compass, Home } from 'lucide-react';
-import React from 'react';
+import { BaseUIPalette } from "@/components/base-ui-palette";
+import { usePaletteShortcut } from "@/hooks/use-palette-shortcut";
+import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-router";
+import { CommandIcon, Compass, Home } from "lucide-react";
+import React from "react";
 
-export const Route = createFileRoute('/base-ui')({
+export const Route = createFileRoute("/base-ui")({
   component: RouteComponent,
-})
+});
 
 function RouteComponent() {
   const [open, setOpen] = React.useState(false);
   const location = useLocation();
-  const isExplorer = location.pathname === '/base-ui/explorer';
+  const isExplorer = location.pathname === "/base-ui/explorer";
 
   usePaletteShortcut(() => setOpen(true), !open);
 
@@ -49,8 +49,8 @@ function RouteComponent() {
               to="/base-ui"
               className={`inline-flex items-center gap-2 px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
                 !isExplorer
-                  ? 'border-primary text-foreground'
-                  : 'border-transparent text-muted-foreground hover:text-foreground'
+                  ? "border-primary text-foreground"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
               <Home className="w-4 h-4" />
@@ -60,8 +60,8 @@ function RouteComponent() {
               to="/base-ui/explorer"
               className={`inline-flex items-center gap-2 px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
                 isExplorer
-                  ? 'border-primary text-foreground'
-                  : 'border-transparent text-muted-foreground hover:text-foreground'
+                  ? "border-primary text-foreground"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
               <Compass className="w-4 h-4" />

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+
 import { renderWithUser, screen } from "../../../test/test-utils";
 import {
   CommandActions,
@@ -36,7 +37,7 @@ describe("useCommandActions", () => {
     const companyStore = createCommandStore();
 
     renderWithUser(
-        <>
+      <>
         <HouseActions />
 
         <CommandProvider store={houseStore} palette="house">

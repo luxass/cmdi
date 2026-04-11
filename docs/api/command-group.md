@@ -16,9 +16,7 @@ Groups related items together with an optional heading.
 ### heading
 
 ```tsx
-<Command.Group heading="My Group">
-  {/* items */}
-</Command.Group>
+<Command.Group heading="My Group">{/* items */}</Command.Group>
 ```
 
 Optional heading text. If not provided, the group won't have a visible heading but items will still be grouped together.
@@ -26,9 +24,7 @@ Optional heading text. If not provided, the group won't have a visible heading b
 ### forceMount
 
 ```tsx
-<Command.Group forceMount>
-  {/* items */}
-</Command.Group>
+<Command.Group forceMount>{/* items */}</Command.Group>
 ```
 
 Force the group to always render, even when all its items are filtered out.

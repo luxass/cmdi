@@ -7,11 +7,8 @@ import {
   useEffect,
   useRef,
 } from "react";
-import type {
-  CommandProviderProps,
-  CommandState,
-  CommandStore,
-} from "./types";
+
+import type { CommandProviderProps, CommandState, CommandStore } from "./types";
 
 interface CommandContextValue {
   store: CommandStore;
@@ -20,16 +17,8 @@ interface CommandContextValue {
 
 const CommandContext = createContext<CommandContextValue | null>(null);
 
-export function CommandProvider({
-  children,
-  store,
-  palette = null,
-}: CommandProviderProps) {
-  return (
-    <CommandContext.Provider value={{ store, palette }}>
-      {children}
-    </CommandContext.Provider>
-  );
+export function CommandProvider({ children, store, palette = null }: CommandProviderProps) {
+  return <CommandContext.Provider value={{ store, palette }}>{children}</CommandContext.Provider>;
 }
 
 export function useStore(): CommandStore {

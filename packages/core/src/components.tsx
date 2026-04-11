@@ -1,10 +1,6 @@
 import * as React from "react";
-import {
-  CommandProvider,
-  useCommandItem,
-  useCommandState,
-  useStore,
-} from "./context";
+
+import { CommandProvider, useCommandItem, useCommandState, useStore } from "./context";
 import { createCommandStore } from "./store";
 import type { CommandStoreOptions } from "./types";
 
@@ -34,9 +30,7 @@ function extractItemText(node: Node): string {
     return "";
   }
 
-  return Array.from(node.childNodes)
-    .map(extractItemText)
-    .join(" ");
+  return Array.from(node.childNodes).map(extractItemText).join(" ");
 }
 
 function useManagedCommandStore({
@@ -49,7 +43,13 @@ function useManagedCommandStore({
   disablePointerSelection,
 }: Pick<
   CommandProps,
-  "value" | "defaultValue" | "filter" | "shouldFilter" | "loop" | "onValueChange" | "disablePointerSelection"
+  | "value"
+  | "defaultValue"
+  | "filter"
+  | "shouldFilter"
+  | "loop"
+  | "onValueChange"
+  | "disablePointerSelection"
 >) {
   const [store] = React.useState(() =>
     createCommandStore({
@@ -71,7 +71,8 @@ function useManagedCommandStore({
 }
 
 export interface CommandProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "value" | "defaultValue" | "onValueChange">,
+  extends
+    Omit<React.HTMLAttributes<HTMLDivElement>, "value" | "defaultValue" | "onValueChange">,
     Omit<CommandStoreOptions, "initialSearch" | "initialValue"> {
   children: React.ReactNode;
   defaultValue?: string;
@@ -108,21 +109,17 @@ export const CommandRoot = React.forwardRef<HTMLDivElement, CommandProps>(functi
 
   return (
     <CommandProvider store={store} palette={palette ?? null}>
-      <div
-        ref={ref}
-        cmd-root=""
-        className={className}
-        aria-label={label}
-        {...props}
-      >
+      <div ref={ref} cmd-root="" className={className} aria-label={label} {...props}>
         {children}
       </div>
     </CommandProvider>
   );
 });
 
-export interface CommandInputProps
-  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "defaultValue"> {
+export interface CommandInputProps extends Omit<
+  React.InputHTMLAttributes<HTMLInputElement>,
+  "value" | "defaultValue"
+> {
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
@@ -248,8 +245,7 @@ export const CommandList = React.forwardRef<HTMLDivElement, CommandListProps>(fu
   );
 });
 
-export interface CommandItemProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "onSelect"> {
+export interface CommandItemProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "onSelect"> {
   children?: React.ReactNode;
   value?: string;
   keywords?: string[];
@@ -276,7 +272,12 @@ export const CommandItem = React.forwardRef<HTMLDivElement, CommandItemProps>(fu
   const groupId = React.useContext(GroupContext);
   const localRef = React.useRef<HTMLDivElement>(null);
   const [resolvedValue, setResolvedValue] = React.useState(value);
-  const { id, isSelected, isVisible } = useCommandItem(resolvedValue, keywords, disabled, groupId ?? undefined);
+  const { id, isSelected, isVisible } = useCommandItem(
+    resolvedValue,
+    keywords,
+    disabled,
+    groupId ?? undefined,
+  );
   const store = useStore();
 
   React.useEffect(() => {
@@ -353,41 +354,40 @@ export interface CommandGroupProps extends React.HTMLAttributes<HTMLDivElement> 
   value?: string;
 }
 
-export const CommandGroup = React.forwardRef<HTMLDivElement, CommandGroupProps>(function CommandGroup(
-  { children, heading, className, forceMount, value, ...props },
-  ref,
-) {
-  const groupId = React.useId();
-  const isVisible = useCommandState((state) => {
-    for (const item of state.items.values()) {
-      if (item.groupId === groupId && state.filteredIds.includes(item.id)) {
-        return true;
+export const CommandGroup = React.forwardRef<HTMLDivElement, CommandGroupProps>(
+  function CommandGroup({ children, heading, className, forceMount, value, ...props }, ref) {
+    const groupId = React.useId();
+    const isVisible = useCommandState((state) => {
+      for (const item of state.items.values()) {
+        if (item.groupId === groupId && state.filteredIds.includes(item.id)) {
+          return true;
+        }
       }
-    }
 
-    return false;
-  });
+      return false;
+    });
 
-  const hidden = !forceMount && !isVisible;
+    const hidden = !forceMount && !isVisible;
 
-  return (
-    <GroupContext.Provider value={groupId}>
-      <div
-        {...props}
-        ref={ref}
-        cmd-group=""
-        className={className}
-        data-force-mount={forceMount}
-        data-value={value}
-        hidden={hidden}
-        role="group"
-      >
-        {heading ? <div cmd-group-heading="">{heading}</div> : null}
-        <div cmd-group-items="">{children}</div>
-      </div>
-    </GroupContext.Provider>
-  );
-});
+    return (
+      <GroupContext.Provider value={groupId}>
+        <div
+          {...props}
+          ref={ref}
+          cmd-group=""
+          className={className}
+          data-force-mount={forceMount}
+          data-value={value}
+          hidden={hidden}
+          role="group"
+        >
+          {heading ? <div cmd-group-heading="">{heading}</div> : null}
+          <div cmd-group-items="">{children}</div>
+        </div>
+      </GroupContext.Provider>
+    );
+  },
+);
 
 export interface CommandEmptyProps extends React.HTMLAttributes<HTMLDivElement> {
   children?: React.ReactNode;
@@ -402,13 +402,7 @@ export const CommandEmpty = React.forwardRef<HTMLDivElement, CommandEmptyProps>(
     }
 
     return (
-      <div
-        {...props}
-        ref={ref}
-        cmd-empty=""
-        className={className}
-        role="presentation"
-      >
+      <div {...props} ref={ref} cmd-empty="" className={className} role="presentation">
         {children}
       </div>
     );
@@ -427,15 +421,7 @@ export const CommandSeparator = React.forwardRef<HTMLDivElement, CommandSeparato
       return null;
     }
 
-    return (
-      <div
-        {...props}
-        ref={ref}
-        cmd-separator=""
-        className={className}
-        role="separator"
-      />
-    );
+    return <div {...props} ref={ref} cmd-separator="" className={className} role="separator" />;
   },
 );
 

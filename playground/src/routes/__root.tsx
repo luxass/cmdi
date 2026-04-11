@@ -1,7 +1,8 @@
+import { applyBackground } from "@/lib/background";
 import { Link, Outlet, createRootRoute } from "@tanstack/react-router";
 import { Home, Compass, Search, AlertCircle } from "lucide-react";
 import { useEffect } from "react";
-import { applyBackground } from "@/lib/background";
+
 import "../styles.css";
 
 export const Route = createRootRoute({
@@ -72,12 +73,10 @@ function NotFound() {
         <div className="rounded-full bg-destructive/10 p-4">
           <AlertCircle className="w-10 h-10 text-destructive" />
         </div>
-        
+
         <div className="flex flex-col gap-2">
           <h1 className="text-4xl font-bold tracking-tight">404</h1>
-          <p className="text-lg text-muted-foreground">
-            The page you're looking for doesn't exist
-          </p>
+          <p className="text-lg text-muted-foreground">The page you're looking for doesn't exist</p>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-3 mt-4">

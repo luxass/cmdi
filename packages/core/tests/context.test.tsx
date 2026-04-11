@@ -1,5 +1,6 @@
-import { describe, it, expect, vi } from "vitest";
 import { act, render, waitFor } from "@testing-library/react";
+import { describe, it, expect, vi } from "vitest";
+
 import {
   CommandProvider,
   createCommandStore,

@@ -46,7 +46,7 @@ export function useCommandState<T>(selector: (state: CommandState) => T): T {
   const selectorRef = useRef(selector);
   selectorRef.current = selector;
 
-  const lastRef = useRef<T>(selectorRef.current(store.getState()));
+  const lastRef = useRef(selectorRef.current(store.getState()));
 
   const getSnapshot = useCallback(() => {
     const next = selectorRef.current(store.getState());
@@ -75,11 +75,14 @@ export function useCommandItem(
 
   useEffect(() => {
     if (!value) {
-      return;
+      return undefined;
     }
 
     store.registerItem(id, { id, value, keywords, disabled, groupId });
-    return () => store.unregisterItem(id);
+
+    return () => {
+      store.unregisterItem(id);
+    };
   }, [id, value, keywords, disabled, groupId, store]);
 
   return { id, isSelected, isVisible };

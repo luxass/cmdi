@@ -3,7 +3,7 @@ import React from "react";
 export function usePaletteShortcut(callback: () => void, enabled = true) {
   React.useEffect(() => {
     if (!enabled) {
-      return;
+      return undefined;
     }
 
     function handleKeyDown(event: KeyboardEvent) {

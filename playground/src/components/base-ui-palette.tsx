@@ -15,11 +15,11 @@ export function BaseUIPalette({ open, setOpen }: BaseUIPaletteProps) {
 
   const handleNavigate = (path: string) => {
     setOpen(false);
-    navigate({ to: path });
+    void navigate({ to: path });
   };
 
   const handleCopyUrl = () => {
-    navigator.clipboard.writeText(window.location.href);
+    void navigator.clipboard.writeText(window.location.href);
     setOpen(false);
   };
 

@@ -13,6 +13,18 @@ function getItemValue(items: Map<string, CommandItemData>, id: string | null) {
   return items.get(id)?.value ?? null;
 }
 
+function findIdByValue(
+  filteredIds: string[],
+  items: Map<string, CommandItemData>,
+  value: string | null,
+) {
+  if (!value) {
+    return null;
+  }
+
+  return filteredIds.find((id) => items.get(id)?.value === value) ?? null;
+}
+
 export function createCommandStore(options: CommandStoreOptions = {}): CommandStore {
   const config: {
     initialSearch: string;
@@ -57,18 +69,6 @@ export function createCommandStore(options: CommandStoreOptions = {}): CommandSt
     }
 
     return fuzzySearch(items, search, config.filter);
-  }
-
-  function findIdByValue(
-    filteredIds: string[],
-    items: Map<string, CommandItemData>,
-    value: string | null,
-  ) {
-    if (!value) {
-      return null;
-    }
-
-    return filteredIds.find((id) => items.get(id)?.value === value) ?? null;
   }
 
   function computeSelectedId(

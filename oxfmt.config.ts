@@ -2,6 +2,7 @@ import { defineConfig } from "oxfmt";
 
 export default defineConfig({
   singleQuote: false,
+  quoteProps: "preserve",
   semi: true,
   sortPackageJson: true,
   sortImports: {

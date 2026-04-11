@@ -36,13 +36,13 @@ describe("@cmdi/radix", () => {
       </CommandDialog>,
     );
 
-    expect(screen.getByTestId("overlay")).toBeInTheDocument();
-    expect(screen.getByTestId("content")).toBeInTheDocument();
+    expect(screen.getByTestId("overlay")).not.toBeNull();
+    expect(screen.getByTestId("content")).not.toBeNull();
 
     await user.type(screen.getByPlaceholderText("Search..."), "app");
 
-    expect(screen.getByText("Apple")).toBeInTheDocument();
-    expect(screen.queryByText("Banana")).not.toBeInTheDocument();
+    expect(screen.getByText("Apple")).not.toBeNull();
+    expect(screen.queryByText("Banana")).toBeNull();
   });
 
   it("infers item value from rendered text and passes it to onSelect", async () => {
@@ -140,8 +140,8 @@ describe("@cmdi/radix", () => {
       </>,
     );
 
-    expect(screen.getByText("House action")).toBeInTheDocument();
-    expect(screen.getByText("Company action")).toBeInTheDocument();
+    expect(screen.getByText("House action")).not.toBeNull();
+    expect(screen.getByText("Company action")).not.toBeNull();
   });
 
   it("treats root value as the selected item value", () => {
@@ -154,7 +154,7 @@ describe("@cmdi/radix", () => {
       </Command>,
     );
 
-    expect(screen.getByText("Banana")).toHaveAttribute("data-selected", "true");
-    expect(screen.getByText("Apple")).toHaveAttribute("data-selected", "false");
+    expect(screen.getByText("Banana").getAttribute("data-selected")).toBe("true");
+    expect(screen.getByText("Apple").getAttribute("data-selected")).toBe("false");
   });
 });

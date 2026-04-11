@@ -55,7 +55,7 @@ describe("useCommandActions", () => {
     );
 
     expect(screen.getAllByText("Add room")).toHaveLength(1);
-    expect(screen.getByText("Add room")).toBeInTheDocument();
+    expect(screen.getByText("Add room")).not.toBeNull();
   });
 
   it("unregisters actions on unmount", () => {
@@ -76,11 +76,11 @@ describe("useCommandActions", () => {
 
     const { rerender } = renderWithUser(<Wrapper show />);
 
-    expect(screen.getByText("Add room")).toBeInTheDocument();
+    expect(screen.getByText("Add room")).not.toBeNull();
 
     rerender(<Wrapper show={false} />);
 
-    expect(screen.queryByText("Add room")).not.toBeInTheDocument();
+    expect(screen.queryByText("Add room")).toBeNull();
   });
 
   it("can infer the palette from local context", () => {
@@ -95,6 +95,6 @@ describe("useCommandActions", () => {
       </CommandProvider>,
     );
 
-    expect(screen.getByText("Open settings")).toBeInTheDocument();
+    expect(screen.getByText("Open settings")).not.toBeNull();
   });
 });

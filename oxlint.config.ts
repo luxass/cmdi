@@ -13,6 +13,7 @@ export default defineConfig({
   },
   rules: {
     "eslint/no-await-in-loop": "off",
+    "unicorn/no-array-sort": "off",
     "no-console": ["error", { allow: ["error"] }],
     "no-shadow": "off",
     "typescript/no-unnecessary-boolean-literal-compare": "off",

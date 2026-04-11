@@ -58,5 +58,6 @@ export function fuzzySearch(
     }
   }
 
-  return results.sort((a, b) => b.score - a.score).map((r) => r.id);
+  results.sort((a, b) => b.score - a.score);
+  return results.map((result) => result.id);
 }

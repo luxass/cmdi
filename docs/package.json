@@ -8,8 +8,11 @@
     "build": "vitepress build .",
     "preview": "vitepress preview"
   },
+  "dependencies": {
+    "vue": "catalog:docs"
+  },
   "devDependencies": {
-    "typescript": "catalog:repo",
-    "vitepress": "^1.6.4"
+    "typescript": "catalog:dev",
+    "vitepress": "catalog:docs"
   }
 }

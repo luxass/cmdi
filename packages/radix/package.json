@@ -29,12 +29,12 @@
     "@radix-ui/react-dialog": "catalog:ui",
     "@testing-library/dom": "catalog:testing",
     "@testing-library/react": "catalog:testing",
-    "@types/react": "catalog:react",
-    "@types/react-dom": "catalog:react",
+    "@types/react": "catalog:types",
+    "@types/react-dom": "catalog:types",
     "react": "catalog:react",
     "react-dom": "catalog:react",
     "tsdown": "catalog:build",
-    "typescript": "catalog:repo",
+    "typescript": "catalog:dev",
     "vitest": "catalog:testing"
   },
   "peerDependencies": {

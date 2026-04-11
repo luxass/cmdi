@@ -1,6 +1,5 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -127,7 +126,7 @@
 }
 
 /* Command Palette Styles */
-/* Command Palette Styles (handled via shadcn classnames on dialog) */
+/* Command Palette Styles (handled via utility classnames on dialog) */
 
 [cmd-input] {
   @apply w-full h-11 px-4 bg-transparent text-sm outline-none placeholder:text-muted-foreground;

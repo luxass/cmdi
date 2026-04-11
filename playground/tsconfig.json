@@ -4,7 +4,6 @@
     "target": "ES2022",
     "jsx": "react-jsx",
     "module": "ESNext",
-    "baseUrl": ".",
     "paths": {
       "@cmdi/base-ui": ["../packages/base-ui/src/index.tsx"],
       "@cmdi/radix": ["../packages/radix/src/index.tsx"],

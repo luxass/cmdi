@@ -68,7 +68,7 @@ describe("@cmdi/radix", () => {
     function HouseActionRegistration() {
       useCommandActions("house-actions", [
         {
-          label: "Add room",
+          value: "Add room",
           onSelect: vi.fn(),
         },
       ]);
@@ -104,7 +104,7 @@ describe("@cmdi/radix", () => {
     function HousePaletteActions() {
       house.usePaletteActions([
         {
-          label: "House action",
+          value: "House action",
           onSelect: vi.fn(),
         },
       ]);
@@ -115,7 +115,7 @@ describe("@cmdi/radix", () => {
     function CompanyPaletteActions() {
       company.usePaletteActions([
         {
-          label: "Company action",
+          value: "Company action",
           onSelect: vi.fn(),
         },
       ]);

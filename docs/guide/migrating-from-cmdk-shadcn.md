@@ -92,7 +92,7 @@ function HouseLayout() {
 function HouseRoomsPage() {
   useCommandActions(HOUSE_PALETTE, [
     {
-      label: "Add room",
+      value: "Add room",
       keywords: ["create", "room"],
       onSelect: () => openAddRoom(),
     },

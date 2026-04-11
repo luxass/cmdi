@@ -58,14 +58,11 @@ useCommandActions(actions) // only when a palette is already available from cont
 
 ```ts
 type CommandAction = {
-  id: string
+  id?: string
   value: string
-  onSelect: (value: string) => void
+  onSelect: () => void
   keywords?: string[]
   disabled?: boolean
-  children?: ReactNode
-  className?: string
-  forceMount?: boolean
 }
 ```
 

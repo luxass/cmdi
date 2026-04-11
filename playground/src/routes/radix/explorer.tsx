@@ -10,7 +10,7 @@ export const Route = createFileRoute('/radix/explorer')({
 function RouteComponent() {
   useCommandActions(RADIX_PALETTE_ID, [
     {
-      label: 'Jump to How It Works',
+      value: 'Jump to How It Works',
       keywords: ['explain', 'guide', 'details', 'radix'],
       onSelect: () => {
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));

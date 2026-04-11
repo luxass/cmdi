@@ -11,7 +11,7 @@ import {
 function HouseActions() {
   useCommandActions("house", [
     {
-      label: "Add room",
+      value: "Add room",
       onSelect: vi.fn(),
     },
   ]);
@@ -22,7 +22,7 @@ function HouseActions() {
 function LocalActions() {
   useCommandActions([
     {
-      label: "Open settings",
+      value: "Open settings",
       onSelect: vi.fn(),
     },
   ]);

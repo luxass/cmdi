@@ -8,7 +8,7 @@ export interface CommandItemData {
 
 export interface CommandAction {
   id?: string;
-  label: string;
+  value: string;
   keywords?: string[];
   onSelect: () => void;
   disabled?: boolean;

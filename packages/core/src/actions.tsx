@@ -35,12 +35,12 @@ function emitRegistry(registry: PaletteActionRegistry) {
 }
 
 function validateAction(action: CommandAction) {
-  if (!action.label) {
-    throw new Error(`Command action requires a label.`);
+  if (!action.value) {
+    throw new Error(`Command action requires a value.`);
   }
 
   if (!action.onSelect) {
-    throw new Error(`Command action "${action.label}" requires an onSelect handler.`);
+    throw new Error(`Command action "${action.value}" requires an onSelect handler.`);
   }
 }
 
@@ -60,8 +60,8 @@ function useResolvedPalette(palette?: string) {
 function getActionSignature(actions: CommandAction[]) {
   return actions
     .map((action) => [
-      action.id ?? action.label,
-      action.label,
+      action.id ?? action.value,
+      action.value,
       (action.keywords ?? []).join(","),
       action.disabled ? "1" : "0",
     ].join("|"))
@@ -151,13 +151,13 @@ export const CommandActions = React.forwardRef<HTMLDivElement, CommandActionsPro
       <div ref={ref} cmd-actions="" className={className} {...props}>
         {actions.map((action) => (
           <CommandItem
-            key={action.id ?? action.label}
-            value={action.label}
+            key={action.id ?? action.value}
+            value={action.value}
             keywords={action.keywords}
             disabled={action.disabled}
             onSelect={() => action.onSelect()}
           >
-            {action.label}
+            {action.value}
           </CommandItem>
         ))}
       </div>

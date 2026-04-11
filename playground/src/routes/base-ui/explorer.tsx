@@ -10,7 +10,7 @@ export const Route = createFileRoute('/base-ui/explorer')({
 function RouteComponent() {
   useCommandActions(BASE_UI_PALETTE_ID, [
     {
-      label: 'Jump to How It Works',
+      value: 'Jump to How It Works',
       keywords: ['explain', 'guide', 'details', 'base ui'],
       onSelect: () => {
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));

@@ -20,7 +20,7 @@ overrides:
 catalogs:
   dev:
     oxfmt: 0.44.0
-    oxlint: 1.59.0
+    oxlint: 1.89.0
     oxlint-tsgolint: 0.20.0
     publint: 0.3.18
     turbo: 2.8.17

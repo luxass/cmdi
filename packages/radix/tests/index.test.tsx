@@ -22,6 +22,17 @@ function CommandDialog({
   );
 }
 
+function HouseActionRegistration() {
+  useCommandActions("house-actions", [
+    {
+      value: "Add room",
+      onSelect: vi.fn(),
+    },
+  ]);
+
+  return null;
+}
+
 describe("@cmdi/radix", () => {
   it("supports a shadcn-style wrapper with manual dialog composition", async () => {
     const { user } = renderWithUser(
@@ -64,17 +75,6 @@ describe("@cmdi/radix", () => {
   });
 
   it("renders palette actions only for the matching palette id", () => {
-    function HouseActionRegistration() {
-      useCommandActions("house-actions", [
-        {
-          value: "Add room",
-          onSelect: vi.fn(),
-        },
-      ]);
-
-      return null;
-    }
-
     renderWithUser(
       <>
         <HouseActionRegistration />

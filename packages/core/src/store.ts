@@ -25,6 +25,24 @@ function findIdByValue(
   return filteredIds.find((id) => items.get(id)?.value === value) ?? null;
 }
 
+function computeSelectedId(
+  filteredIds: string[],
+  items: Map<string, CommandItemData>,
+  currentId: string | null,
+  currentValue: string | null,
+) {
+  const valueMatch = findIdByValue(filteredIds, items, currentValue);
+  if (valueMatch) {
+    return valueMatch;
+  }
+
+  if (currentId !== null && filteredIds.includes(currentId)) {
+    return currentId;
+  }
+
+  return filteredIds[0] ?? null;
+}
+
 export function createCommandStore(options: CommandStoreOptions = {}): CommandStore {
   const config: {
     initialSearch: string;
@@ -69,24 +87,6 @@ export function createCommandStore(options: CommandStoreOptions = {}): CommandSt
     }
 
     return fuzzySearch(items, search, config.filter);
-  }
-
-  function computeSelectedId(
-    filteredIds: string[],
-    items: Map<string, CommandItemData>,
-    currentId: string | null,
-    currentValue: string | null,
-  ) {
-    const valueMatch = findIdByValue(filteredIds, items, currentValue);
-    if (valueMatch) {
-      return valueMatch;
-    }
-
-    if (currentId !== null && filteredIds.includes(currentId)) {
-      return currentId;
-    }
-
-    return filteredIds[0] ?? null;
   }
 
   function syncSelection(nextState: CommandState) {

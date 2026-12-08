@@ -23,8 +23,8 @@ npm install @cmdi/base-ui
 ## Usage
 
 ```tsx
-import { useEffect, useState } from "react";
 import { Command, Dialog, useCommandActions } from "@cmdi/radix"; // or '@cmdi/base-ui'
+import { useEffect, useState } from "react";
 
 const palette = "app";
 

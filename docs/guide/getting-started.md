@@ -19,8 +19,8 @@ pnpm add @cmdi/base-ui
 ## First Palette
 
 ```tsx
-import { useEffect, useState } from "react";
 import { Command, Dialog } from "@cmdi/radix";
+import { useEffect, useState } from "react";
 
 function usePaletteShortcut(callback: () => void, enabled = true) {
   useEffect(() => {
@@ -78,8 +78,8 @@ export function AppCommandMenu() {
 Use registered actions when commands come from routes, features, or plugins instead of inline JSX.
 
 ```tsx
-import { useEffect, useState } from "react";
 import { Command, Dialog, useCommandActions } from "@cmdi/radix";
+import { useEffect, useState } from "react";
 
 const palette = "app";
 

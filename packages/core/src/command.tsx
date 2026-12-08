@@ -1,4 +1,5 @@
 import { CommandActions, useCommandActions } from "./actions";
+import type { CommandProps } from "./components";
 import {
   CommandRoot,
   CommandInput,
@@ -9,7 +10,6 @@ import {
   CommandSeparator,
   CommandLoading,
 } from "./components";
-import type { CommandProps } from "./components";
 import type { CommandAction } from "./types";
 
 let paletteCounter = 0;

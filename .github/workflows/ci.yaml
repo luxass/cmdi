@@ -18,7 +18,7 @@ jobs:
       contents: read
     with:
       fmt: true
-      fmt-script: "fmt:check"
+      fmt-script: "format:check"
 
   test:
     uses: luxass/shared-workflows/.github/workflows/test.yaml@56bd9148cc90ee377d1e6fa3a32e43d18859dfe1 # v0.4.2

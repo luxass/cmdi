@@ -2,16 +2,45 @@
   "name": "@cmdi/radix",
   "version": "0.0.1",
   "description": "Radix UI adapter for cmdi command palettes",
+  "keywords": [
+    "cmdk",
+    "combobox",
+    "command-menu",
+    "command-palette",
+    "headless",
+    "radix-ui",
+    "react"
+  ],
+  "homepage": "https://github.com/luxass/cmdi/tree/main/packages/radix#readme",
+  "bugs": {
+    "url": "https://github.com/luxass/cmdi/issues"
+  },
+  "license": "MIT",
+  "author": "Lucas Nørgård",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/luxass/cmdi.git",
+    "directory": "packages/radix"
+  },
   "files": [
     "dist"
   ],
   "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
-    }
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
   },
   "publishConfig": {
     "access": "public"
@@ -38,8 +67,8 @@
     "vitest": "catalog:testing"
   },
   "peerDependencies": {
-    "@radix-ui/react-dialog": "catalog:ui",
-    "react": "catalog:react",
-    "react-dom": "catalog:react"
+    "@radix-ui/react-dialog": "^1.1.15",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   }
 }

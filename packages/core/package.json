@@ -2,16 +2,44 @@
   "name": "@cmdi/core",
   "version": "0.0.1",
   "description": "Core state management and logic for cmdi command palettes",
+  "keywords": [
+    "cmdk",
+    "combobox",
+    "command-menu",
+    "command-palette",
+    "headless",
+    "react"
+  ],
+  "homepage": "https://github.com/luxass/cmdi/tree/main/packages/core#readme",
+  "bugs": {
+    "url": "https://github.com/luxass/cmdi/issues"
+  },
+  "license": "MIT",
+  "author": "Lucas Nørgård",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/luxass/cmdi.git",
+    "directory": "packages/core"
+  },
   "files": [
     "dist"
   ],
   "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
-    }
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
   },
   "publishConfig": {
     "access": "public"
@@ -34,7 +62,7 @@
     "vitest": "catalog:testing"
   },
   "peerDependencies": {
-    "react": "catalog:react",
-    "react-dom": "catalog:react"
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   }
 }

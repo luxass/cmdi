@@ -44,6 +44,12 @@ export interface CommandStore {
   selectItem: (id: string, notify?: boolean) => void;
   selectNext: () => void;
   selectPrev: () => void;
+  /**
+   * Tells the store the order the items are shown in. Arrow-key navigation follows this order.
+   * `ids` are item ids in visible order; ids the store does not know are ignored, and items
+   * that are not listed keep their position.
+   */
+  syncOrder: (ids: string[]) => void;
   registerItem: (id: string, data: CommandItemData) => void;
   unregisterItem: (id: string) => void;
   setLoading: (loading: boolean) => void;
@@ -53,4 +59,6 @@ export interface CommandProviderProps {
   children: React.ReactNode;
   store: CommandStore;
   palette?: string | null;
+  /** Id of the list element. `Command.Input` points `aria-controls` at it. Generated when omitted. */
+  listId?: string;
 }

@@ -28,3 +28,9 @@ Custom class applied to the actions wrapper.
 - actions render only where `Command.Actions` is placed
 - when `palette` is omitted, the component uses the nearest palette from `Command`
 - if there are no registered actions for the resolved palette, nothing renders
+- while a search matches none of the registered actions, the wrapper gets the `hidden` attribute, the same way an empty `Command.Group` does
+- inside a `Command.Group`, the actions count as items of that group
+
+## Attributes
+
+- `cmd-actions` - Applied to the actions wrapper

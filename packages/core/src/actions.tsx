@@ -1,7 +1,7 @@
 import * as React from "react";
 
-import { CommandItem } from "./components";
-import { useOptionalCommandPalette } from "./context";
+import { CommandItem, GroupContext } from "./components";
+import { useCommandState, useOptionalCommandPalette } from "./context";
 import type { CommandAction } from "./types";
 
 interface PaletteActionRegistry {
@@ -160,24 +160,41 @@ export const CommandActions = React.forwardRef<HTMLDivElement, CommandActionsPro
       React.useCallback(() => getRegistry(resolvedPalette).snapshot, [resolvedPalette]),
     );
 
+    // Inside a Command.Group the actions belong to that group, which already hides itself.
+    // Outside a group the block is its own unit, so it hides itself while no action matches.
+    const enclosingGroupId = React.useContext(GroupContext);
+    const ownBlockId = React.useId();
+    const blockId = enclosingGroupId ?? ownBlockId;
+    const hasVisibleItem = useCommandState((state) => {
+      for (const item of state.items.values()) {
+        if (item.groupId === blockId && state.filteredIds.includes(item.id)) {
+          return true;
+        }
+      }
+
+      return false;
+    });
+
     if (actions.length === 0) {
       return null;
     }
 
     return (
-      <div ref={ref} cmd-actions="" className={className} {...props}>
-        {actions.map((action) => (
-          <CommandItem
-            key={action.id ?? action.value}
-            value={action.value}
-            keywords={action.keywords}
-            disabled={action.disabled}
-            onSelect={() => action.onSelect()}
-          >
-            {action.value}
-          </CommandItem>
-        ))}
-      </div>
+      <GroupContext.Provider value={blockId}>
+        <div ref={ref} cmd-actions="" className={className} hidden={!hasVisibleItem} {...props}>
+          {actions.map((action) => (
+            <CommandItem
+              key={action.id ?? action.value}
+              value={action.value}
+              keywords={action.keywords}
+              disabled={action.disabled}
+              onSelect={() => action.onSelect()}
+            >
+              {action.value}
+            </CommandItem>
+          ))}
+        </div>
+      </GroupContext.Provider>
     );
   },
 );

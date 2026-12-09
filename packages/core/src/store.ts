@@ -13,6 +13,27 @@ function getItemValue(items: Map<string, CommandItemData>, id: string | null) {
   return items.get(id)?.value ?? null;
 }
 
+function isEnabledItem(items: Map<string, CommandItemData>, id: string) {
+  const item = items.get(id);
+  return item !== undefined && !item.disabled;
+}
+
+function findFirstEnabledId(filteredIds: string[], items: Map<string, CommandItemData>) {
+  return filteredIds.find((id) => isEnabledItem(items, id)) ?? null;
+}
+
+function findLastEnabledId(filteredIds: string[], items: Map<string, CommandItemData>) {
+  for (let index = filteredIds.length - 1; index >= 0; index -= 1) {
+    const id = filteredIds[index];
+    if (id !== undefined && isEnabledItem(items, id)) {
+      return id;
+    }
+  }
+
+  return null;
+}
+
+/** Disabled items never match, so a selection cannot land on one. */
 function findIdByValue(
   filteredIds: string[],
   items: Map<string, CommandItemData>,
@@ -22,7 +43,12 @@ function findIdByValue(
     return null;
   }
 
-  return filteredIds.find((id) => items.get(id)?.value === value) ?? null;
+  return (
+    filteredIds.find((id) => {
+      const item = items.get(id);
+      return item !== undefined && item.value === value && !item.disabled;
+    }) ?? null
+  );
 }
 
 function computeSelectedId(
@@ -36,11 +62,50 @@ function computeSelectedId(
     return valueMatch;
   }
 
-  if (currentId !== null && filteredIds.includes(currentId)) {
+  if (currentId !== null && filteredIds.includes(currentId) && isEnabledItem(items, currentId)) {
     return currentId;
   }
 
-  return filteredIds[0] ?? null;
+  return findFirstEnabledId(filteredIds, items);
+}
+
+function keywordsEqual(left: string[] | undefined, right: string[] | undefined) {
+  if (left === right) {
+    return true;
+  }
+
+  return left !== undefined && right !== undefined && arraysEqual(left, right);
+}
+
+function itemDataEqual(left: CommandItemData, right: CommandItemData) {
+  return (
+    left.value === right.value &&
+    left.disabled === right.disabled &&
+    left.groupId === right.groupId &&
+    keywordsEqual(left.keywords, right.keywords)
+  );
+}
+
+/**
+ * Sorts the ids that have a position by that position. Ids without a position keep the slot
+ * they are in, so items the caller knows nothing about are not pushed around.
+ */
+function reorderByPosition(ids: string[], position: Map<string, number>) {
+  const positioned = ids
+    .filter((id) => position.has(id))
+    .sort((left, right) => (position.get(left) ?? 0) - (position.get(right) ?? 0));
+
+  let nextPositioned = 0;
+
+  return ids.map((id) => {
+    if (!position.has(id)) {
+      return id;
+    }
+
+    const reordered = positioned[nextPositioned] ?? id;
+    nextPositioned += 1;
+    return reordered;
+  });
 }
 
 export function createCommandStore(options: CommandStoreOptions = {}): CommandStore {
@@ -66,6 +131,10 @@ export function createCommandStore(options: CommandStoreOptions = {}): CommandSt
 
   const listeners = new Set<() => void>();
 
+  // Set when the search changes. The next syncOrder call then selects the top visible item,
+  // which is only known once the list has put the results in their visible order.
+  let selectFirstOnNextSync = false;
+
   let state: CommandState = {
     search: config.initialSearch,
     value: config.value ?? config.initialValue,
@@ -87,6 +156,45 @@ export function createCommandStore(options: CommandStoreOptions = {}): CommandSt
     }
 
     return fuzzySearch(items, search, config.filter);
+  }
+
+  /** True while results are ordered by score instead of the order the items were written in. */
+  function isRanking() {
+    return config.shouldFilter && state.search !== "";
+  }
+
+  /**
+   * Walks filteredIds from the current selection and returns the next enabled item, or null
+   * when there is none. Disabled items are skipped instead of stopping the walk.
+   */
+  function findEnabledNeighbor(direction: 1 | -1) {
+    const { filteredIds, selectedId, items } = state;
+    const count = filteredIds.length;
+    const currentIndex = selectedId ? filteredIds.indexOf(selectedId) : -1;
+
+    if (currentIndex === -1) {
+      // With nothing selected, moving up only makes sense when the list wraps around.
+      return direction === -1 && config.loop
+        ? findLastEnabledId(filteredIds, items)
+        : findFirstEnabledId(filteredIds, items);
+    }
+
+    for (let offset = 1; offset < count; offset += 1) {
+      let index = currentIndex + direction * offset;
+
+      if (config.loop) {
+        index = ((index % count) + count) % count;
+      } else if (index < 0 || index >= count) {
+        return null;
+      }
+
+      const id = filteredIds[index];
+      if (id !== undefined && isEnabledItem(items, id)) {
+        return id;
+      }
+    }
+
+    return null;
   }
 
   function syncSelection(nextState: CommandState) {
@@ -153,11 +261,21 @@ export function createCommandStore(options: CommandStoreOptions = {}): CommandSt
     },
 
     configure(nextOptions: CommandStoreOptions) {
+      const previousFilter = config.filter;
+      const previousShouldFilter = config.shouldFilter;
+
       updateConfig(nextOptions);
+
+      // Recomputing puts the results back in score order, which the list then has to turn into
+      // visible order again. Only do it when the filtering itself changed.
+      const filteringChanged =
+        config.filter !== previousFilter || config.shouldFilter !== previousShouldFilter;
 
       const nextState = syncSelection({
         ...state,
-        filteredIds: computeFilteredIds(state.items, state.search),
+        filteredIds: filteringChanged
+          ? computeFilteredIds(state.items, state.search)
+          : state.filteredIds,
       });
 
       if (
@@ -179,11 +297,84 @@ export function createCommandStore(options: CommandStoreOptions = {}): CommandSt
         return;
       }
 
-      state = syncSelection({
+      const nextState = {
         ...state,
         search: value,
         filteredIds: computeFilteredIds(state.items, value),
-      });
+      };
+
+      if (config.value !== undefined) {
+        state = syncSelection(nextState);
+        emit();
+        return;
+      }
+
+      // A new search starts from the top result.
+      const selectedId = findFirstEnabledId(nextState.filteredIds, nextState.items);
+      state = {
+        ...nextState,
+        selectedId,
+        value: getItemValue(nextState.items, selectedId) ?? nextState.value,
+      };
+      selectFirstOnNextSync = true;
+      emit();
+    },
+
+    syncOrder(ids: string[]) {
+      const position = new Map<string, number>();
+      for (const [index, id] of ids.entries()) {
+        position.set(id, index);
+      }
+
+      const filteredIds = reorderByPosition(state.filteredIds, position);
+      const orderChanged = !arraysEqual(filteredIds, state.filteredIds);
+
+      // While nothing is being ranked, the visible order is the order the items were written
+      // in. Remember it, so that order can be restored after a search.
+      let items = state.items;
+      if (!isRanking()) {
+        const currentKeys = Array.from(state.items.keys());
+        const orderedKeys = reorderByPosition(currentKeys, position);
+
+        if (!arraysEqual(currentKeys, orderedKeys)) {
+          items = new Map();
+          for (const key of orderedKeys) {
+            const item = state.items.get(key);
+            if (item) {
+              items.set(key, item);
+            }
+          }
+        }
+      }
+
+      let selectedId = state.selectedId;
+      let value = state.value;
+
+      if (selectFirstOnNextSync) {
+        selectFirstOnNextSync = false;
+
+        if (config.value === undefined) {
+          selectedId = findFirstEnabledId(filteredIds, items);
+          value = getItemValue(items, selectedId) ?? state.value;
+        }
+      }
+
+      if (
+        !orderChanged &&
+        items === state.items &&
+        selectedId === state.selectedId &&
+        value === state.value
+      ) {
+        return;
+      }
+
+      state = {
+        ...state,
+        items,
+        filteredIds: orderChanged ? filteredIds : state.filteredIds,
+        selectedId,
+        value,
+      };
       emit();
     },
 
@@ -243,48 +434,29 @@ export function createCommandStore(options: CommandStoreOptions = {}): CommandSt
     },
 
     selectNext() {
-      const { filteredIds, selectedId, items } = state;
-      if (filteredIds.length === 0) {
-        return;
+      const nextId = findEnabledNeighbor(1);
+      if (nextId) {
+        this.selectItem(nextId);
       }
-
-      const currentIndex = selectedId ? filteredIds.indexOf(selectedId) : -1;
-      let nextIndex = currentIndex + 1;
-
-      if (nextIndex >= filteredIds.length) {
-        nextIndex = config.loop ? 0 : currentIndex;
-      }
-
-      const nextId = filteredIds[nextIndex];
-      if (!nextId || nextId === selectedId || items.get(nextId)?.disabled) {
-        return;
-      }
-
-      this.selectItem(nextId);
     },
 
     selectPrev() {
-      const { filteredIds, selectedId, items } = state;
-      if (filteredIds.length === 0) {
-        return;
+      const prevId = findEnabledNeighbor(-1);
+      if (prevId) {
+        this.selectItem(prevId);
       }
-
-      const currentIndex = selectedId ? filteredIds.indexOf(selectedId) : 0;
-      let prevIndex = currentIndex - 1;
-
-      if (prevIndex < 0) {
-        prevIndex = config.loop ? filteredIds.length - 1 : 0;
-      }
-
-      const prevId = filteredIds[prevIndex];
-      if (!prevId || prevId === selectedId || items.get(prevId)?.disabled) {
-        return;
-      }
-
-      this.selectItem(prevId);
     },
 
+    /**
+     * Adds an item, or updates it in place when the id is already registered. Updating keeps
+     * the item's position, so changing a keyword or the disabled flag does not move it.
+     */
     registerItem(id: string, data: CommandItemData) {
+      const previous = state.items.get(id);
+      if (previous && itemDataEqual(previous, data)) {
+        return;
+      }
+
       const nextItems = new Map(state.items);
       nextItems.set(id, data);
 

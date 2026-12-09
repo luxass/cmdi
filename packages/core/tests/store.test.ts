@@ -1,0 +1,179 @@
+import { describe, expect, it, vi } from "vitest";
+
+import type { CommandStore, CommandStoreOptions } from "../src/index.js";
+import { createCommandStore } from "../src/index.js";
+
+interface TestItem {
+  id: string;
+  disabled?: boolean;
+  keywords?: string[];
+}
+
+function createStoreWithItems(items: Array<string | TestItem>, options?: CommandStoreOptions) {
+  const store = createCommandStore(options);
+
+  for (const entry of items) {
+    const item = typeof entry === "string" ? { id: entry } : entry;
+    store.registerItem(item.id, {
+      id: item.id,
+      value: item.id,
+      disabled: item.disabled,
+      keywords: item.keywords,
+    });
+  }
+
+  return store;
+}
+
+function walk(store: CommandStore, move: "selectNext" | "selectPrev", steps: number) {
+  const visited: Array<string | null> = [];
+
+  for (let step = 0; step < steps; step += 1) {
+    store[move]();
+    visited.push(store.getState().selectedId);
+  }
+
+  return visited;
+}
+
+describe("selection", () => {
+  it("selects the first enabled item", () => {
+    const store = createStoreWithItems([{ id: "a", disabled: true }, "b", "c"]);
+
+    expect(store.getState().selectedId).toBe("b");
+    expect(store.getState().value).toBe("b");
+  });
+
+  it("selects nothing when every item is disabled", () => {
+    const store = createStoreWithItems([
+      { id: "a", disabled: true },
+      { id: "b", disabled: true },
+    ]);
+
+    expect(store.getState().selectedId).toBeNull();
+
+    store.selectNext();
+    expect(store.getState().selectedId).toBeNull();
+  });
+
+  it("skips disabled items and loops", () => {
+    const store = createStoreWithItems([
+      "a",
+      { id: "b", disabled: true },
+      "c",
+      { id: "d", disabled: true },
+    ]);
+
+    expect(walk(store, "selectNext", 3)).toEqual(["c", "a", "c"]);
+    expect(walk(store, "selectPrev", 3)).toEqual(["a", "c", "a"]);
+  });
+
+  it("stops at the ends when loop is off", () => {
+    const store = createStoreWithItems(
+      [{ id: "a", disabled: true }, "b", { id: "c", disabled: true }, "d"],
+      { loop: false },
+    );
+
+    expect(walk(store, "selectNext", 3)).toEqual(["d", "d", "d"]);
+    expect(walk(store, "selectPrev", 3)).toEqual(["b", "b", "b"]);
+  });
+
+  it("selects the best match when the search changes", () => {
+    const store = createStoreWithItems(["crab apple", "apple", "pineapple"]);
+    store.selectItem("pineapple");
+
+    store.setSearch("app");
+
+    expect(store.getState().filteredIds).toEqual(["apple", "crab apple", "pineapple"]);
+    expect(store.getState().selectedId).toBe("apple");
+  });
+
+  it("keeps a controlled value selected when the search changes", () => {
+    const store = createStoreWithItems(["crab apple", "apple", "pineapple"], {
+      value: "pineapple",
+    });
+
+    store.setSearch("app");
+
+    expect(store.getState().selectedId).toBe("pineapple");
+  });
+});
+
+describe("registerItem", () => {
+  it("updates an item in place", () => {
+    const store = createStoreWithItems(["a", "b", "c"]);
+    store.selectItem("a");
+
+    store.registerItem("a", { id: "a", value: "a", keywords: ["first"] });
+
+    expect(Array.from(store.getState().items.keys())).toEqual(["a", "b", "c"]);
+    expect(store.getState().filteredIds).toEqual(["a", "b", "c"]);
+    expect(store.getState().selectedId).toBe("a");
+  });
+
+  it("does not notify when nothing changed", () => {
+    const store = createStoreWithItems([{ id: "a", keywords: ["first"] }]);
+    const listener = vi.fn();
+    store.subscribe(listener);
+
+    store.registerItem("a", { id: "a", value: "a", keywords: ["first"] });
+
+    expect(listener).not.toHaveBeenCalled();
+  });
+});
+
+describe("syncOrder", () => {
+  it("makes navigation follow the visible order", () => {
+    const store = createStoreWithItems(["a", "b", "c"]);
+
+    store.syncOrder(["c", "a", "b"]);
+
+    expect(store.getState().filteredIds).toEqual(["c", "a", "b"]);
+    expect(store.getState().selectedId).toBe("a");
+    expect(walk(store, "selectNext", 2)).toEqual(["b", "c"]);
+  });
+
+  it("leaves items it was not told about in their position", () => {
+    const store = createStoreWithItems(["a", "b", "c", "d"]);
+
+    store.syncOrder(["d", "a", "unknown"]);
+
+    expect(store.getState().filteredIds).toEqual(["d", "b", "c", "a"]);
+  });
+
+  it("selects the top visible result after a search", () => {
+    const store = createStoreWithItems(["crab apple", "apple", "pineapple"]);
+
+    store.setSearch("app");
+    store.syncOrder(["pineapple", "apple", "crab apple"]);
+
+    expect(store.getState().selectedId).toBe("pineapple");
+
+    store.syncOrder(["apple", "pineapple", "crab apple"]);
+
+    expect(store.getState().selectedId).toBe("pineapple");
+  });
+
+  it("remembers the written order only while nothing is ranked", () => {
+    const store = createStoreWithItems(["crab apple", "apple", "pineapple"]);
+
+    store.syncOrder(["apple", "pineapple", "crab apple"]);
+    expect(Array.from(store.getState().items.keys())).toEqual(["apple", "pineapple", "crab apple"]);
+
+    store.setSearch("app");
+    store.syncOrder(["pineapple", "apple", "crab apple"]);
+    store.setSearch("");
+
+    expect(store.getState().filteredIds).toEqual(["apple", "pineapple", "crab apple"]);
+  });
+
+  it("does not notify when the order is unchanged", () => {
+    const store = createStoreWithItems(["a", "b"]);
+    const listener = vi.fn();
+    store.subscribe(listener);
+
+    store.syncOrder(["a", "b"]);
+
+    expect(listener).not.toHaveBeenCalled();
+  });
+});

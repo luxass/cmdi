@@ -2,6 +2,7 @@ import {
   createContext,
   useContext,
   useId,
+  useMemo,
   useSyncExternalStore,
   useCallback,
   useEffect,
@@ -13,12 +14,29 @@ import type { CommandProviderProps, CommandState, CommandStore } from "./types";
 interface CommandContextValue {
   store: CommandStore;
   palette: string | null;
+  listId: string;
 }
 
 const CommandContext = createContext<CommandContextValue | null>(null);
 
-export function CommandProvider({ children, store, palette = null }: CommandProviderProps) {
-  return <CommandContext.Provider value={{ store, palette }}>{children}</CommandContext.Provider>;
+export function CommandProvider({ children, store, palette = null, listId }: CommandProviderProps) {
+  const generatedListId = useId();
+  const resolvedListId = listId ?? generatedListId;
+  const value = useMemo(
+    () => ({ store, palette, listId: resolvedListId }),
+    [store, palette, resolvedListId],
+  );
+
+  return <CommandContext.Provider value={value}>{children}</CommandContext.Provider>;
+}
+
+/** Id shared by `Command.List` (its element id) and `Command.Input` (its `aria-controls`). */
+export function useCommandListId(): string {
+  const context = useContext(CommandContext);
+  if (!context) {
+    throw new Error("useCommandListId must be used within a CommandProvider");
+  }
+  return context.listId;
 }
 
 export function useStore(): CommandStore {
@@ -73,17 +91,26 @@ export function useCommandItem(
   const isSelected = useCommandState((state) => state.selectedId === id);
   const isVisible = useCommandState((state) => (value ? state.filteredIds.includes(id) : true));
 
+  // Callers usually write keywords as an array literal, which is a new array on every render.
+  // Keying on the contents keeps the same array until a keyword actually changes.
+  const keywordsKey = keywords ? JSON.stringify(keywords) : null;
+  const stableKeywords = useMemo(() => keywords, [keywordsKey]);
+
+  // Registering again updates the item in place. Unregistering on every change instead would
+  // move the item to the end of the order and drop the selection when it was the selected one.
   useEffect(() => {
-    if (!value) {
-      return undefined;
+    if (value) {
+      store.registerItem(id, { id, value, keywords: stableKeywords, disabled, groupId });
+    } else {
+      store.unregisterItem(id);
     }
+  }, [id, value, stableKeywords, disabled, groupId, store]);
 
-    store.registerItem(id, { id, value, keywords, disabled, groupId });
-
+  useEffect(() => {
     return () => {
       store.unregisterItem(id);
     };
-  }, [id, value, keywords, disabled, groupId, store]);
+  }, [id, store]);
 
   return { id, isSelected, isVisible };
 }

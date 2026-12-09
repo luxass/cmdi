@@ -1,10 +1,28 @@
 import * as React from "react";
 
-import { CommandProvider, useCommandItem, useCommandState, useStore } from "./context";
+import {
+  CommandProvider,
+  useCommandItem,
+  useCommandListId,
+  useCommandState,
+  useStore,
+} from "./context";
+import type { WrittenBlockOrder } from "./order";
+import {
+  applyBlockOrderByBestItem,
+  applyItemOrder,
+  getItemIdsInDomOrder,
+  recordWrittenBlockOrder,
+  restoreWrittenBlockOrder,
+} from "./order";
 import { createCommandStore } from "./store";
-import type { CommandStoreOptions } from "./types";
+import type { CommandStore, CommandStoreOptions } from "./types";
 
-const GroupContext = React.createContext<string | null>(null);
+/**
+ * Id of the block an item belongs to: a `Command.Group`, or a `Command.Actions` block that is not
+ * inside a group. The block uses it to hide itself while none of its items match the search.
+ */
+export const GroupContext = React.createContext<string | null>(null);
 
 function normalizeText(value: string) {
   return value.replace(/\s+/g, " ").trim();
@@ -31,6 +49,11 @@ function extractItemText(node: Node): string {
   }
 
   return Array.from(node.childNodes).map(extractItemText).join(" ");
+}
+
+/** True while results are shown best match first instead of in the order they were written. */
+function isRankingResults(store: CommandStore) {
+  return store.getConfig().shouldFilter !== false && store.getState().search !== "";
 }
 
 function useManagedCommandStore({
@@ -131,7 +154,9 @@ export const CommandInput = React.forwardRef<HTMLInputElement, CommandInputProps
     ref,
   ) {
     const store = useStore();
+    const listId = useCommandListId();
     const search = useCommandState((state) => state.search);
+    const selectedId = useCommandState((state) => state.selectedId);
     const isControlled = value !== undefined;
 
     React.useEffect(() => {
@@ -183,6 +208,8 @@ export const CommandInput = React.forwardRef<HTMLInputElement, CommandInputProps
         role="combobox"
         aria-autocomplete="list"
         aria-expanded="true"
+        aria-controls={listId}
+        aria-activedescendant={selectedId ?? undefined}
         className={className}
         value={isControlled ? value : search}
         onChange={handleChange}
@@ -201,7 +228,61 @@ export const CommandList = React.forwardRef<HTMLDivElement, CommandListProps>(fu
   ref,
 ) {
   const store = useStore();
+  const listId = useCommandListId();
   const listRef = React.useRef<HTMLDivElement>(null);
+  const filteredIds = useCommandState((state) => state.filteredIds);
+  const search = useCommandState((state) => state.search);
+
+  // Whether this list has moved its elements out of the order they were written in, and the
+  // written order of groups and action blocks to go back to.
+  const isReorderedRef = React.useRef(false);
+  const writtenBlockOrderRef = React.useRef<WrittenBlockOrder>(new Map());
+
+  const restoreWrittenOrder = React.useCallback(() => {
+    const list = listRef.current;
+    if (!list || !isReorderedRef.current) {
+      return;
+    }
+
+    // Outside a search, filteredIds is the written order.
+    applyItemOrder(list, store.getState().filteredIds);
+    restoreWrittenBlockOrder(list, writtenBlockOrderRef.current);
+    isReorderedRef.current = false;
+  }, [store]);
+
+  React.useEffect(() => {
+    // A store listener runs before React renders the change. Restoring the written order here,
+    // and not in an effect, means the items that come back when a search is cleared are inserted
+    // next to siblings that are already in place.
+    return store.subscribe(() => {
+      if (!isRankingResults(store)) {
+        restoreWrittenOrder();
+      }
+    });
+  }, [restoreWrittenOrder, store]);
+
+  React.useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!list) {
+      return;
+    }
+
+    if (isRankingResults(store)) {
+      if (!isReorderedRef.current) {
+        writtenBlockOrderRef.current = recordWrittenBlockOrder(list);
+        isReorderedRef.current = true;
+      }
+
+      const rankedIds = store.getState().filteredIds;
+      applyItemOrder(list, rankedIds);
+      applyBlockOrderByBestItem(list, rankedIds);
+    } else {
+      restoreWrittenOrder();
+    }
+
+    // The DOM is now in the order the user sees. Arrow keys follow the store's order, so tell it.
+    store.syncOrder(getItemIdsInDomOrder(list));
+  }, [filteredIds, restoreWrittenOrder, search, store]);
 
   React.useEffect(() => {
     let lastSelectedId: string | null = null;
@@ -237,6 +318,7 @@ export const CommandList = React.forwardRef<HTMLDivElement, CommandListProps>(fu
         }
       }}
       cmd-list=""
+      id={listId}
       className={className}
       role="listbox"
     >

@@ -13,10 +13,17 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as BaseUiRouteRouteImport } from './routes/base-ui/route'
 import { Route as LabRouteImport } from './routes/lab'
 import { Route as RadixRouteRouteImport } from './routes/radix/route'
+import { Route as WorkspaceRouteRouteImport } from './routes/workspace/route'
 import { Route as BaseUiIndexRouteImport } from './routes/base-ui/index'
 import { Route as BaseUiExplorerRouteImport } from './routes/base-ui/explorer'
 import { Route as RadixIndexRouteImport } from './routes/radix/index'
 import { Route as RadixExplorerRouteImport } from './routes/radix/explorer'
+import { Route as WorkspaceIndexRouteImport } from './routes/workspace/index'
+import { Route as WorkspaceInboxRouteImport } from './routes/workspace/inbox'
+import { Route as WorkspaceProjectsRouteRouteImport } from './routes/workspace/projects/route'
+import { Route as WorkspaceStressRouteImport } from './routes/workspace/stress'
+import { Route as WorkspaceProjectsIndexRouteImport } from './routes/workspace/projects/index'
+import { Route as WorkspaceProjectsProjectIdRouteImport } from './routes/workspace/projects/$projectId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -36,6 +43,11 @@ const LabRoute = LabRouteImport.update({
 const RadixRouteRoute = RadixRouteRouteImport.update({
   id: '/radix',
   path: '/radix',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WorkspaceRouteRoute = WorkspaceRouteRouteImport.update({
+  id: '/workspace',
+  path: '/workspace',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BaseUiIndexRoute = BaseUiIndexRouteImport.update({
@@ -58,35 +70,85 @@ const RadixExplorerRoute = RadixExplorerRouteImport.update({
   path: '/explorer',
   getParentRoute: () => RadixRouteRoute,
 } as any)
+const WorkspaceIndexRoute = WorkspaceIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => WorkspaceRouteRoute,
+} as any)
+const WorkspaceInboxRoute = WorkspaceInboxRouteImport.update({
+  id: '/inbox',
+  path: '/inbox',
+  getParentRoute: () => WorkspaceRouteRoute,
+} as any)
+const WorkspaceProjectsRouteRoute = WorkspaceProjectsRouteRouteImport.update({
+  id: '/projects',
+  path: '/projects',
+  getParentRoute: () => WorkspaceRouteRoute,
+} as any)
+const WorkspaceStressRoute = WorkspaceStressRouteImport.update({
+  id: '/stress',
+  path: '/stress',
+  getParentRoute: () => WorkspaceRouteRoute,
+} as any)
+const WorkspaceProjectsIndexRoute = WorkspaceProjectsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => WorkspaceProjectsRouteRoute,
+} as any)
+const WorkspaceProjectsProjectIdRoute =
+  WorkspaceProjectsProjectIdRouteImport.update({
+    id: '/$projectId',
+    path: '/$projectId',
+    getParentRoute: () => WorkspaceProjectsRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/base-ui': typeof BaseUiRouteRouteWithChildren
   '/radix': typeof RadixRouteRouteWithChildren
+  '/workspace': typeof WorkspaceRouteRouteWithChildren
   '/lab': typeof LabRoute
+  '/workspace/projects': typeof WorkspaceProjectsRouteRouteWithChildren
   '/base-ui/explorer': typeof BaseUiExplorerRoute
   '/radix/explorer': typeof RadixExplorerRoute
+  '/workspace/inbox': typeof WorkspaceInboxRoute
+  '/workspace/stress': typeof WorkspaceStressRoute
   '/base-ui/': typeof BaseUiIndexRoute
   '/radix/': typeof RadixIndexRoute
+  '/workspace/': typeof WorkspaceIndexRoute
+  '/workspace/projects/$projectId': typeof WorkspaceProjectsProjectIdRoute
+  '/workspace/projects/': typeof WorkspaceProjectsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/lab': typeof LabRoute
   '/base-ui/explorer': typeof BaseUiExplorerRoute
   '/radix/explorer': typeof RadixExplorerRoute
+  '/workspace/inbox': typeof WorkspaceInboxRoute
+  '/workspace/stress': typeof WorkspaceStressRoute
   '/base-ui': typeof BaseUiIndexRoute
   '/radix': typeof RadixIndexRoute
+  '/workspace': typeof WorkspaceIndexRoute
+  '/workspace/projects/$projectId': typeof WorkspaceProjectsProjectIdRoute
+  '/workspace/projects': typeof WorkspaceProjectsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/base-ui': typeof BaseUiRouteRouteWithChildren
   '/radix': typeof RadixRouteRouteWithChildren
+  '/workspace': typeof WorkspaceRouteRouteWithChildren
   '/lab': typeof LabRoute
+  '/workspace/projects': typeof WorkspaceProjectsRouteRouteWithChildren
   '/base-ui/explorer': typeof BaseUiExplorerRoute
   '/radix/explorer': typeof RadixExplorerRoute
+  '/workspace/inbox': typeof WorkspaceInboxRoute
+  '/workspace/stress': typeof WorkspaceStressRoute
   '/base-ui/': typeof BaseUiIndexRoute
   '/radix/': typeof RadixIndexRoute
+  '/workspace/': typeof WorkspaceIndexRoute
+  '/workspace/projects/$projectId': typeof WorkspaceProjectsProjectIdRoute
+  '/workspace/projects/': typeof WorkspaceProjectsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -94,35 +156,55 @@ export interface FileRouteTypes {
     | '/'
     | '/base-ui'
     | '/radix'
+    | '/workspace'
     | '/lab'
+    | '/workspace/projects'
     | '/base-ui/explorer'
     | '/radix/explorer'
+    | '/workspace/inbox'
+    | '/workspace/stress'
     | '/base-ui/'
     | '/radix/'
+    | '/workspace/'
+    | '/workspace/projects/$projectId'
+    | '/workspace/projects/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/lab'
     | '/base-ui/explorer'
     | '/radix/explorer'
+    | '/workspace/inbox'
+    | '/workspace/stress'
     | '/base-ui'
     | '/radix'
+    | '/workspace'
+    | '/workspace/projects/$projectId'
+    | '/workspace/projects'
   id:
     | '__root__'
     | '/'
     | '/base-ui'
     | '/radix'
+    | '/workspace'
     | '/lab'
+    | '/workspace/projects'
     | '/base-ui/explorer'
     | '/radix/explorer'
+    | '/workspace/inbox'
+    | '/workspace/stress'
     | '/base-ui/'
     | '/radix/'
+    | '/workspace/'
+    | '/workspace/projects/$projectId'
+    | '/workspace/projects/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BaseUiRouteRoute: typeof BaseUiRouteRouteWithChildren
   RadixRouteRoute: typeof RadixRouteRouteWithChildren
+  WorkspaceRouteRoute: typeof WorkspaceRouteRouteWithChildren
   LabRoute: typeof LabRoute
 }
 
@@ -156,6 +238,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RadixRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/workspace': {
+      id: '/workspace'
+      path: '/workspace'
+      fullPath: '/workspace'
+      preLoaderRoute: typeof WorkspaceRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/base-ui/': {
       id: '/base-ui/'
       path: '/'
@@ -183,6 +272,48 @@ declare module '@tanstack/react-router' {
       fullPath: '/radix/explorer'
       preLoaderRoute: typeof RadixExplorerRouteImport
       parentRoute: typeof RadixRouteRoute
+    }
+    '/workspace/': {
+      id: '/workspace/'
+      path: '/'
+      fullPath: '/workspace/'
+      preLoaderRoute: typeof WorkspaceIndexRouteImport
+      parentRoute: typeof WorkspaceRouteRoute
+    }
+    '/workspace/inbox': {
+      id: '/workspace/inbox'
+      path: '/inbox'
+      fullPath: '/workspace/inbox'
+      preLoaderRoute: typeof WorkspaceInboxRouteImport
+      parentRoute: typeof WorkspaceRouteRoute
+    }
+    '/workspace/projects': {
+      id: '/workspace/projects'
+      path: '/projects'
+      fullPath: '/workspace/projects'
+      preLoaderRoute: typeof WorkspaceProjectsRouteRouteImport
+      parentRoute: typeof WorkspaceRouteRoute
+    }
+    '/workspace/stress': {
+      id: '/workspace/stress'
+      path: '/stress'
+      fullPath: '/workspace/stress'
+      preLoaderRoute: typeof WorkspaceStressRouteImport
+      parentRoute: typeof WorkspaceRouteRoute
+    }
+    '/workspace/projects/': {
+      id: '/workspace/projects/'
+      path: '/'
+      fullPath: '/workspace/projects/'
+      preLoaderRoute: typeof WorkspaceProjectsIndexRouteImport
+      parentRoute: typeof WorkspaceProjectsRouteRoute
+    }
+    '/workspace/projects/$projectId': {
+      id: '/workspace/projects/$projectId'
+      path: '/$projectId'
+      fullPath: '/workspace/projects/$projectId'
+      preLoaderRoute: typeof WorkspaceProjectsProjectIdRouteImport
+      parentRoute: typeof WorkspaceProjectsRouteRoute
     }
   }
 }
@@ -215,10 +346,45 @@ const RadixRouteRouteWithChildren = RadixRouteRoute._addFileChildren(
   RadixRouteRouteChildren,
 )
 
+interface WorkspaceProjectsRouteRouteChildren {
+  WorkspaceProjectsProjectIdRoute: typeof WorkspaceProjectsProjectIdRoute
+  WorkspaceProjectsIndexRoute: typeof WorkspaceProjectsIndexRoute
+}
+
+const WorkspaceProjectsRouteRouteChildren: WorkspaceProjectsRouteRouteChildren =
+  {
+    WorkspaceProjectsProjectIdRoute: WorkspaceProjectsProjectIdRoute,
+    WorkspaceProjectsIndexRoute: WorkspaceProjectsIndexRoute,
+  }
+
+const WorkspaceProjectsRouteRouteWithChildren =
+  WorkspaceProjectsRouteRoute._addFileChildren(
+    WorkspaceProjectsRouteRouteChildren,
+  )
+
+interface WorkspaceRouteRouteChildren {
+  WorkspaceProjectsRouteRoute: typeof WorkspaceProjectsRouteRouteWithChildren
+  WorkspaceInboxRoute: typeof WorkspaceInboxRoute
+  WorkspaceStressRoute: typeof WorkspaceStressRoute
+  WorkspaceIndexRoute: typeof WorkspaceIndexRoute
+}
+
+const WorkspaceRouteRouteChildren: WorkspaceRouteRouteChildren = {
+  WorkspaceProjectsRouteRoute: WorkspaceProjectsRouteRouteWithChildren,
+  WorkspaceInboxRoute: WorkspaceInboxRoute,
+  WorkspaceStressRoute: WorkspaceStressRoute,
+  WorkspaceIndexRoute: WorkspaceIndexRoute,
+}
+
+const WorkspaceRouteRouteWithChildren = WorkspaceRouteRoute._addFileChildren(
+  WorkspaceRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BaseUiRouteRoute: BaseUiRouteRouteWithChildren,
   RadixRouteRoute: RadixRouteRouteWithChildren,
+  WorkspaceRouteRoute: WorkspaceRouteRouteWithChildren,
   LabRoute: LabRoute,
 }
 export const routeTree = rootRouteImport

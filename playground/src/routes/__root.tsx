@@ -46,6 +46,13 @@ function RootComponent() {
                 Base UI
               </Link>
               <Link
+                to="/workspace"
+                activeProps={{ className: "text-foreground font-medium" }}
+                className="text-muted-foreground hover:text-foreground transition-colors"
+              >
+                Workspace
+              </Link>
+              <Link
                 to="/lab"
                 activeProps={{ className: "text-foreground font-medium" }}
                 className="text-muted-foreground hover:text-foreground transition-colors"

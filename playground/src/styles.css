@@ -191,6 +191,13 @@
   @apply flex items-center justify-center py-6 text-sm text-muted-foreground;
 }
 
+/* Registered actions render as text only. In the Workspace palette they get a marker in the
+   icon column, so they line up with the commands that have an icon. */
+.workspace-palette [cmd-actions] [cmd-item]::before {
+  content: "";
+  @apply ml-[5px] mr-[13px] size-1.5 shrink-0 rounded-full bg-primary/50;
+}
+
 /* The divider separates actions from what is above them. While a search is active the list
    shows the best match first, which can put the actions at the top with nothing above. */
 [cmd-actions]:not(:first-child) {

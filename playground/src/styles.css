@@ -191,7 +191,9 @@
   @apply flex items-center justify-center py-6 text-sm text-muted-foreground;
 }
 
-[cmd-actions] {
+/* The divider separates actions from what is above them. While a search is active the list
+   shows the best match first, which can put the actions at the top with nothing above. */
+[cmd-actions]:not(:first-child) {
   @apply mt-1 pt-2 border-t border-border;
 }
 

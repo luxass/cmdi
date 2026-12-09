@@ -36,6 +36,10 @@ catalogs:
     "@types/react": 19.3.3
     "@types/react-dom": 19.3.0
 
+  release:
+    "@changesets/changelog-github": 1.0.1
+    "@changesets/cli": 3.0.3
+
   build:
     tsdown: 0.23.8
 

@@ -14,9 +14,13 @@
     "format:check": "oxfmt --check",
     "docs:dev": "pnpm -C docs dev",
     "docs:build": "pnpm -C docs build",
-    "docs:preview": "pnpm -C docs preview"
+    "docs:preview": "pnpm -C docs preview",
+    "release": "changeset",
+    "release:version": "changeset version && pnpm install --lockfile-only"
   },
   "devDependencies": {
+    "@changesets/changelog-github": "catalog:release",
+    "@changesets/cli": "catalog:release",
     "@testing-library/dom": "catalog:testing",
     "@testing-library/jest-dom": "catalog:testing",
     "@testing-library/react": "catalog:testing",

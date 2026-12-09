@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BaseUiRouteRouteImport } from './routes/base-ui/route'
+import { Route as LabRouteImport } from './routes/lab'
 import { Route as RadixRouteRouteImport } from './routes/radix/route'
 import { Route as BaseUiIndexRouteImport } from './routes/base-ui/index'
 import { Route as BaseUiExplorerRouteImport } from './routes/base-ui/explorer'
@@ -25,6 +26,11 @@ const IndexRoute = IndexRouteImport.update({
 const BaseUiRouteRoute = BaseUiRouteRouteImport.update({
   id: '/base-ui',
   path: '/base-ui',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LabRoute = LabRouteImport.update({
+  id: '/lab',
+  path: '/lab',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RadixRouteRoute = RadixRouteRouteImport.update({
@@ -57,6 +63,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/base-ui': typeof BaseUiRouteRouteWithChildren
   '/radix': typeof RadixRouteRouteWithChildren
+  '/lab': typeof LabRoute
   '/base-ui/explorer': typeof BaseUiExplorerRoute
   '/radix/explorer': typeof RadixExplorerRoute
   '/base-ui/': typeof BaseUiIndexRoute
@@ -64,6 +71,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/lab': typeof LabRoute
   '/base-ui/explorer': typeof BaseUiExplorerRoute
   '/radix/explorer': typeof RadixExplorerRoute
   '/base-ui': typeof BaseUiIndexRoute
@@ -74,6 +82,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/base-ui': typeof BaseUiRouteRouteWithChildren
   '/radix': typeof RadixRouteRouteWithChildren
+  '/lab': typeof LabRoute
   '/base-ui/explorer': typeof BaseUiExplorerRoute
   '/radix/explorer': typeof RadixExplorerRoute
   '/base-ui/': typeof BaseUiIndexRoute
@@ -85,17 +94,25 @@ export interface FileRouteTypes {
     | '/'
     | '/base-ui'
     | '/radix'
+    | '/lab'
     | '/base-ui/explorer'
     | '/radix/explorer'
     | '/base-ui/'
     | '/radix/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/base-ui/explorer' | '/radix/explorer' | '/base-ui' | '/radix'
+  to:
+    | '/'
+    | '/lab'
+    | '/base-ui/explorer'
+    | '/radix/explorer'
+    | '/base-ui'
+    | '/radix'
   id:
     | '__root__'
     | '/'
     | '/base-ui'
     | '/radix'
+    | '/lab'
     | '/base-ui/explorer'
     | '/radix/explorer'
     | '/base-ui/'
@@ -106,6 +123,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BaseUiRouteRoute: typeof BaseUiRouteRouteWithChildren
   RadixRouteRoute: typeof RadixRouteRouteWithChildren
+  LabRoute: typeof LabRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -122,6 +140,13 @@ declare module '@tanstack/react-router' {
       path: '/base-ui'
       fullPath: '/base-ui'
       preLoaderRoute: typeof BaseUiRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lab': {
+      id: '/lab'
+      path: '/lab'
+      fullPath: '/lab'
+      preLoaderRoute: typeof LabRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/radix': {
@@ -194,6 +219,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BaseUiRouteRoute: BaseUiRouteRouteWithChildren,
   RadixRouteRoute: RadixRouteRouteWithChildren,
+  LabRoute: LabRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

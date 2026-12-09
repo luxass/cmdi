@@ -45,6 +45,13 @@ function RootComponent() {
               >
                 Base UI
               </Link>
+              <Link
+                to="/lab"
+                activeProps={{ className: "text-foreground font-medium" }}
+                className="text-muted-foreground hover:text-foreground transition-colors"
+              >
+                Lab
+              </Link>
             </nav>
           </div>
           <div className="flex items-center gap-4 text-sm">

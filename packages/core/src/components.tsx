@@ -2,6 +2,7 @@ import * as React from "react";
 
 import {
   CommandProvider,
+  isInFilteredIds,
   useCommandItem,
   useCommandListId,
   useCommandState,
@@ -441,7 +442,7 @@ export const CommandGroup = React.forwardRef<HTMLDivElement, CommandGroupProps>(
     const groupId = React.useId();
     const isVisible = useCommandState((state) => {
       for (const item of state.items.values()) {
-        if (item.groupId === groupId && state.filteredIds.includes(item.id)) {
+        if (item.groupId === groupId && isInFilteredIds(state, item.id)) {
           return true;
         }
       }

@@ -1,7 +1,7 @@
 import * as React from "react";
 
 import { CommandItem, GroupContext } from "./components";
-import { useCommandState, useOptionalCommandPalette } from "./context";
+import { isInFilteredIds, useCommandState, useOptionalCommandPalette } from "./context";
 import type { CommandAction } from "./types";
 
 interface PaletteActionRegistry {
@@ -167,7 +167,7 @@ export const CommandActions = React.forwardRef<HTMLDivElement, CommandActionsPro
     const blockId = enclosingGroupId ?? ownBlockId;
     const hasVisibleItem = useCommandState((state) => {
       for (const item of state.items.values()) {
-        if (item.groupId === blockId && state.filteredIds.includes(item.id)) {
+        if (item.groupId === blockId && isInFilteredIds(state, item.id)) {
           return true;
         }
       }

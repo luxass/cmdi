@@ -4,7 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>playground</title>
-    <script crossorigin="anonymous" src="//unpkg.com/react-scan/dist/auto.global.js"></script>
+    <!--
+      react-scan is pinned to an exact version, and the integrity hash makes the browser refuse the
+      file if its content ever differs. To update: change the version, then set the hash to the
+      output of
+      curl -s https://unpkg.com/react-scan@VERSION/dist/auto.global.js | openssl dgst -sha384 -binary | openssl base64 -A
+    -->
+    <script
+      crossorigin="anonymous"
+      src="https://unpkg.com/react-scan@0.5.7/dist/auto.global.js"
+      integrity="sha384-DDZCsimcjpG92OUulxf7DHi4rGS/fNIW7lC5DT8+5ftaTDiUKfzIq+pDTUbPjC86"
+    ></script>
   </head>
   <body>
     <div id="app"></div>

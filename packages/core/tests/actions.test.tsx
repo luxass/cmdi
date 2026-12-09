@@ -1,3 +1,4 @@
+import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { renderWithUser, screen } from "../../../test/test-utils";
@@ -96,5 +97,42 @@ describe("useCommandActions", () => {
     );
 
     expect(screen.getByText("Open settings")).not.toBeNull();
+  });
+
+  it("runs the handler from the latest render", async () => {
+    const store = createCommandStore();
+    const reported: number[] = [];
+
+    function CounterActions() {
+      const [count, setCount] = React.useState(0);
+
+      useCommandActions("counter", [
+        {
+          value: "Report count",
+          onSelect: () => {
+            reported.push(count);
+          },
+        },
+      ]);
+
+      return <button onClick={() => setCount((current) => current + 1)}>Increment</button>;
+    }
+
+    const { user } = renderWithUser(
+      <>
+        <CounterActions />
+        <CommandProvider store={store} palette="counter">
+          <CommandList>
+            <CommandActions />
+          </CommandList>
+        </CommandProvider>
+      </>,
+    );
+
+    await user.click(screen.getByText("Increment"));
+    await user.click(screen.getByText("Increment"));
+    await user.click(screen.getByText("Report count"));
+
+    expect(reported).toEqual([2]);
   });
 });

@@ -26,7 +26,18 @@ function getRegistry(palette: string): PaletteActionRegistry {
 }
 
 function updateSnapshot(registry: PaletteActionRegistry) {
-  registry.snapshot = Array.from(registry.entries.values()).flatMap((entry) => entry.actions);
+  registry.snapshot = Array.from(registry.entries.entries()).flatMap(([entryId, entry]) =>
+    entry.actions.map((action, index) => ({
+      ...action,
+      // The snapshot is only rebuilt when an action's id, value, keywords, or disabled flag
+      // changes, so the rendered list does not update on every render of the registering
+      // component. Looking the handler up when it runs keeps onSelect from calling a closure
+      // from an older render.
+      onSelect: () => {
+        registry.entries.get(entryId)?.actions[index]?.onSelect();
+      },
+    })),
+  );
 }
 
 function emitRegistry(registry: PaletteActionRegistry) {

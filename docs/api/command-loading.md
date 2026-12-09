@@ -1,6 +1,6 @@
 # Command.Loading
 
-Renders when the internal command store is in a loading state.
+A loading indicator for commands that are still being fetched.
 
 ## Usage
 
@@ -10,13 +10,30 @@ Renders when the internal command store is in a loading state.
 
 ## Props
 
+- `progress` - A number from 0 to 100. Passing it shows the indicator and reports the value to assistive technology.
+- `label` - Accessible label. Defaults to `Loading...`.
 - `children`
 - `className`
 
 ## Notes
 
-- this only renders when the store loading state is `true`
-- adapter roots manage the store internally
+The indicator renders when `progress` is passed, or when the store's loading flag is set. A component inside `Command` sets the flag with the store:
+
+```tsx
+import { useStore } from "@cmdi/radix";
+import { useEffect } from "react";
+
+function RemoteCommands() {
+  const store = useStore();
+
+  useEffect(() => {
+    store.setLoading(true);
+    loadCommands().finally(() => store.setLoading(false));
+  }, [store]);
+
+  return null;
+}
+```
 
 ## Attributes
 

@@ -1,88 +1,78 @@
 # Command Item
 
-An individual command item that can be selected.
+An individual command that can be selected and run.
 
 ## Usage
 
 ```tsx
-<Command.Item value="my-action" onSelect={() => console.log("selected!")}>
-  My Action
-</Command.Item>
+<Command.Item onSelect={() => console.log("selected!")}>My Action</Command.Item>
 ```
 
 ## Props
 
-### value (required)
+### value
 
 ```tsx
-<Command.Item value="unique-id">Label</Command.Item>
+<Command.Item value="settings">Open settings</Command.Item>
 ```
 
-Unique identifier for the item. Used for search and selection.
+The text that search matches and that `onSelect` receives. It is optional: without it, the value is the item's text content, as in `cmdk`.
+
+### keywords
+
+```tsx
+<Command.Item keywords={["preferences", "options"]}>Settings</Command.Item>
+```
+
+Extra words that search also matches. They are not shown.
 
 ### onSelect
 
 ```tsx
-<Command.Item value="action-label" onSelect={(value) => handleAction(value)}>
-  Action Label
-</Command.Item>
+<Command.Item onSelect={(value) => handleAction(value)}>Action Label</Command.Item>
 ```
 
-Callback when item is selected (via click or Enter key). Receives the resolved item value.
-
-### icon
-
-```tsx
-<Command.Item value="action-label" icon={<MyIcon />}>
-  Action Label
-</Command.Item>
-```
-
-Optional icon to display before the label.
-
-### shortcut
-
-```tsx
-<Command.Item value="action-label" shortcut="⌘K">
-  Action Label
-</Command.Item>
-```
-
-Optional keyboard shortcut to display after the label.
+Called when the item is run with a click or the Enter key. Receives the item's value.
 
 ### disabled
 
 ```tsx
-<Command.Item value="disabled-action" disabled>
-  Disabled Action
-</Command.Item>
+<Command.Item disabled>Disabled Action</Command.Item>
 ```
 
-Disable the item. Disabled items can't be selected.
+A disabled item stays visible but cannot be run. It is never selected, and arrow keys skip it.
 
 ### forceMount
 
 ```tsx
-<Command.Item value="always-visible" forceMount>
-  Always Visible
-</Command.Item>
+<Command.Item forceMount>Always Visible</Command.Item>
 ```
 
-Force the item to always render, even when filtered out.
+Render the item even when the search filters it out.
 
 ### className
 
-Custom CSS class for styling.
+Custom CSS class for styling. Other props are passed to the item's `div`.
 
-## Data Attributes
+## Icons and shortcuts
 
-- `data-selected="true"` - Item is currently selected
-- `data-disabled="true"` - Item is disabled
-- `data-visible="true"` - Item is visible (not filtered out)
+`Command.Item` has no `icon` or `shortcut` prop. Put your own elements inside the item:
+
+```tsx
+<Command.Item onSelect={openSettings}>
+  <SettingsIcon data-slot="icon" />
+  Settings
+  <kbd data-slot="shortcut">⌘,</kbd>
+</Command.Item>
+```
+
+When the value comes from the text content, these elements are left out of it: anything with `data-slot="icon"`, `data-slot="shortcut"` or `data-slot="command-shortcut"`, and every `<kbd>` and `<svg>`. The value of the item above is `Settings`.
 
 ## Attributes
 
 - `cmd-item` - Applied to the item element
-- `data-slot="icon"` - Icon wrapper
-- `data-slot="item"` - Label wrapper
-- `data-slot="shortcut"` - Shortcut wrapper
+- `data-selected="true"` - The item is the selected one
+- `data-disabled="true"` - The item is disabled
+- `data-visible` - Whether the item matches the search
+- `data-value` - The item's value
+- `role="option"`, `aria-selected` and `aria-disabled` are set for assistive technology

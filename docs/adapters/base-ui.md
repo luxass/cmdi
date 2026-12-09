@@ -19,6 +19,7 @@ function App() {
       <Dialog.Portal>
         <Dialog.Backdrop />
         <Dialog.Popup>
+          <Dialog.Title>Command palette</Dialog.Title>
           <Command>
             <Command.Input placeholder="Search..." />
             <Command.List>
@@ -34,6 +35,7 @@ function App() {
 
 ## Notes
 
+- `Dialog` is the `Dialog` export of `@base-ui/react`, re-exported unchanged
 - `Command` stays headless; the dialog shell is your Base UI composition
 - `cmdi` does not ship keyboard shortcut hooks
 - pass `palette` to `Command` when using `useCommandActions()` across route boundaries

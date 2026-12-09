@@ -30,11 +30,14 @@ Everything else in your wrapper can stay close to the existing shadcn shape.
 | `[cmdk-item]`          | `[cmd-item]`          |
 | `[cmdk-group]`         | `[cmd-group]`         |
 | `[cmdk-group-heading]` | `[cmd-group-heading]` |
+| `[cmdk-group-items]`   | `[cmd-group-items]`   |
 | `[cmdk-empty]`         | `[cmd-empty]`         |
 | `[cmdk-separator]`     | `[cmd-separator]`     |
 | `[cmdk-loading]`       | `[cmd-loading]`       |
 
 A quick find-and-replace of `cmdk-` → `cmd-` in your CSS files handles this in one pass.
+
+Two `cmdk` hooks have no counterpart: `cmdi` renders no `[cmdk-list-sizer]` element and sets no `--cmdk-list-height` variable. If your styles animate the list height with them, remove those rules.
 
 ## What Stays the Same
 

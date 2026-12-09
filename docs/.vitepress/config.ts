@@ -10,7 +10,7 @@ export default defineConfig({
       { text: "Guide", link: "/guide/getting-started" },
       { text: "Migration", link: "/guide/migrating-from-cmdk-shadcn" },
       { text: "API", link: "/api/command-root" },
-      { text: "Playground", link: "http://localhost:3000" },
+      { text: "Playground", link: "https://cmdi-playground.vercel.app" },
     ],
     sidebar: [
       {

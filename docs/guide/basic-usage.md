@@ -46,6 +46,7 @@ function HouseLayout() {
         <Dialog.Portal>
           <Dialog.Overlay />
           <Dialog.Content>
+            <Dialog.Title>House commands</Dialog.Title>
             <Command palette={HOUSE_PALETTE}>
               <Command.Input placeholder="Search house..." />
               <Command.List>
@@ -115,6 +116,9 @@ const [search, setSearch] = useState("");
 - `shouldFilter={false}` to disable built-in filtering
 - `loop={false}` to stop keyboard navigation at list edges
 - `defaultValue` to seed the initial selected item value
+- `disablePointerSelection` so that moving the pointer over an item does not select it
+
+While the user types, results are shown best match first, and the top result is selected. When the search is empty, items appear in the order you wrote them. Arrow keys follow the order on screen and skip disabled items.
 
 ## Component Notes
 

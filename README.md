@@ -2,6 +2,9 @@
 
 A vendor-agnostic command palette library for React. Build command palettes with your choice of UI primitives.
 
+- [Documentation](https://cmdi-docs.vercel.app)
+- [Playground](https://cmdi-playground.vercel.app)
+
 ## Packages
 
 - **`@cmdi/core`** - Core state management and fuzzy search logic
@@ -14,11 +17,13 @@ Choose your preferred UI library:
 
 ```bash
 # With Radix UI
-npm install @cmdi/radix
+npm install @cmdi/radix @radix-ui/react-dialog
 
 # With Base UI
-npm install @cmdi/base-ui
+npm install @cmdi/base-ui @base-ui/react
 ```
+
+cmdi requires React 19.
 
 ## Usage
 
@@ -71,6 +76,7 @@ function MyCommandPalette() {
       <Dialog.Portal>
         <Dialog.Overlay />
         <Dialog.Content>
+          <Dialog.Title>Command palette</Dialog.Title>
           <Command palette={palette}>
             <AppCommandActions />
             <Command.Input placeholder="Type a command..." />
@@ -108,6 +114,9 @@ function MyCommandPalette() {
 # Install dependencies
 pnpm install
 
+# Run the playground and the docs locally
+pnpm dev
+
 # Build all packages
 pnpm build
 
@@ -123,6 +132,12 @@ pnpm lint
 # Format
 pnpm format
 ```
+
+## Releasing
+
+A change that affects a published package needs a changeset. Run `pnpm release`, pick the packages and the bump, and commit the file it creates.
+
+Pushing changesets to `main` opens a "version packages" pull request. Merging it stages the new versions on npm, where a maintainer approves them. The workflow then creates the tags and the GitHub releases. See `.github/workflows/release.yaml`.
 
 ## License
 

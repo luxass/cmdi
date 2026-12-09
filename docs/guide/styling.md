@@ -4,13 +4,24 @@ cmdi has **zero built-in styles**. You have complete control via CSS using `cmd-
 
 ## Quick Start
 
+cmdi does not render the dialog, so the dialog parts carry no `cmd-*` attribute. Give them your own class names:
+
+```tsx
+<Dialog.Overlay className="cmd-overlay" />
+<Dialog.Content className="cmd-dialog">
+  <Command>{/* ... */}</Command>
+</Dialog.Content>
+```
+
+With Base UI, the same classes go on `Dialog.Backdrop` and `Dialog.Popup`.
+
 Here's a complete, copy-pasteable theme:
 
 ```css
 /* cmdi-theme.css */
 
 /* Overlay - the backdrop */
-[cmd-overlay] {
+.cmd-overlay {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.6);
@@ -18,7 +29,7 @@ Here's a complete, copy-pasteable theme:
 }
 
 /* Dialog - the main container */
-[cmd-dialog] {
+.cmd-dialog {
   position: fixed;
   top: 50%;
   left: 50%;
@@ -160,13 +171,13 @@ Here's a complete, copy-pasteable theme:
 
 ### Main Elements
 
-| Element | Attribute     | Description                         |
-| ------- | ------------- | ----------------------------------- |
-| Root    | `cmd-root`    | Root container (when not in Dialog) |
-| Dialog  | `cmd-dialog`  | Modal content wrapper               |
-| Overlay | `cmd-overlay` | Backdrop behind dialog              |
-| Input   | `cmd-input`   | Search input field                  |
-| List    | `cmd-list`    | Container for items                 |
+| Element | Attribute   | Description                |
+| ------- | ----------- | -------------------------- |
+| Root    | `cmd-root`  | The `Command` root element |
+| Input   | `cmd-input` | Search input field         |
+| List    | `cmd-list`  | Container for items        |
+
+The dialog and its backdrop come from your dialog library and have no `cmd-*` attribute.
 
 ### Items
 
@@ -202,37 +213,38 @@ These are added automatically based on state:
 }
 ```
 
-### Data Slots
+A group with no matching item, and a `Command.Actions` block with no matching action, get the `hidden` attribute. If your CSS sets `display` on `[cmd-group]` or `[cmd-actions]`, add a rule such as `[cmd-group][hidden] { display: none; }` so they still hide.
 
-For styling specific parts of items:
+### Icons and shortcuts
+
+cmdi renders no icon or shortcut elements. Put your own inside an item and mark them with `data-slot`:
+
+```tsx
+<Command.Item onSelect={openSettings}>
+  <SettingsIcon data-slot="icon" />
+  Settings
+  <kbd data-slot="shortcut">⌘,</kbd>
+</Command.Item>
+```
 
 ```css
-/* Icon */
 [data-slot="icon"] {
 }
 
-/* Label text */
-[data-slot="item"] {
-}
-
-/* Keyboard shortcut */
 [data-slot="shortcut"] {
 }
 ```
 
+Elements marked this way are also left out when an item's value is taken from its text.
+
 ## Custom Classes
 
-Every component accepts a `className` prop that merges with the default:
+Every component accepts a `className` prop. No default class is added, so there is nothing to override:
 
 ```tsx
 <Command className="my-command" />
 <Command.Input className="my-input" />
 <Command.Item className="my-item" />
-
-/* CSS */
-[cmd-dialog].my-dialog {
-  /* your styles + default */
-}
 ```
 
 ## Animations
@@ -246,11 +258,11 @@ Add smooth transitions:
     color 0.15s;
 }
 
-[cmd-dialog] {
+.cmd-dialog {
   animation: dialogIn 0.2s ease-out;
 }
 
-[cmd-overlay] {
+.cmd-overlay {
   animation: overlayIn 0.2s ease-out;
 }
 

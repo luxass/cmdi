@@ -27,7 +27,7 @@ Optional heading text. If not provided, the group won't have a visible heading b
 <Command.Group forceMount>{/* items */}</Command.Group>
 ```
 
-Force the group to always render, even when all its items are filtered out.
+Keep the group visible when all its items are filtered out. Without it, a group with no matching item gets the `hidden` attribute.
 
 ### className
 

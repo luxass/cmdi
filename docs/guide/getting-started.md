@@ -52,6 +52,7 @@ export function AppCommandMenu() {
       <Dialog.Portal>
         <Dialog.Overlay />
         <Dialog.Content>
+          <Dialog.Title>Command palette</Dialog.Title>
           <Command>
             <Command.Input placeholder="Type a command..." />
             <Command.List>
@@ -126,6 +127,7 @@ export function AppCommandMenu() {
       <Dialog.Portal>
         <Dialog.Overlay />
         <Dialog.Content>
+          <Dialog.Title>Command palette</Dialog.Title>
           <Command palette={palette}>
             <AppActions />
             <Command.Input placeholder="Type a command..." />

@@ -13,6 +13,14 @@ Renders actions registered with `useCommandActions()`.
 </Command.List>
 ```
 
+To give the registered actions a heading, put `Command.Actions` inside a group. The group hides itself while there is nothing to show:
+
+```tsx
+<Command.Group heading="This page">
+  <Command.Actions />
+</Command.Group>
+```
+
 ## Props
 
 ### `palette`

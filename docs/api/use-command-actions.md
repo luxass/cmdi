@@ -66,8 +66,13 @@ type CommandAction = {
 };
 ```
 
+Give an action an `id` when its `value` can change, for example a label that contains a count or a name. The `id` keeps it the same command while the label changes.
+
 ## Notes
 
+- `onSelect` always runs the handler from the latest render, so it can read current state
+- actions render as text: the `value` is the label. They cannot carry an icon or a shortcut yet
+- actions appear in the order their components mounted
 - actions only render where you place `Command.Actions`
 - `palette` ids isolate actions from one palette to another
 - actions unregister automatically when the component unmounts

@@ -14,7 +14,7 @@ hero:
       link: /guide/installation
     - theme: alt
       text: View on GitHub
-      link: https://github.com/anomalyco/cmdi
+      link: https://github.com/luxass/cmdi
 
 features:
   - title: Vendor-Agnostic Core

@@ -27,6 +27,8 @@ npm install @cmdi/base-ui
 
 ## Required Dependencies
 
+cmdi requires React 19.
+
 ### For Radix UI
 
 ```bash

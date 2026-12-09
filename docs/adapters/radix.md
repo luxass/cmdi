@@ -19,6 +19,7 @@ function App() {
       <Dialog.Portal>
         <Dialog.Overlay />
         <Dialog.Content>
+          <Dialog.Title>Command palette</Dialog.Title>
           <Command>
             <Command.Input placeholder="Search..." />
             <Command.List>
@@ -34,6 +35,7 @@ function App() {
 
 ## Notes
 
+- `Dialog` is `@radix-ui/react-dialog`, re-exported unchanged
 - `Command` stays headless; the dialog shell is your Radix composition
 - `cmdi` does not ship keyboard shortcut hooks
 - pass `palette` to `Command` when using `useCommandActions()` across route boundaries

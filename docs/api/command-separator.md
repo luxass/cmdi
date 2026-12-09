@@ -10,6 +10,7 @@ Renders a visual divider between command sections.
 
 ## Props
 
+- `alwaysRender` - Keep the separator while a search is active. By default it is removed during a search.
 - `className`
 
 ## Attributes

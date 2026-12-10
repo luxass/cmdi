@@ -1,4 +1,7 @@
-# Migrating from `cmdk` + shadcn/ui
+---
+title: "Migrating from cmdk + shadcn/ui"
+description: "The migration target is simple: keep your wrapper file, swap the cmdk primitive import, and only opt into cmdi extras when you need route-scoped actions."
+---
 
 The migration target is simple: keep your wrapper file, swap the `cmdk` primitive import, and only opt into `cmdi` extras when you need route-scoped actions.
 

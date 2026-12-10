@@ -1,4 +1,7 @@
-# Command
+---
+title: "Command"
+description: "Command is the headless root primitive. Compose it inline or place it inside any dialog implementation you want."
+---
 
 `Command` is the headless root primitive. Compose it inline or place it inside any dialog implementation you want.
 
@@ -31,7 +34,7 @@
 ## Notes
 
 - `value` and `onValueChange` control the selected item, matching `cmdk`. The search text belongs to `Command.Input`.
-- While a search is active, results are shown best match first. See [Command List](/api/command-list#result-order).
+- While a search is active, results are shown best match first. See [Command List](/api/command-list/#result-order).
 
 ## Attributes
 

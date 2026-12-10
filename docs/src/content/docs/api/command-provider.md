@@ -1,4 +1,7 @@
-# CommandProvider
+---
+title: "CommandProvider"
+description: "CommandProvider is an advanced @cmdi/core primitive."
+---
 
 `CommandProvider` is an advanced `@cmdi/core` primitive.
 
@@ -8,6 +11,6 @@ Use `CommandProvider` only when you are building custom primitives on top of `@c
 
 For the public integration path, start with:
 
-- **[Command](/api/command-root)**
-- **[Dialog Composition](/api/command-dialog)**
-- **[useCommandActions](/api/use-command-actions)**
+- **[Command](/api/command-root/)**
+- **[Dialog Composition](/api/command-dialog/)**
+- **[useCommandActions](/api/use-command-actions/)**

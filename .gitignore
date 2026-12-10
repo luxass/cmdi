@@ -40,5 +40,5 @@ Thumbs.db
 # Turborepo
 .turbo/
 
-docs/.vitepress/*
-!docs/.vitepress/config.ts
+# Astro
+.astro/

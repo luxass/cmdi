@@ -1,4 +1,7 @@
-# Command.Empty
+---
+title: "Command.Empty"
+description: "Renders when there are no visible results."
+---
 
 Renders when there are no visible results.
 

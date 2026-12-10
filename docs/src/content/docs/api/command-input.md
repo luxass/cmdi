@@ -1,4 +1,7 @@
-# Command Input
+---
+title: "Command Input"
+description: "The search input."
+---
 
 The search input.
 

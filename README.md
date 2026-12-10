@@ -3,7 +3,6 @@
 A vendor-agnostic command palette library for React. Build command palettes with your choice of UI primitives.
 
 - [Documentation](https://cmdi-docs.vercel.app)
-- [Playground](https://cmdi-playground.vercel.app)
 
 ## Packages
 
@@ -114,7 +113,7 @@ function MyCommandPalette() {
 # Install dependencies
 pnpm install
 
-# Run the playground and the docs locally
+# Run the docs (http://localhost:4321) and the playground (http://localhost:3000)
 pnpm dev
 
 # Build all packages

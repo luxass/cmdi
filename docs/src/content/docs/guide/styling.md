@@ -1,4 +1,7 @@
-# Styling
+---
+title: "Styling"
+description: "cmdi has zero built-in styles. You have complete control via CSS using cmd-* attributes."
+---
 
 cmdi has **zero built-in styles**. You have complete control via CSS using `cmd-*` attributes.
 

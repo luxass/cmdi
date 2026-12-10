@@ -1,0 +1,198 @@
+/*
+ * Styles for the live demos in src/components/demos. cmdi ships no styles, so everything a palette
+ * looks like comes from here. The rules use the cmd-* attributes that cmdi renders, and Starlight's
+ * color variables so the demos follow the light and dark themes.
+ *
+ * These rules are global, not scoped to a component, because the dialog demo renders its dialog
+ * at the end of <body>, outside the demo's own element.
+ */
+
+.cmdi-demo {
+  margin-block: 1.5rem;
+}
+
+.cmdi-demo-palette {
+  max-width: 32rem;
+  overflow: hidden;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.75rem;
+  background: var(--sl-color-bg-nav);
+  box-shadow: var(--sl-shadow-md);
+}
+
+.cmdi-demo-palette [cmd-input] {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-bottom: 1px solid var(--sl-color-gray-5);
+  background: transparent;
+  color: var(--sl-color-white);
+  font: inherit;
+  font-size: var(--sl-text-sm);
+  outline: none;
+}
+
+.cmdi-demo-palette [cmd-input]::placeholder {
+  color: var(--sl-color-gray-3);
+}
+
+.cmdi-demo-palette [cmd-list] {
+  max-height: 18rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.375rem;
+}
+
+/* A group or action block with no matching item gets the hidden attribute. */
+.cmdi-demo-palette [cmd-group][hidden],
+.cmdi-demo-palette [cmd-actions][hidden] {
+  display: none;
+}
+
+.cmdi-demo-palette [cmd-group-heading] {
+  padding: 0.5rem 0.625rem 0.25rem;
+  color: var(--sl-color-gray-3);
+  font-size: var(--sl-text-xs);
+  font-weight: 600;
+}
+
+.cmdi-demo-palette [cmd-item] {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.375rem;
+  color: var(--sl-color-gray-2);
+  font-size: var(--sl-text-sm);
+  cursor: pointer;
+  user-select: none;
+}
+
+.cmdi-demo-palette [cmd-item][data-selected="true"] {
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-white);
+}
+
+.cmdi-demo-palette [cmd-item][data-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.cmdi-demo-palette [data-slot="shortcut"] {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: var(--sl-color-gray-3);
+  font-family: var(--sl-font-mono);
+  font-size: var(--sl-text-xs);
+}
+
+.cmdi-demo-palette [cmd-separator] {
+  height: 1px;
+  margin: 0.375rem 0;
+  background: var(--sl-color-gray-5);
+}
+
+.cmdi-demo-palette [cmd-empty] {
+  padding: 1.5rem;
+  color: var(--sl-color-gray-3);
+  font-size: var(--sl-text-sm);
+  text-align: center;
+}
+
+.cmdi-demo-status {
+  margin-top: 0.75rem;
+  color: var(--sl-color-gray-3);
+  font-size: var(--sl-text-sm);
+}
+
+.cmdi-demo-button {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--sl-color-text-accent);
+  border-radius: 999px;
+  background: var(--sl-color-text-accent);
+  color: var(--sl-color-black);
+  font: inherit;
+  font-size: var(--sl-text-sm);
+  cursor: pointer;
+}
+
+/* Dialog demo. Starlight's header sits at z-index 10; the dialog must cover it. */
+.cmdi-demo-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgb(0 0 0 / 0.6);
+}
+
+.cmdi-demo-dialog {
+  position: fixed;
+  top: 20%;
+  left: 50%;
+  z-index: 101;
+  width: min(32rem, calc(100vw - 2rem));
+  transform: translateX(-50%);
+  outline: none;
+}
+
+.cmdi-demo-dialog .cmdi-demo-palette {
+  box-shadow: var(--sl-shadow-lg);
+}
+
+.cmdi-demo-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Registered actions demo: the small app on the left, the palette on the right. */
+.cmdi-demo-split {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (min-width: 50rem) {
+  .cmdi-demo-split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  }
+}
+
+.cmdi-demo-app {
+  padding: 1rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.75rem;
+  font-size: var(--sl-text-sm);
+}
+
+.cmdi-demo-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.cmdi-demo-tab {
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--sl-color-gray-2);
+  font: inherit;
+  font-size: var(--sl-text-xs);
+  cursor: pointer;
+}
+
+.cmdi-demo-tab[aria-pressed="true"] {
+  border-color: var(--sl-color-text-accent);
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-white);
+}
+
+.cmdi-demo-page {
+  margin-top: 1rem;
+  color: var(--sl-color-gray-2);
+}

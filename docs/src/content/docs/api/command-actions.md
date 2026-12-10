@@ -1,4 +1,7 @@
-# Command.Actions
+---
+title: "Command.Actions"
+description: "Renders actions registered with useCommandActions()."
+---
 
 Renders actions registered with `useCommandActions()`.
 

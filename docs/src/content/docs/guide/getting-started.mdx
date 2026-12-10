@@ -1,4 +1,10 @@
-# Getting Started
+---
+title: "Getting Started"
+description: "Build a headless command palette with Command, then place it inside your dialog library."
+---
+
+import { ActionsDemo } from "../../../components/demos/ActionsDemo";
+import { DialogDemo } from "../../../components/demos/DialogDemo";
 
 Build a headless command palette with `Command`, then place it inside your dialog library.
 
@@ -7,19 +13,21 @@ Build a headless command palette with `Command`, then place it inside your dialo
 Choose an adapter:
 
 ```bash
-pnpm add @cmdi/radix
+pnpm add @cmdi/base-ui @base-ui/react
 ```
 
 or:
 
 ```bash
-pnpm add @cmdi/base-ui
+pnpm add @cmdi/radix @radix-ui/react-dialog
 ```
+
+The examples on this page use Base UI. With `@cmdi/radix`, the dialog parts are named `Dialog.Overlay` and `Dialog.Content`. See [Radix UI](/adapters/radix/).
 
 ## First Palette
 
 ```tsx
-import { Command, Dialog } from "@cmdi/radix";
+import { Command, Dialog } from "@cmdi/base-ui";
 import { useEffect, useState } from "react";
 
 function usePaletteShortcut(callback: () => void, enabled = true) {
@@ -50,8 +58,8 @@ export function AppCommandMenu() {
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Portal>
-        <Dialog.Overlay />
-        <Dialog.Content>
+        <Dialog.Backdrop />
+        <Dialog.Popup>
           <Dialog.Title>Command palette</Dialog.Title>
           <Command>
             <Command.Input placeholder="Type a command..." />
@@ -67,19 +75,23 @@ export function AppCommandMenu() {
               </Command.Group>
             </Command.List>
           </Command>
-        </Dialog.Content>
+        </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>
   );
 }
 ```
 
+Try it. The demo opens from a button, because this site uses `Cmd/Ctrl+K` for its own search.
+
+<DialogDemo client:only="react" />
+
 ## Adding Registered Actions
 
 Use registered actions when commands come from routes, features, or plugins instead of inline JSX.
 
 ```tsx
-import { Command, Dialog, useCommandActions } from "@cmdi/radix";
+import { Command, Dialog, useCommandActions } from "@cmdi/base-ui";
 import { useEffect, useState } from "react";
 
 const palette = "app";
@@ -125,8 +137,8 @@ export function AppCommandMenu() {
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Portal>
-        <Dialog.Overlay />
-        <Dialog.Content>
+        <Dialog.Backdrop />
+        <Dialog.Popup>
           <Dialog.Title>Command palette</Dialog.Title>
           <Command palette={palette}>
             <AppActions />
@@ -136,12 +148,16 @@ export function AppCommandMenu() {
               <Command.Actions />
             </Command.List>
           </Command>
-        </Dialog.Content>
+        </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>
   );
 }
 ```
+
+Here is the same idea running. Each page registers its own commands while it is shown, and the palette on the right picks them up.
+
+<ActionsDemo client:only="react" />
 
 ## Important Rules
 
@@ -153,7 +169,7 @@ export function AppCommandMenu() {
 
 ## What's Next?
 
-- **[Basic Usage](/guide/basic-usage)** - Learn the full component model
-- **[Migration from cmdk + shadcn](/guide/migrating-from-cmdk-shadcn)** - Port an existing shadcn command menu
-- **[Command API](/api/command-root)** - Root props and selection control
-- **[useCommandActions](/api/use-command-actions)** - Route-safe action registration
+- **[Basic Usage](/guide/basic-usage/)** - Learn the full component model
+- **[Migration from cmdk + shadcn](/guide/migrating-from-cmdk-shadcn/)** - Port an existing shadcn command menu
+- **[Command API](/api/command-root/)** - Root props and selection control
+- **[useCommandActions](/api/use-command-actions/)** - Route-safe action registration

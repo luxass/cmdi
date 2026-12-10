@@ -1,0 +1,55 @@
+---
+title: A vendor-agnostic command palette for React
+description: Command palettes with cmdk-like primitives, adapter-backed dialogs, and route-safe action registration.
+template: splash
+---
+
+import { Card, CardGrid, LinkButton } from "@astrojs/starlight/components";
+
+import { BasicDemo } from "../../components/demos/BasicDemo";
+
+<div class="cmdi-home-hero">
+  <div class="cmdi-home-intro">
+    <p class="cmdi-home-tagline">
+      Command palettes with cmdk-like primitives, adapter-backed dialogs, and route-safe action
+      registration.
+    </p>
+    <div class="cmdi-home-actions not-content">
+      <LinkButton href="/guide/installation/" icon="right-arrow">
+        Get started
+      </LinkButton>
+      <LinkButton href="https://github.com/luxass/cmdi" variant="minimal" icon="external">
+        View on GitHub
+      </LinkButton>
+    </div>
+    <p class="cmdi-home-hint">
+      The palette is running on this page. Type to search, move with the arrow keys, and press
+      Enter.
+    </p>
+  </div>
+  <BasicDemo client:only="react" />
+</div>
+
+## Features
+
+<CardGrid>
+  <Card title="Vendor-Agnostic Core">
+    The state management is completely decoupled. Use Radix UI, Base UI, or build your own adapter.
+  </Card>
+  <Card title="Zero Built-In Styles">
+    You own the styling. Use CSS or any CSS-in-JS. We provide `cmd-*` attributes for easy targeting.
+  </Card>
+  <Card title="Lightning Fast">
+    Fuzzy search with intelligent scoring. Keyboard navigation with optional looping. Built for
+    performance.
+  </Card>
+  <Card title="TypeScript First">
+    Full type safety out of the box. Autocomplete for everything.
+  </Card>
+  <Card title="Actions Made Easy">
+    Register actions with a hook and render them exactly where you place `Command.Actions`.
+  </Card>
+  <Card title="Accessible">
+    Built on accessible dialog primitives with keyboard navigation and searchable command items.
+  </Card>
+</CardGrid>

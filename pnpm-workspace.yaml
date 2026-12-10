@@ -58,8 +58,9 @@ catalogs:
     "@base-ui/react": 1.9.0
 
   docs:
-    vue: 3.5.46
-    vitepress: 2.0.0-alpha.21
+    "@astrojs/react": 7.1.9
+    "@astrojs/starlight": 0.43.2
+    astro: 7.4.14
 
   playground:
     "@tailwindcss/vite": 4.3.5

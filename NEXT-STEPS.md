@@ -14,8 +14,11 @@ One-time setup that only a maintainer can do. The release workflow is in place, 
 4. Set up npm trusted publishing for `@cmdi/core`, `@cmdi/radix` and `@cmdi/base-ui`.
    - Repository `luxass/cmdi`, workflow `release.yaml`, environment `npm-registry`.
    - Allowed actions: `npm stage publish` only.
-5. Reconnect the docs and playground deployments.
-   - `cmdi-docs.vercel.app` and `cmdi-playground.vercel.app` are live, but nothing has deployed since April 2026.
+5. Deploy the docs to Cloudflare.
+   - The docs are an Astro Starlight site in `docs/`, with live demos. `pnpm docs:build` writes `docs/dist`.
+   - Pick the domain, set `site` in `docs/astro.config.ts`, and deploy with the `cf` CLI.
+   - Then replace the `cmdi-docs.vercel.app` link in the README and in the repository's homepage field.
+   - The playground is a local development and test app. It is not deployed.
 6. Turn on code scanning once the repository is public, so the workflow security results are stored.
 
 ## How A Release Goes
@@ -38,9 +41,13 @@ The changesets for 0.1.0 are already in `.changeset/`.
 4. Sub-pages: a command that opens a second list.
 5. Register all items of one render in a single store update.
    - Opening a palette still grows faster than its number of items: about 0.2 s for 1,000 and 0.8 s for 2,000.
-6. Test with screen readers.
+6. Render the list on the server.
+   - A palette no longer throws on a server, but it renders the empty state there. The items appear after hydration.
+7. Keep the first row selected when commands register later.
+   - The selection stays on the item that registered first, so a command that registers afterwards and renders above it is not selected.
+8. Test with screen readers.
    - Roles and ARIA attributes are set, but no screen reader has been run against them.
-7. Decide whether `@cmdi/radix` and `@cmdi/base-ui` stay thin re-export adapters.
+9. Decide whether `@cmdi/radix` and `@cmdi/base-ui` stay thin re-export adapters.
 
 ## Tooling
 

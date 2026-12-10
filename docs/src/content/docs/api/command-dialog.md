@@ -1,4 +1,7 @@
-# Dialog Composition
+---
+title: "Dialog Composition"
+description: "cmdi does not own a dialog component. Compose Command inside your dialog library."
+---
 
 `cmdi` does not own a dialog component. Compose `Command` inside your dialog library.
 

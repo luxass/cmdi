@@ -1,4 +1,9 @@
-# Command Item
+---
+title: "Command Item"
+description: "An individual command that can be selected and run."
+---
+
+import { BasicDemo } from "../../../components/demos/BasicDemo";
 
 An individual command that can be selected and run.
 
@@ -7,6 +12,10 @@ An individual command that can be selected and run.
 ```tsx
 <Command.Item onSelect={() => console.log("selected!")}>My Action</Command.Item>
 ```
+
+The palette below has items with keywords, a shortcut hint, and a disabled item. Searching `preferences` finds "Open settings" through a keyword.
+
+<BasicDemo client:only="react" />
 
 ## Props
 

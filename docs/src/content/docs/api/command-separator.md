@@ -1,4 +1,7 @@
-# Command.Separator
+---
+title: "Command.Separator"
+description: "Renders a visual divider between command sections."
+---
 
 Renders a visual divider between command sections.
 

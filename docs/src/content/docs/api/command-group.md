@@ -1,4 +1,7 @@
-# Command Group
+---
+title: "Command Group"
+description: "Groups related items together with an optional heading."
+---
 
 Groups related items together with an optional heading.
 

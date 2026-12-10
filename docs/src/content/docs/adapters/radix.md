@@ -1,24 +1,27 @@
-# Base UI Adapter
+---
+title: "Radix UI Adapter"
+description: "@cmdi/radix re-exports the headless cmdi command primitives and the Radix dialog primitives."
+---
 
-`@cmdi/base-ui` re-exports the headless `cmdi` command primitives and the Base UI dialog primitives.
+`@cmdi/radix` re-exports the headless `cmdi` command primitives and the Radix dialog primitives.
 
 ## Installation
 
 ```bash
-pnpm add @cmdi/base-ui @base-ui/react
+pnpm add @cmdi/radix @radix-ui/react-dialog
 ```
 
 ## Usage
 
 ```tsx
-import { Command, Dialog } from "@cmdi/base-ui";
+import { Command, Dialog } from "@cmdi/radix";
 
 function App() {
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Portal>
-        <Dialog.Backdrop />
-        <Dialog.Popup>
+        <Dialog.Overlay />
+        <Dialog.Content>
           <Dialog.Title>Command palette</Dialog.Title>
           <Command>
             <Command.Input placeholder="Search..." />
@@ -26,7 +29,7 @@ function App() {
               <Command.Item value="hello">Hello</Command.Item>
             </Command.List>
           </Command>
-        </Dialog.Popup>
+        </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
   );
@@ -35,7 +38,7 @@ function App() {
 
 ## Notes
 
-- `Dialog` is the `Dialog` export of `@base-ui/react`, re-exported unchanged
-- `Command` stays headless; the dialog shell is your Base UI composition
+- `Dialog` is `@radix-ui/react-dialog`, re-exported unchanged
+- `Command` stays headless; the dialog shell is your Radix composition
 - `cmdi` does not ship keyboard shortcut hooks
 - pass `palette` to `Command` when using `useCommandActions()` across route boundaries

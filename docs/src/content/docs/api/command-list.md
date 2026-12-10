@@ -1,4 +1,7 @@
-# Command List
+---
+title: "Command List"
+description: "Container for command items. Handles scrolling and keyboard navigation."
+---
 
 Container for command items. Handles scrolling and keyboard navigation.
 

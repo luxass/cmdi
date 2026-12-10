@@ -1,0 +1,36 @@
+/* Layout of the home page: the introduction on the left, a live palette on the right. */
+
+.cmdi-home-hero {
+  display: grid;
+  gap: 2rem;
+  align-items: start;
+  margin-bottom: 3rem;
+}
+
+@media (min-width: 50rem) {
+  .cmdi-home-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.cmdi-home-tagline {
+  color: var(--sl-color-gray-2);
+  font-size: var(--sl-text-xl);
+  line-height: 1.5;
+}
+
+.cmdi-home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-block: 1.5rem;
+}
+
+.cmdi-home-hint {
+  color: var(--sl-color-gray-3);
+  font-size: var(--sl-text-sm);
+}
+
+.cmdi-home-hero .cmdi-demo {
+  margin-block: 0;
+}

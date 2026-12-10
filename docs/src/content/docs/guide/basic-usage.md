@@ -1,4 +1,7 @@
-# Basic Usage
+---
+title: "Basic Usage"
+description: "cmdi keeps the core command API headless and close to cmdk."
+---
 
 `cmdi` keeps the core command API headless and close to `cmdk`.
 

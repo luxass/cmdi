@@ -1,4 +1,7 @@
-# Command.Loading
+---
+title: "Command.Loading"
+description: "A loading indicator for commands that are still being fetched."
+---
 
 A loading indicator for commands that are still being fetched.
 

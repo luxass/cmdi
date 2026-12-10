@@ -4,15 +4,23 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vitepress dev",
-    "build": "vitepress build .",
-    "preview": "vitepress preview"
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "typecheck": "astro sync && tsc --noEmit"
   },
   "dependencies": {
-    "vue": "catalog:docs"
+    "@astrojs/react": "catalog:docs",
+    "@astrojs/starlight": "catalog:docs",
+    "@base-ui/react": "catalog:ui",
+    "@cmdi/base-ui": "workspace:*",
+    "astro": "catalog:docs",
+    "react": "catalog:react",
+    "react-dom": "catalog:react"
   },
   "devDependencies": {
-    "typescript": "catalog:dev",
-    "vitepress": "catalog:docs"
+    "@types/react": "catalog:types",
+    "@types/react-dom": "catalog:types",
+    "typescript": "catalog:dev"
   }
 }

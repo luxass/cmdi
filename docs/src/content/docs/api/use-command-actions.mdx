@@ -1,4 +1,9 @@
-# useCommandActions
+---
+title: "useCommandActions"
+description: "Register custom actions against a specific command palette without wrapping the app in a provider."
+---
+
+import { ActionsDemo } from "../../../components/demos/ActionsDemo";
 
 Register custom actions against a specific command palette without wrapping the app in a provider.
 
@@ -46,6 +51,12 @@ function HouseRoomsPage() {
   return <div>Rooms</div>;
 }
 ```
+
+## Live example
+
+Switch between the pages. Each one registers its own commands while it is shown, and the palette picks them up.
+
+<ActionsDemo client:only="react" />
 
 ## Signature
 

@@ -1,4 +1,7 @@
-# Installation
+---
+title: "Installation"
+description: "Get cmdi up and running in your project in under 2 minutes."
+---
 
 Get cmdi up and running in your project in under 2 minutes.
 
@@ -88,7 +91,7 @@ import { Command } from "@cmdi/radix";
 
 ## What's Next?
 
-- **[Getting Started](/guide/getting-started)** - Build your first command palette
-- **[Basic Usage](/guide/basic-usage)** - Learn all components
-- **[Migration from cmdk + shadcn](/guide/migrating-from-cmdk-shadcn)** - Move existing command menus over with minimal churn
-- **[Styling](/guide/styling)** - Make it look amazing
+- **[Getting Started](/guide/getting-started/)** - Build your first command palette
+- **[Basic Usage](/guide/basic-usage/)** - Learn all components
+- **[Migration from cmdk + shadcn](/guide/migrating-from-cmdk-shadcn/)** - Move existing command menus over with minimal churn
+- **[Styling](/guide/styling/)** - Make it look amazing

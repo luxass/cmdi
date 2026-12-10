@@ -94,8 +94,11 @@ export function useCommandState<T>(selector: (state: CommandState) => T): T {
     return lastRef.current;
   }, [store]);
 
+  // The third argument is the snapshot for server rendering. Without it React throws
+  // "Missing getServerSnapshot" as soon as a palette is rendered on a server.
   return useSyncExternalStore(
     useCallback((callback) => store.subscribe(callback), [store]),
+    getSnapshot,
     getSnapshot,
   );
 }

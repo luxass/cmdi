@@ -476,22 +476,15 @@ export function createCommandStore(options: CommandStoreOptions = {}): CommandSt
       const nextItems = new Map(state.items);
       nextItems.delete(id);
 
-      const nextState = syncSelection({
+      // Always store the new item map, also when the item is not among the current results.
+      // Skipping that for an item a search had filtered out left it registered for good: it
+      // came back into the results once the search was cleared, with no element on screen.
+      state = syncSelection({
         ...state,
         items: nextItems,
         filteredIds: computeFilteredIds(nextItems, state.search),
         selectedId: state.selectedId === id ? null : state.selectedId,
       });
-
-      if (
-        nextState.value === state.value &&
-        nextState.selectedId === state.selectedId &&
-        arraysEqual(nextState.filteredIds, state.filteredIds)
-      ) {
-        return;
-      }
-
-      state = nextState;
       emit();
     },
 

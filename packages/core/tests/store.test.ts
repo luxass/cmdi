@@ -122,6 +122,32 @@ describe("registerItem", () => {
   });
 });
 
+describe("unregisterItem", () => {
+  it("removes an item that the current search filters out", () => {
+    const store = createStoreWithItems(["apple", "banana"]);
+
+    store.setSearch("app");
+    expect(store.getState().filteredIds).toEqual(["apple"]);
+
+    store.unregisterItem("banana");
+    expect(Array.from(store.getState().items.keys())).toEqual(["apple"]);
+
+    store.setSearch("");
+    expect(store.getState().filteredIds).toEqual(["apple"]);
+  });
+
+  it("notifies when a filtered-out item is removed", () => {
+    const store = createStoreWithItems(["apple", "banana"]);
+    store.setSearch("app");
+    const listener = vi.fn();
+    store.subscribe(listener);
+
+    store.unregisterItem("banana");
+
+    expect(listener).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("syncOrder", () => {
   it("makes navigation follow the visible order", () => {
     const store = createStoreWithItems(["a", "b", "c"]);

@@ -453,6 +453,43 @@ describe("result order", () => {
     expect(container.querySelector("[cmd-actions]")?.hasAttribute("hidden")).toBe(false);
   });
 
+  it("forgets an item that unmounts while a search hides it", async () => {
+    const { user, rerender, container } = renderWithUser(
+      <Command>
+        <Command.Input placeholder="Search" />
+        <Command.List>
+          <Command.Group heading="Fruit">
+            <Command.Item value="Banana">Banana</Command.Item>
+          </Command.Group>
+          <Command.Item value="Apple">Apple</Command.Item>
+        </Command.List>
+      </Command>,
+    );
+    const input = screen.getByPlaceholderText("Search");
+
+    await user.type(input, "app");
+    expect(shownOptions()).toEqual(["Apple"]);
+
+    // Banana unmounts while the search hides it.
+    rerender(
+      <Command>
+        <Command.Input placeholder="Search" />
+        <Command.List>
+          <Command.Group heading="Fruit">{null}</Command.Group>
+          <Command.Item value="Apple">Apple</Command.Item>
+        </Command.List>
+      </Command>,
+    );
+    await user.clear(input);
+
+    expect(shownOptions()).toEqual(["Apple"]);
+    expect(container.querySelector("[cmd-group]")?.hasAttribute("hidden")).toBe(true);
+
+    // Arrow keys must not stop on an item that is no longer there.
+    await user.keyboard("{ArrowDown}");
+    expect(selectedOption()).toBe("Apple");
+  });
+
   it("follows the written order for an item added later", async () => {
     const { user, rerender } = renderWithUser(<FruitPalette items={["Apple", "Cherry"]} />);
 

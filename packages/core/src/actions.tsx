@@ -12,6 +12,17 @@ interface PaletteActionRegistry {
 
 const registries = new Map<string, PaletteActionRegistry>();
 
+/**
+ * What `Command.Actions` renders on a server. Actions register in effects, which do not run
+ * there, so the list is always empty. A constant also keeps server rendering from creating
+ * registries that nothing would ever clean up.
+ */
+const NO_ACTIONS: CommandAction[] = [];
+
+function getServerActions() {
+  return NO_ACTIONS;
+}
+
 function getRegistry(palette: string): PaletteActionRegistry {
   let registry = registries.get(palette);
   if (!registry) {
@@ -158,6 +169,7 @@ export const CommandActions = React.forwardRef<HTMLDivElement, CommandActionsPro
         [resolvedPalette],
       ),
       React.useCallback(() => getRegistry(resolvedPalette).snapshot, [resolvedPalette]),
+      getServerActions,
     );
 
     // Inside a Command.Group the actions belong to that group, which already hides itself.

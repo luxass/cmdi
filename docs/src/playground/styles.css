@@ -1,11 +1,14 @@
 @import "tailwindcss" source(".");
 @import "tw-animate-css";
 
+/* The playground's pages live with the docs pages; scan them too. */
+@source "../pages/playground";
+
 /*
  * The playground looks like the docs site, which is built with Starlight. The --sl-* values below
  * are Starlight's default palette and fonts (@astrojs/starlight 0.43), copied because Starlight's
  * own CSS does not load on the playground pages. Light or dark follows the docs: the page sets
- * data-theme from the same saved choice; see src/pages/playground/[...path].astro.
+ * data-theme from the same saved choice; see layouts/PlaygroundLayout.astro.
  */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 

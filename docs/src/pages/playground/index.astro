@@ -1,0 +1,35 @@
+---
+import PlaygroundLayout from "../../playground/layouts/PlaygroundLayout.astro";
+import { playgroundPath } from "../../playground/lib/paths";
+---
+
+<PlaygroundLayout>
+  <div class="container mx-auto px-4 py-10 max-w-5xl">
+    <div class="rounded-2xl border bg-card px-6 py-10 sm:px-10">
+      <div class="flex flex-col gap-6">
+        <div
+          class="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs text-muted-foreground"
+        >
+          <span class="size-2 rounded-full bg-primary"></span>
+          playground
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight">cmdi</h1>
+        <p class="text-muted-foreground max-w-2xl">Demos for adapters and command palette behavior.</p>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <a
+            href={playgroundPath("/radix/")}
+            class="inline-flex items-center justify-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-medium rounded-md hover:bg-primary/90 transition-colors"
+          >
+            Radix UI Demo
+          </a>
+          <a
+            href={playgroundPath("/base-ui/")}
+            class="inline-flex items-center justify-center gap-2 px-6 py-3 bg-secondary text-secondary-foreground font-medium rounded-md hover:bg-secondary/80 transition-colors"
+          >
+            Base UI Demo
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</PlaygroundLayout>

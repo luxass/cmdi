@@ -1,6 +1,6 @@
 import { setBackground } from "@/lib/background";
+import { goTo, playgroundPath } from "@/lib/paths";
 import { Command, Dialog } from "@cmdi/radix";
-import { useNavigate } from "@tanstack/react-router";
 import { SearchIcon, CommandIcon, Copy, Home, Map, Palette } from "lucide-react";
 
 export const RADIX_PALETTE_ID = "radix-playground";
@@ -11,11 +11,9 @@ interface RadixPaletteProps {
 }
 
 export function RadixPalette({ open, setOpen }: RadixPaletteProps) {
-  const navigate = useNavigate();
-
   const handleNavigate = (path: string) => {
     setOpen(false);
-    void navigate({ to: path });
+    goTo(playgroundPath(path));
   };
 
   const handleCopyUrl = () => {

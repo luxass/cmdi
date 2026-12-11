@@ -1,6 +1,6 @@
 import { setBackground } from "@/lib/background";
+import { goTo, playgroundPath } from "@/lib/paths";
 import { Command, Dialog } from "@cmdi/base-ui";
-import { useNavigate } from "@tanstack/react-router";
 import { SearchIcon, CommandIcon, Copy, Home, Map, Palette } from "lucide-react";
 
 export const BASE_UI_PALETTE_ID = "base-ui-playground";
@@ -11,11 +11,9 @@ interface BaseUIPaletteProps {
 }
 
 export function BaseUIPalette({ open, setOpen }: BaseUIPaletteProps) {
-  const navigate = useNavigate();
-
   const handleNavigate = (path: string) => {
     setOpen(false);
-    void navigate({ to: path });
+    goTo(playgroundPath(path));
   };
 
   const handleCopyUrl = () => {

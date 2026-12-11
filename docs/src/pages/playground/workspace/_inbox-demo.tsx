@@ -1,13 +1,9 @@
 import { WORKSPACE_PALETTE_ID } from "@/components/workspace-palette";
 import { useWorkspace, workspace } from "@/lib/workspace-store";
 import { useCommandActions } from "@cmdi/radix";
-import { createFileRoute } from "@tanstack/react-router";
 
-export const Route = createFileRoute("/workspace/inbox")({
-  component: InboxPage,
-});
-
-function InboxPage() {
+/** The live part of the Inbox page (inbox.astro): its commands, the unread count and a button. */
+export function InboxDemo() {
   const { unread } = useWorkspace();
 
   // The label and the disabled flag follow the unread count. The stable id keeps it one command
@@ -28,11 +24,9 @@ function InboxPage() {
   ]);
 
   return (
-    <div className="rounded-xl border bg-card p-6 flex flex-col gap-4">
-      <h2 className="text-lg font-semibold">Inbox</h2>
-      <p className="text-sm text-muted-foreground">
-        {unread === 0 ? "No unread messages." : `${unread} unread messages.`} This page registers
-        two commands. "Mark all as read" is disabled while there is nothing to mark.
+    <>
+      <p className="text-sm">
+        {unread === 0 ? "No unread messages." : `${unread} unread messages.`}
       </p>
       <div className="flex flex-wrap gap-2">
         <button
@@ -44,6 +38,6 @@ function InboxPage() {
           Receive a test message
         </button>
       </div>
-    </div>
+    </>
   );
 }

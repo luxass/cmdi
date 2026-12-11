@@ -1,39 +1,30 @@
-const STORAGE_KEY = "playground-bg-color";
+/**
+ * The background tint that the palettes' "Set Background ..." commands choose. It is saved, so it
+ * stays after navigation and refreshes. PlaygroundLayout.astro applies the saved tint on every page
+ * with an inline script that uses the same storage key and classes.
+ */
+export const BACKGROUND_STORAGE_KEY = "playground-bg-color";
 
 export type BackgroundColor = "blue" | "green" | "pink" | "purple" | null;
 
-const colorClasses: Record<NonNullable<BackgroundColor>, string> = {
+export const BACKGROUND_CLASSES: Record<NonNullable<BackgroundColor>, string> = {
   blue: "bg-blue-500/10",
   green: "bg-green-500/10",
   pink: "bg-pink-500/10",
   purple: "bg-purple-500/10",
 };
 
-export function getBackground(): BackgroundColor {
-  if (typeof window === "undefined") return null;
-  return localStorage.getItem(STORAGE_KEY) as BackgroundColor;
-}
-
 export function setBackground(color: BackgroundColor): void {
-  if (typeof window === "undefined") return;
-
   const body = document.body;
 
-  Object.values(colorClasses).forEach((cls) => {
-    body.classList.remove(cls);
-  });
-
-  if (color && colorClasses[color]) {
-    body.classList.add(colorClasses[color]);
-    localStorage.setItem(STORAGE_KEY, color);
-  } else {
-    localStorage.removeItem(STORAGE_KEY);
+  for (const backgroundClass of Object.values(BACKGROUND_CLASSES)) {
+    body.classList.remove(backgroundClass);
   }
-}
 
-export function applyBackground(): void {
-  const color = getBackground();
-  if (color && colorClasses[color]) {
-    document.body.classList.add(colorClasses[color]);
+  if (color && BACKGROUND_CLASSES[color]) {
+    body.classList.add(BACKGROUND_CLASSES[color]);
+    localStorage.setItem(BACKGROUND_STORAGE_KEY, color);
+  } else {
+    localStorage.removeItem(BACKGROUND_STORAGE_KEY);
   }
 }

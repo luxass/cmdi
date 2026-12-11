@@ -132,6 +132,15 @@ pnpm lint
 pnpm format
 ```
 
+## Deploying the docs
+
+The docs site, with the playground at `/playground/`, is a static Astro build served by a Cloudflare Worker. `docs/cloudflare.config.ts` sets the Worker's name, domain and 404 page.
+
+```bash
+# Build the site and deploy it with the cf CLI (run `pnpm -C docs exec cf auth login` once first)
+pnpm docs:deploy
+```
+
 ## Releasing
 
 A change that affects a published package needs a changeset. Run `pnpm release`, pick the packages and the bump, and commit the file it creates.

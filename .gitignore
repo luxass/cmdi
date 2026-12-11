@@ -42,3 +42,7 @@ Thumbs.db
 
 # Astro
 .astro/
+
+# Cloudflare (cf build output and local state)
+.cloudflare/
+.wrangler/

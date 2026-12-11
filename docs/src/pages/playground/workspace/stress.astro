@@ -1,0 +1,8 @@
+---
+import { StressPage } from "../../../playground/components/workspace/stress-page";
+import WorkspaceLayout from "../../../playground/layouts/WorkspaceLayout.astro";
+---
+
+<WorkspaceLayout page="Stress test">
+  <StressPage client:only="react" />
+</WorkspaceLayout>

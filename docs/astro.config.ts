@@ -3,7 +3,6 @@ import { fileURLToPath } from "node:url";
 import react from "@astrojs/react";
 import starlight from "@astrojs/starlight";
 import tailwindcss from "@tailwindcss/vite";
-import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import { defineConfig } from "astro/config";
 
 function fromRepositoryRoot(path: string) {
@@ -59,13 +58,7 @@ export default defineConfig({
   ],
   vite: {
     plugins: [
-      // The playground at /playground/: its routes, and its Tailwind styles.
-      tanstackRouter({
-        target: "react",
-        autoCodeSplitting: true,
-        routesDirectory: "./src/playground/routes",
-        generatedRouteTree: "./src/playground/routeTree.gen.ts",
-      }),
+      // The Tailwind styles of the playground at /playground/.
       tailwindcss(),
     ],
     resolve: {

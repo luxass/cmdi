@@ -1,0 +1,143 @@
+---
+/**
+ * The page shell of every playground page: the document, the header with the section links, and
+ * the theme switch. Each page under src/pages/playground/ is a normal Astro page that uses this
+ * layout; the interactive parts are React islands.
+ *
+ * <ClientRouter /> turns link clicks between playground pages into in-page navigation. JavaScript
+ * modules stay loaded, so in-memory state such as the Workspace demo's projects and unread count
+ * survives moving between pages.
+ */
+import { ClientRouter } from "astro:transitions";
+
+import { ThemeSelect } from "../components/theme-select";
+import { BACKGROUND_CLASSES, BACKGROUND_STORAGE_KEY } from "../lib/background";
+import { playgroundPath } from "../lib/paths";
+import "../styles.css";
+
+interface Props {
+  /** The page name, shown before "cmdi playground" in the browser tab. */
+  title?: string;
+}
+
+const { title } = Astro.props;
+const pathname = Astro.url.pathname;
+
+const sections = [
+  { label: "Radix UI", path: "/radix/" },
+  { label: "Base UI", path: "/base-ui/" },
+  { label: "Workspace", path: "/workspace/" },
+  { label: "Lab", path: "/lab/" },
+];
+
+const linkClass = "text-muted-foreground hover:text-foreground transition-colors";
+const activeLinkClass = "text-foreground font-medium";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} · cmdi playground` : "cmdi playground"}</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <ClientRouter />
+    {
+      /*
+       * Light or dark from the choice the docs site saves, decided the way the docs pages decide
+       * it, and the background tint the palettes save. A client-side navigation replaces <html>'s
+       * attributes and <body>, so both are applied again after every page swap.
+       */
+    }
+    <script
+      is:inline
+      define:vars={{ backgroundClasses: BACKGROUND_CLASSES, backgroundStorageKey: BACKGROUND_STORAGE_KEY }}
+    >
+      const applyTheme = () => {
+        const savedTheme = localStorage.getItem("starlight-theme");
+        const theme =
+          savedTheme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+        document.documentElement.dataset.theme = theme === "light" ? "light" : "dark";
+      };
+
+      const applyBackground = () => {
+        const backgroundClass = backgroundClasses[localStorage.getItem(backgroundStorageKey)];
+        if (backgroundClass) {
+          document.body.classList.add(backgroundClass);
+        }
+      };
+
+      applyTheme();
+      document.addEventListener("DOMContentLoaded", applyBackground, { once: true });
+
+      // The script can run again after a navigation; listen only once.
+      if (!window.cmdiPlaygroundListening) {
+        window.cmdiPlaygroundListening = true;
+        document.addEventListener("astro:after-swap", () => {
+          applyTheme();
+          applyBackground();
+        });
+      }
+    </script>
+    {
+      /*
+       * react-scan highlights components as they render. It only helps while developing, so the
+       * built site leaves it out. The version is pinned, and the integrity hash makes the browser
+       * refuse the file if its content ever differs. To update: change the version, then set the
+       * hash to the output of
+       * curl -s https://unpkg.com/react-scan@VERSION/dist/auto.global.js | openssl dgst -sha384 -binary | openssl base64 -A
+       */
+      import.meta.env.DEV && (
+        <script
+          is:inline
+          crossorigin="anonymous"
+          src="https://unpkg.com/react-scan@0.5.7/dist/auto.global.js"
+          integrity="sha384-DDZCsimcjpG92OUulxf7DHi4rGS/fNIW7lC5DT8+5ftaTDiUKfzIq+pDTUbPjC86"
+        ></script>
+      )
+    }
+  </head>
+  <body>
+    <div class="min-h-screen">
+      <header class="h-16 border-b border-nav-border bg-nav">
+        <div class="flex h-full items-center justify-between gap-6 px-6">
+          <div class="flex items-center gap-8">
+            <div class="flex items-baseline gap-2">
+              <a href="/" data-astro-reload class="text-xl font-semibold text-brand">cmdi</a>
+              <a href={playgroundPath("/")} class="text-sm text-muted-foreground hover:text-foreground">
+                playground
+              </a>
+            </div>
+            <nav class="flex items-center gap-5 text-sm">
+              {
+                sections.map((section) => {
+                  const href = playgroundPath(section.path);
+                  const active = pathname.startsWith(href);
+                  return (
+                    <a
+                      href={href}
+                      aria-current={active ? "page" : undefined}
+                      class={active ? activeLinkClass : linkClass}
+                    >
+                      {section.label}
+                    </a>
+                  );
+                })
+              }
+            </nav>
+          </div>
+          <div class="flex items-center gap-5 text-sm">
+            <ThemeSelect client:only="react" transition:persist="playground-theme-select" />
+            <a href="/" data-astro-reload class={linkClass}>Docs</a>
+            <a href="https://github.com/luxass/cmdi" target="_blank" rel="noreferrer" class={linkClass}>
+              GitHub
+            </a>
+          </div>
+        </div>
+      </header>
+      <main class="flex-1">
+        <slot />
+      </main>
+    </div>
+  </body>
+</html>

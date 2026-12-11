@@ -1,0 +1,67 @@
+---
+/** The Overview page of an adapter demo: what its palette contains. */
+import { Copy, Home, Map, Palette, Zap } from "lucide-react";
+---
+
+<div class="container mx-auto px-4 py-8 max-w-4xl">
+  <div class="rounded-xl border bg-card p-6">
+    <h2 class="text-lg font-semibold mb-4">Current Palette Actions</h2>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="rounded-lg bg-muted p-4">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="text-xs font-medium text-muted-foreground uppercase">Navigation</span>
+        </div>
+        <ul class="text-sm space-y-1">
+          <li class="flex items-center gap-2">
+            <Home className="w-3.5 h-3.5 text-muted-foreground" />
+            <span>Go to Home</span>
+          </li>
+          <li class="flex items-center gap-2">
+            <Map className="w-3.5 h-3.5 text-muted-foreground" />
+            <span>Go to Radix Demo</span>
+          </li>
+          <li class="flex items-center gap-2">
+            <Map className="w-3.5 h-3.5 text-muted-foreground" />
+            <span>Go to Base UI Demo</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="rounded-lg bg-muted p-4">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="text-xs font-medium text-muted-foreground uppercase">Utilities</span>
+        </div>
+        <ul class="text-sm space-y-1">
+          <li class="flex items-center gap-2">
+            <Copy className="w-3.5 h-3.5 text-muted-foreground" />
+            <span>Copy Page URL</span>
+          </li>
+          <li class="flex items-center gap-2">
+            <Palette className="w-3.5 h-3.5 text-blue-500" />
+            <span>Set Background Blue</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="rounded-lg bg-muted p-4 mt-4">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="text-xs font-medium text-muted-foreground uppercase">Explorer Page</span>
+      </div>
+      <ul class="text-sm space-y-1">
+        <li class="flex items-center gap-2">
+          <Zap className="w-3.5 h-3.5 text-amber-500" />
+          <span>Jump to How It Works</span>
+        </li>
+      </ul>
+    </div>
+
+    <p class="text-sm text-muted-foreground mt-6">
+      The layout-mounted palette provides shared navigation and utility actions. The
+      <code class="text-foreground bg-muted px-1.5 py-0.5 rounded text-xs">Explorer</code>
+      page adds its own page-scoped action with
+      <code class="text-foreground bg-muted px-1.5 py-0.5 rounded text-xs">useCommandActions</code>.
+    </p>
+  </div>
+</div>

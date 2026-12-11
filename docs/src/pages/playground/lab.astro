@@ -1,0 +1,8 @@
+---
+import { LabPage } from "../../playground/components/lab-page";
+import PlaygroundLayout from "../../playground/layouts/PlaygroundLayout.astro";
+---
+
+<PlaygroundLayout title="Lab">
+  <LabPage client:only="react" />
+</PlaygroundLayout>

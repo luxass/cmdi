@@ -1,11 +1,6 @@
 import { Command, useCommandActions } from "@cmdi/radix";
-import { createFileRoute } from "@tanstack/react-router";
 import { FlaskConical } from "lucide-react";
 import React from "react";
-
-export const Route = createFileRoute("/lab")({
-  component: LabPage,
-});
 
 const LAB_PALETTE_ID = "lab-playground";
 
@@ -73,7 +68,7 @@ function DisabledTag() {
  * scroll, an action whose handler reads component state, and items that change while the palette
  * is mounted. The palette is inline, not in a dialog, so every state stays visible.
  */
-function LabPage() {
+export function LabPage() {
   const [counter, setCounter] = React.useState(0);
   const [deployDisabled, setDeployDisabled] = React.useState(false);
   const [loop, setLoop] = React.useState(true);

@@ -1,0 +1,77 @@
+---
+/**
+ * The Explorer page of an adapter demo. It adds its own command to the palette, through an island
+ * that only calls useCommandActions.
+ */
+import { ArrowLeft, Compass, Zap } from "lucide-react";
+
+import { ADAPTERS, type Adapter } from "../lib/adapters";
+import { playgroundPath } from "../lib/paths";
+import { BaseUiExplorerActions, RadixExplorerActions } from "./explorer-actions";
+
+interface Props {
+  adapter: Adapter;
+}
+
+const { adapter } = Astro.props;
+const { path, paletteId } = ADAPTERS[adapter];
+const codeClass = "text-foreground bg-muted px-1.5 py-0.5 rounded text-xs";
+---
+
+{
+  adapter === "radix" ? (
+    <RadixExplorerActions client:only="react" />
+  ) : (
+    <BaseUiExplorerActions client:only="react" />
+  )
+}
+
+<div class="container mx-auto px-4 py-8 max-w-4xl">
+  <div class="flex flex-col gap-6">
+    <div class="flex items-center gap-2 text-sm text-muted-foreground">
+      <a
+        href={playgroundPath(path)}
+        class="inline-flex items-center gap-1 hover:text-foreground transition-colors"
+      >
+        <ArrowLeft className="w-4 h-4" />
+        Back to Overview
+      </a>
+    </div>
+
+    <div class="rounded-xl border bg-card p-6">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="p-2 rounded-lg bg-primary/10">
+          <Compass className="w-5 h-5 text-primary" />
+        </div>
+        <h2 class="text-xl font-semibold">Explorer Mode</h2>
+      </div>
+
+      <p class="text-muted-foreground mb-6">
+        On this page, we add a custom action to the command palette that demonstrates page-specific
+        functionality. Try opening the palette (⌘K) and searching for "How it works".
+      </p>
+
+      <div class="rounded-lg bg-muted p-4">
+        <div class="flex items-center gap-2 mb-2">
+          <Zap className="w-4 h-4 text-amber-500" />
+          <span class="font-medium text-sm">Current Page Actions</span>
+        </div>
+        <ul class="text-sm text-muted-foreground space-y-1">
+          <li>
+            • <code class="text-foreground">Jump to How It Works</code> - Scrolls to the explanation
+            below
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div id="how-it-works" class="rounded-xl border bg-card p-6">
+      <h3 class="font-medium mb-3">How it works</h3>
+      <p class="text-sm text-muted-foreground">
+        The <code class={codeClass}>useCommandActions</code> hook registers page-specific actions
+        against the <code class={codeClass}>{paletteId}</code> palette. Those actions only render
+        where <code class={codeClass}>Command.Actions</code> is placed inside that palette.
+      </p>
+    </div>
+  </div>
+</div>

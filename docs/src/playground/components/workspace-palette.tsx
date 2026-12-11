@@ -1,5 +1,5 @@
+import { goTo, playgroundPath } from "@/lib/paths";
 import { Command, Dialog, useCommandState } from "@cmdi/radix";
-import { useNavigate } from "@tanstack/react-router";
 import { FolderKanban, Gauge, Inbox, LayoutDashboard, SearchIcon } from "lucide-react";
 import React from "react";
 
@@ -18,6 +18,12 @@ function afterNextPaint(callback: () => void) {
   requestAnimationFrame(() => {
     requestAnimationFrame(callback);
   });
+}
+
+function goToPage(
+  path: "/workspace/" | "/workspace/inbox/" | "/workspace/projects/" | "/workspace/stress/",
+) {
+  goTo(playgroundPath(path));
 }
 
 /**
@@ -57,21 +63,14 @@ function PaletteStatus({ openedAt, searchMs }: { openedAt: number; searchMs: num
 }
 
 /**
- * The one palette of the Workspace demo. It is mounted once, in the layout route. It only knows
- * the "Go to" commands; everything under "This view" is registered by whichever routes and
+ * The one palette of the Workspace demo. It is mounted once, in the Workspace layout. It only knows
+ * the "Go to" commands; everything under "This view" is registered by whichever pages and
  * components are mounted, through `useCommandActions(WORKSPACE_PALETTE_ID, [...])`.
  */
 export function WorkspacePalette({ open, setOpen, openedAt }: WorkspacePaletteProps) {
-  const navigate = useNavigate();
   // Tagged with the opening it belongs to, so a reopened palette does not show an old number.
   const [lastSearch, setLastSearch] = React.useState<{ openedAt: number; ms: number } | null>(null);
   const searchMs = lastSearch?.openedAt === openedAt ? lastSearch.ms : null;
-
-  const goTo = (
-    to: "/workspace/" | "/workspace/inbox/" | "/workspace/projects/" | "/workspace/stress/",
-  ) => {
-    void navigate({ to });
-  };
 
   // The capture phase runs before Command.Input filters, so the measurement includes filtering.
   const handleInputCapture = () => {
@@ -119,26 +118,26 @@ export function WorkspacePalette({ open, setOpen, openedAt }: WorkspacePalettePr
               </Command.Group>
 
               <Command.Group heading="Go to">
-                <Command.Item value="Overview" onSelect={() => goTo("/workspace/")}>
+                <Command.Item value="Overview" onSelect={() => goToPage("/workspace/")}>
                   <LayoutDashboard data-slot="icon" />
                   Overview
                 </Command.Item>
                 <Command.Item
                   value="Inbox"
                   keywords={["messages", "mail"]}
-                  onSelect={() => goTo("/workspace/inbox/")}
+                  onSelect={() => goToPage("/workspace/inbox/")}
                 >
                   <Inbox data-slot="icon" />
                   Inbox
                 </Command.Item>
-                <Command.Item value="Projects" onSelect={() => goTo("/workspace/projects/")}>
+                <Command.Item value="Projects" onSelect={() => goToPage("/workspace/projects/")}>
                   <FolderKanban data-slot="icon" />
                   Projects
                 </Command.Item>
                 <Command.Item
                   value="Stress test"
                   keywords={["performance", "speed"]}
-                  onSelect={() => goTo("/workspace/stress/")}
+                  onSelect={() => goToPage("/workspace/stress/")}
                 >
                   <Gauge data-slot="icon" />
                   Stress test

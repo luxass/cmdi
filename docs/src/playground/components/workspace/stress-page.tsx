@@ -1,12 +1,7 @@
 import { WORKSPACE_PALETTE_ID } from "@/components/workspace-palette";
 import { workspace } from "@/lib/workspace-store";
 import { useCommandActions } from "@cmdi/radix";
-import { createFileRoute } from "@tanstack/react-router";
 import React from "react";
-
-export const Route = createFileRoute("/workspace/stress")({
-  component: StressPage,
-});
 
 const COUNTS = [0, 100, 500, 1000, 2000];
 
@@ -41,7 +36,7 @@ function createCommands(count: number) {
   });
 }
 
-function StressPage() {
+export function StressPage() {
   const [count, setCount] = React.useState(0);
   const commands = React.useMemo(() => createCommands(count), [count]);
 

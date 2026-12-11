@@ -1,13 +1,8 @@
 import { WORKSPACE_PALETTE_ID } from "@/components/workspace-palette";
 import { useWorkspace, workspace } from "@/lib/workspace-store";
 import { useCommandActions } from "@cmdi/radix";
-import { createFileRoute } from "@tanstack/react-router";
 
-export const Route = createFileRoute("/workspace/inbox")({
-  component: InboxPage,
-});
-
-function InboxPage() {
+export function InboxPage() {
   const { unread } = useWorkspace();
 
   // The label and the disabled flag follow the unread count. The stable id keeps it one command

@@ -1,0 +1,8 @@
+---
+import { InboxPage } from "../../../playground/components/workspace/inbox-page";
+import WorkspaceLayout from "../../../playground/layouts/WorkspaceLayout.astro";
+---
+
+<WorkspaceLayout page="Inbox">
+  <InboxPage client:only="react" />
+</WorkspaceLayout>

@@ -1,0 +1,91 @@
+---
+/**
+ * The app shell of the Workspace demo. The palette and the Activity panel are mounted here, once,
+ * and kept across page changes (transition:persist). Pages add their commands with
+ * useCommandActions; the Activity panel adds one too.
+ */
+import { FolderKanban, Gauge, Inbox, LayoutDashboard } from "lucide-react";
+
+import { ActivityLog } from "../components/workspace/activity-log";
+import { UnreadBadge } from "../components/workspace/unread-badge";
+import { WorkspacePaletteLauncher } from "../components/workspace/workspace-palette-launcher";
+import { playgroundPath } from "../lib/paths";
+import PlaygroundLayout from "./PlaygroundLayout.astro";
+
+interface Props {
+  /** The page name for the browser tab. */
+  page: string;
+}
+
+const { page } = Astro.props;
+const pathname = Astro.url.pathname;
+
+const linkClass =
+  "flex items-center gap-2 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors";
+const activeLinkClass =
+  "flex items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors bg-accent text-accent-foreground font-medium";
+
+const overviewHref = playgroundPath("/workspace/");
+const inboxHref = playgroundPath("/workspace/inbox/");
+const projectsHref = playgroundPath("/workspace/projects/");
+const stressHref = playgroundPath("/workspace/stress/");
+
+/** Overview only matches itself; the others also match the pages below them. */
+const isActive = (href: string) =>
+  href === overviewHref ? pathname === href : pathname.startsWith(href);
+const linkProps = (href: string) => ({
+  href,
+  "aria-current": isActive(href) ? ("page" as const) : undefined,
+  class: isActive(href) ? activeLinkClass : linkClass,
+});
+---
+
+<PlaygroundLayout title={`Workspace ${page}`}>
+  <div class="container mx-auto px-4 py-12 max-w-4xl">
+    <div class="flex flex-col gap-6">
+      <div class="flex flex-col gap-4">
+        <p class="text-xs text-muted-foreground">Playground</p>
+        <h1 class="text-3xl font-semibold tracking-tight">Workspace</h1>
+        <p class="text-sm text-muted-foreground">
+          One global palette in the layout. Each page and component adds its own commands while it is
+          mounted, and they disappear when it unmounts.
+        </p>
+      </div>
+
+      <div>
+        <WorkspacePaletteLauncher client:only="react" transition:persist="workspace-palette" />
+      </div>
+
+      <div class="grid gap-6 md:grid-cols-[220px_1fr]">
+        <aside class="flex flex-col gap-4">
+          <nav class="rounded-xl border bg-card p-2 flex flex-col gap-1">
+            <a {...linkProps(overviewHref)}>
+              <LayoutDashboard className="w-4 h-4" />
+              Overview
+            </a>
+            <a {...linkProps(inboxHref)}>
+              <Inbox className="w-4 h-4" />
+              <span class="flex-1">Inbox</span>
+              <UnreadBadge client:only="react" />
+            </a>
+            <a {...linkProps(projectsHref)}>
+              <FolderKanban className="w-4 h-4" />
+              Projects
+            </a>
+            <a {...linkProps(stressHref)}>
+              <Gauge className="w-4 h-4" />
+              Stress test
+            </a>
+          </nav>
+
+          {/* Kept mounted too, so its command stays first in "This view" across page changes. */}
+          <ActivityLog client:only="react" transition:persist="workspace-activity" />
+        </aside>
+
+        <section class="min-w-0">
+          <slot />
+        </section>
+      </div>
+    </div>
+  </div>
+</PlaygroundLayout>

@@ -1,8 +1,15 @@
 ---
-import { StressPage } from "../../../playground/components/workspace/stress-page";
 import WorkspaceLayout from "../../../playground/layouts/WorkspaceLayout.astro";
+import { StressDemo } from "./_stress-demo";
 ---
 
 <WorkspaceLayout page="Stress test">
-  <StressPage client:only="react" />
+  <div class="rounded-xl border bg-card p-6 flex flex-col gap-4">
+    <h2 class="text-lg font-semibold">Stress test</h2>
+    <p class="text-sm text-muted-foreground">
+      Register many commands from this page, then open the palette. Its footer shows how many commands
+      it holds, how long it took to open, and how long the last search took.
+    </p>
+    <StressDemo client:only="react" />
+  </div>
 </WorkspaceLayout>

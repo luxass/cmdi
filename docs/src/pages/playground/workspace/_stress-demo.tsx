@@ -36,19 +36,15 @@ function createCommands(count: number) {
   });
 }
 
-export function StressPage() {
+/** The live part of the Stress test page (stress.astro): registers as many commands as chosen. */
+export function StressDemo() {
   const [count, setCount] = React.useState(0);
   const commands = React.useMemo(() => createCommands(count), [count]);
 
   useCommandActions(WORKSPACE_PALETTE_ID, commands);
 
   return (
-    <div className="rounded-xl border bg-card p-6 flex flex-col gap-4">
-      <h2 className="text-lg font-semibold">Stress test</h2>
-      <p className="text-sm text-muted-foreground">
-        Register many commands from this page, then open the palette. Its footer shows how many
-        commands it holds, how long it took to open, and how long the last search took.
-      </p>
+    <>
       <div className="flex flex-wrap gap-2">
         {COUNTS.map((option) => (
           <button
@@ -69,6 +65,6 @@ export function StressPage() {
       <p className="text-sm">
         <span data-testid="stress-count">{count}</span> commands registered by this page.
       </p>
-    </div>
+    </>
   );
 }

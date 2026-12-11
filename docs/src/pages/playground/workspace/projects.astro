@@ -1,9 +1,9 @@
 ---
 /** The project list, and the project chosen with ?id=, such as ?id=atlas. */
-import { ProjectsPage } from "../../../playground/components/workspace/projects-page";
 import WorkspaceLayout from "../../../playground/layouts/WorkspaceLayout.astro";
+import { ProjectsDemo } from "./_projects-demo";
 ---
 
 <WorkspaceLayout page="Projects">
-  <ProjectsPage client:only="react" />
+  <ProjectsDemo client:only="react" />
 </WorkspaceLayout>

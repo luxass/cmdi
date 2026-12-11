@@ -13,10 +13,11 @@ function openProject(projectId: string) {
 }
 
 /**
- * The Projects page: the list of projects, and the selected project below it. The list's commands
- * and the project's commands are registered at the same time, by two components.
+ * The live part of the Projects page (projects.astro): the list of projects, and the selected
+ * project below it. Both change while the page is open, and the list's commands must register
+ * before the project's, so they stay one island instead of moving parts into the page.
  */
-export function ProjectsPage() {
+export function ProjectsDemo() {
   const { projects } = useWorkspace();
   const selectedId = readSelectedProjectId();
   const selectedProject = projects.find((project) => project.id === selectedId);

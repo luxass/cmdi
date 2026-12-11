@@ -1,8 +1,26 @@
 ---
-import { LabPage } from "../../playground/components/lab-page";
+import { FlaskConical } from "lucide-react";
+
 import PlaygroundLayout from "../../playground/layouts/PlaygroundLayout.astro";
+import { LabDemo } from "./_lab-demo";
 ---
 
 <PlaygroundLayout title="Lab">
-  <LabPage client:only="react" />
+  <div class="container mx-auto px-4 py-12 max-w-4xl">
+    <div class="flex flex-col gap-6">
+      <div class="flex flex-col gap-4">
+        <p class="text-xs text-muted-foreground">Playground</p>
+        <h1 class="text-3xl font-semibold tracking-tight inline-flex items-center gap-3">
+          <FlaskConical className="w-7 h-7" />
+          Lab
+        </h1>
+        <p class="text-sm text-muted-foreground">
+          Edge cases for manual and automated testing: disabled items, a long list, an action that
+          reads state, and items that change while the palette is open.
+        </p>
+      </div>
+
+      <LabDemo client:only="react" />
+    </div>
+  </div>
 </PlaygroundLayout>

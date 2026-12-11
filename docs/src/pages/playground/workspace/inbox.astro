@@ -1,8 +1,14 @@
 ---
-import { InboxPage } from "../../../playground/components/workspace/inbox-page";
 import WorkspaceLayout from "../../../playground/layouts/WorkspaceLayout.astro";
+import { InboxDemo } from "./_inbox-demo";
 ---
 
 <WorkspaceLayout page="Inbox">
-  <InboxPage client:only="react" />
+  <div class="rounded-xl border bg-card p-6 flex flex-col gap-4">
+    <h2 class="text-lg font-semibold">Inbox</h2>
+    <p class="text-sm text-muted-foreground">
+      This page registers two commands. "Mark all as read" is disabled while there is nothing to mark.
+    </p>
+    <InboxDemo client:only="react" />
+  </div>
 </WorkspaceLayout>

@@ -55,6 +55,15 @@ export function getStaticPaths() {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>cmdi playground</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {/* Light or dark, from the choice saved by the docs site, as the docs pages decide it. */}
+    <script is:inline>
+      (() => {
+        const savedTheme = typeof localStorage !== "undefined" && localStorage.getItem("starlight-theme");
+        const theme =
+          savedTheme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+        document.documentElement.dataset.theme = theme === "light" ? "light" : "dark";
+      })();
+    </script>
     {
       /*
        * react-scan highlights components as they render. It only helps while developing, so the

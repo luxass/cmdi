@@ -1,0 +1,222 @@
+@import "tailwindcss" source(".");
+@import "tw-animate-css";
+
+/*
+ * The playground looks like the docs site, which is built with Starlight. The --sl-* values below
+ * are Starlight's default palette and fonts (@astrojs/starlight 0.43), copied because Starlight's
+ * own CSS does not load on the playground pages. Light or dark follows the docs: the page sets
+ * data-theme from the same saved choice; see src/pages/playground/[...path].astro.
+ */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --sl-color-white: #fff;
+  --sl-color-gray-1: #edeef3;
+  --sl-color-gray-2: #c1c3c8;
+  --sl-color-gray-3: #888c96;
+  --sl-color-gray-4: #555962;
+  --sl-color-gray-5: #353841;
+  --sl-color-gray-6: #23262f;
+  --sl-color-black: #17181c;
+  --sl-color-accent-low: #17264f;
+  --sl-color-accent: #3369ff;
+  --sl-color-accent-high: #b3c7ff;
+  --sl-color-text-accent: var(--sl-color-accent-high);
+  --sl-color-bg-nav: var(--sl-color-gray-6);
+  --sl-color-hairline-light: var(--sl-color-gray-5);
+  --sl-color-hairline-shade: var(--sl-color-black);
+  color-scheme: dark;
+  --sl-font-system:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial,
+    sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --sl-font-system-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
+    monospace;
+}
+
+:root[data-theme="light"] {
+  --sl-color-white: #17181c;
+  --sl-color-gray-1: #23262f;
+  --sl-color-gray-2: #353841;
+  --sl-color-gray-3: #555962;
+  --sl-color-gray-4: #888c96;
+  --sl-color-gray-5: #c1c3c8;
+  --sl-color-gray-6: #edeef3;
+  --sl-color-gray-7: #f6f7f9;
+  --sl-color-black: #fff;
+  --sl-color-accent-low: #cfd4fc;
+  --sl-color-accent: #3d50f5;
+  --sl-color-accent-high: #0f1c8a;
+  --sl-color-text-accent: var(--sl-color-accent);
+  --sl-color-bg-nav: var(--sl-color-gray-7);
+  --sl-color-hairline-light: var(--sl-color-gray-6);
+  --sl-color-hairline-shade: var(--sl-color-gray-6);
+  color-scheme: light;
+}
+
+/* The color names the playground's classes use, mapped onto that palette. */
+:root {
+  --radius: 0.625rem;
+  --background: var(--sl-color-black);
+  --foreground: var(--sl-color-white);
+  --card: var(--sl-color-black);
+  --card-foreground: var(--sl-color-white);
+  --popover: var(--sl-color-bg-nav);
+  --popover-foreground: var(--sl-color-white);
+  --primary: var(--sl-color-text-accent);
+  --primary-foreground: var(--sl-color-black);
+  --secondary: var(--sl-color-gray-6);
+  --secondary-foreground: var(--sl-color-white);
+  --muted: var(--sl-color-gray-6);
+  --muted-foreground: var(--sl-color-gray-3);
+  --accent: var(--sl-color-accent-low);
+  --accent-foreground: var(--sl-color-white);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: var(--sl-color-hairline-light);
+  --input: var(--sl-color-hairline-light);
+  --ring: var(--sl-color-accent);
+}
+
+@theme inline {
+  --font-sans: var(--sl-font-system);
+  --font-mono: var(--sl-font-system-mono);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  /* The header, as in the docs. */
+  --color-nav: var(--sl-color-bg-nav);
+  --color-nav-border: var(--sl-color-hairline-shade);
+  --color-brand: var(--sl-color-text-accent);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  /* As in the docs: running text in a softer gray, headings in the brightest color. */
+  body {
+    @apply bg-background font-sans antialiased;
+    color: var(--sl-color-gray-2);
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--sl-color-white);
+  }
+}
+
+/* Command Palette Styles */
+/* Command Palette Styles (handled via utility classnames on dialog) */
+
+[cmd-input] {
+  @apply w-full h-11 px-4 bg-transparent text-sm outline-none placeholder:text-muted-foreground;
+  font-variant-numeric: tabular-nums;
+}
+
+[cmd-list] {
+  @apply max-h-[300px] overflow-y-auto p-1;
+  overscroll-behavior: contain;
+}
+
+[cmd-group] {
+  @apply overflow-hidden p-1;
+}
+
+[cmd-group]:not(:last-child) {
+  @apply mb-1;
+}
+
+[cmd-group-heading] {
+  @apply text-xs text-muted-foreground px-2 py-1.5 font-medium select-none;
+}
+
+[cmd-group-items] {
+  @apply space-y-0.5;
+}
+
+[cmd-item] {
+  @apply relative flex h-9 w-full cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors;
+}
+
+[cmd-item]:hover,
+[cmd-item][data-selected="true"] {
+  @apply bg-accent text-accent-foreground;
+}
+
+[cmd-item][data-disabled="true"] {
+  @apply opacity-50 pointer-events-none;
+}
+
+[data-slot="icon"] {
+  @apply mr-2 h-4 w-4 text-muted-foreground shrink-0;
+}
+
+[data-slot="item"] {
+  @apply flex-1 truncate;
+}
+
+[data-slot="shortcut"] {
+  @apply ml-auto text-xs text-muted-foreground tracking-widest opacity-70;
+}
+
+[cmd-empty] {
+  @apply py-6 text-center text-sm text-muted-foreground;
+}
+
+[cmd-separator] {
+  @apply -mx-1 my-1 h-px bg-border;
+}
+
+[cmd-loading] {
+  @apply flex items-center justify-center py-6 text-sm text-muted-foreground;
+}
+
+/* Registered actions render as text only. In the Workspace palette they get a marker in the
+   icon column, so they line up with the commands that have an icon. */
+.workspace-palette [cmd-actions] [cmd-item]::before {
+  content: "";
+  @apply ml-[5px] mr-[13px] size-1.5 shrink-0 rounded-full bg-primary/50;
+}
+
+/* The divider separates actions from what is above them. While a search is active the list
+   shows the best match first, which can put the actions at the top with nothing above. */
+[cmd-actions]:not(:first-child) {
+  @apply mt-1 pt-2 border-t border-border;
+}
+
+/* Scrollbar */
+[cmd-list]::-webkit-scrollbar {
+  width: 6px;
+}
+
+[cmd-list]::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+
+[cmd-list]::-webkit-scrollbar-thumb {
+  @apply bg-muted rounded-full;
+}
+
+[cmd-list]::-webkit-scrollbar-thumb:hover {
+  @apply bg-muted-foreground/30;
+}

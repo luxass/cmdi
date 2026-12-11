@@ -14,13 +14,21 @@
     "@astrojs/starlight": "catalog:docs",
     "@base-ui/react": "catalog:ui",
     "@cmdi/base-ui": "workspace:*",
+    "@cmdi/radix": "workspace:*",
+    "@radix-ui/react-dialog": "catalog:ui",
+    "@tanstack/react-router": "catalog:playground",
     "astro": "catalog:docs",
+    "lucide-react": "catalog:playground",
     "react": "catalog:react",
     "react-dom": "catalog:react"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "catalog:playground",
+    "@tanstack/router-plugin": "catalog:playground",
     "@types/react": "catalog:types",
     "@types/react-dom": "catalog:types",
+    "tailwindcss": "catalog:playground",
+    "tw-animate-css": "catalog:playground",
     "typescript": "catalog:dev"
   }
 }

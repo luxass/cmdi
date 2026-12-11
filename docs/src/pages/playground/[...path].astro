@@ -1,0 +1,88 @@
+---
+/**
+ * Serves the playground at /playground/. The playground is a React app that routes in the browser.
+ * This page renders it, and writes one HTML file for each of its routes, so a refresh or a shared
+ * link to any playground page works on a static host.
+ *
+ * The playground uses its own Tailwind styles instead of the Starlight layout. They only load on
+ * this page.
+ */
+import { Playground } from "../../playground/Playground";
+import { SEED_PROJECTS } from "../../playground/lib/workspace-store";
+import routeTreeSource from "../../playground/routeTree.gen.ts?raw";
+
+export function getStaticPaths() {
+  // Values for route parameters. A project created in the playground only lives in memory, so
+  // after a refresh only the starting projects exist; other ids get the 404 page.
+  const parameterValues: Record<string, string[]> = {
+    projectId: SEED_PROJECTS.map((project) => project.id),
+  };
+
+  // The route paths, from the route tree that the TanStack Router plugin generates.
+  const block = routeTreeSource.match(/export interface FileRoutesByFullPath \{([\s\S]*?)\n\}/);
+  if (!block?.[1]) {
+    throw new Error("Could not find FileRoutesByFullPath in src/playground/routeTree.gen.ts.");
+  }
+
+  const paths = new Set<string>();
+
+  for (const [, fullPath = ""] of block[1].matchAll(/^\s*'([^']+)':/gm)) {
+    let expanded = [fullPath.replace(/\/$/, "")];
+
+    for (const [, name = ""] of fullPath.matchAll(/\$(\w+)/g)) {
+      const values = parameterValues[name];
+      if (!values) {
+        throw new Error(
+          `No values for the route parameter $${name}. Add them to parameterValues in src/pages/playground/[...path].astro.`,
+        );
+      }
+      expanded = expanded.flatMap((path) => values.map((value) => path.replace(`$${name}`, value)));
+    }
+
+    for (const path of expanded) {
+      paths.add(path);
+    }
+  }
+
+  return [...paths].map((path) => ({ params: { path: path === "" ? undefined : path.slice(1) } }));
+}
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>cmdi playground</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {/* Light or dark, from the choice saved by the docs site, as the docs pages decide it. */}
+    <script is:inline>
+      (() => {
+        const savedTheme = typeof localStorage !== "undefined" && localStorage.getItem("starlight-theme");
+        const theme =
+          savedTheme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+        document.documentElement.dataset.theme = theme === "light" ? "light" : "dark";
+      })();
+    </script>
+    {
+      /*
+       * react-scan highlights components as they render. It only helps while developing, so the
+       * built site leaves it out. The version is pinned, and the integrity hash makes the browser
+       * refuse the file if its content ever differs. To update: change the version, then set the
+       * hash to the output of
+       * curl -s https://unpkg.com/react-scan@VERSION/dist/auto.global.js | openssl dgst -sha384 -binary | openssl base64 -A
+       */
+      import.meta.env.DEV && (
+        <script
+          is:inline
+          crossorigin="anonymous"
+          src="https://unpkg.com/react-scan@0.5.7/dist/auto.global.js"
+          integrity="sha384-DDZCsimcjpG92OUulxf7DHi4rGS/fNIW7lC5DT8+5ftaTDiUKfzIq+pDTUbPjC86"
+        ></script>
+      )
+    }
+  </head>
+  <body>
+    <Playground client:only="react" />
+  </body>
+</html>

@@ -113,7 +113,7 @@ function MyCommandPalette() {
 # Install dependencies
 pnpm install
 
-# Run the docs (http://localhost:4321) and the playground (http://localhost:3000)
+# Run the docs at http://localhost:4321, with the playground at /playground/
 pnpm dev
 
 # Build all packages

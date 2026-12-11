@@ -6,7 +6,7 @@ export default defineConfig({
   semi: true,
   sortPackageJson: true,
   // The TanStack router plugin rewrites this file in its own style on every build.
-  ignorePatterns: ["playground/src/routeTree.gen.ts"],
+  ignorePatterns: ["docs/src/playground/routeTree.gen.ts"],
   sortImports: {
     groups: [
       ["type-import"],

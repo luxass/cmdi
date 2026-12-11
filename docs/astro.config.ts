@@ -2,6 +2,8 @@ import { fileURLToPath } from "node:url";
 
 import react from "@astrojs/react";
 import starlight from "@astrojs/starlight";
+import tailwindcss from "@tailwindcss/vite";
+import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import { defineConfig } from "astro/config";
 
 function fromRepositoryRoot(path: string) {
@@ -16,6 +18,7 @@ export default defineConfig({
       customCss: ["./src/styles/demos.css", "./src/styles/home.css"],
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/luxass/cmdi" }],
       sidebar: [
+        { label: "Playground", link: "/playground/" },
         {
           label: "Guide",
           items: [
@@ -55,12 +58,25 @@ export default defineConfig({
     react(),
   ],
   vite: {
+    plugins: [
+      // The playground at /playground/: its routes, and its Tailwind styles.
+      tanstackRouter({
+        target: "react",
+        autoCodeSplitting: true,
+        routesDirectory: "./src/playground/routes",
+        generatedRouteTree: "./src/playground/routeTree.gen.ts",
+      }),
+      tailwindcss(),
+    ],
     resolve: {
-      // The live demos run against the package sources. A docs build then does not need the
-      // packages built first, and the dev server reloads when a package source changes.
+      // The live demos and the playground run against the package sources. A docs build then does
+      // not need the packages built first, and the dev server reloads when a package source changes.
       alias: {
         "@cmdi/base-ui": fromRepositoryRoot("packages/base-ui/src/index.tsx"),
+        "@cmdi/radix": fromRepositoryRoot("packages/radix/src/index.tsx"),
         "@cmdi/core": fromRepositoryRoot("packages/core/src/index.ts"),
+        // The playground's own imports, such as "@/lib/workspace-store".
+        "@": fromRepositoryRoot("docs/src/playground"),
       },
       dedupe: ["react", "react-dom"],
     },

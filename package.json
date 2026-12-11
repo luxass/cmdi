@@ -14,6 +14,7 @@
     "format:check": "oxfmt --check",
     "docs:dev": "pnpm -C docs dev",
     "docs:build": "pnpm -C docs build",
+    "docs:deploy": "pnpm -C docs run deploy",
     "docs:preview": "pnpm -C docs preview",
     "release": "changeset",
     "release:version": "changeset version && pnpm install --lockfile-only"

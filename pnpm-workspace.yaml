@@ -18,6 +18,7 @@ overrides:
 
 catalogs:
   dev:
+    cf: 1.0.0-rc.7
     oxfmt: 0.81.0
     oxlint: 1.96.0
     oxlint-tsgolint: 7.0.2009

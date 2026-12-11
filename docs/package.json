@@ -7,7 +7,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "typecheck": "astro sync && tsc --noEmit"
+    "typecheck": "astro sync && tsc --noEmit",
+    "deploy": "astro build && cf deploy ./dist"
   },
   "dependencies": {
     "@astrojs/react": "catalog:docs",
@@ -27,6 +28,7 @@
     "@tanstack/router-plugin": "catalog:playground",
     "@types/react": "catalog:types",
     "@types/react-dom": "catalog:types",
+    "cf": "catalog:dev",
     "tailwindcss": "catalog:playground",
     "tw-animate-css": "catalog:playground",
     "typescript": "catalog:dev"

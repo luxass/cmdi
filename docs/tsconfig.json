@@ -7,7 +7,9 @@
     "jsxImportSource": "react",
     "paths": {
       "@cmdi/base-ui": ["../packages/base-ui/src/index.tsx"],
-      "@cmdi/core": ["../packages/core/src/index.ts"]
+      "@cmdi/radix": ["../packages/radix/src/index.tsx"],
+      "@cmdi/core": ["../packages/core/src/index.ts"],
+      "@/*": ["./src/playground/*"]
     }
   }
 }

@@ -50,6 +50,13 @@ export interface CommandStore {
    * that are not listed keep their position.
    */
   syncOrder: (ids: string[]) => void;
+  /**
+   * Starts collecting registerItem and unregisterItem calls. Subscribers are notified once, when
+   * the outermost batch ends. getState still returns the collected items while a batch is open.
+   */
+  beginRegistrationBatch: () => void;
+  /** Ends a batch started by beginRegistrationBatch. The outermost end notifies subscribers. */
+  endRegistrationBatch: () => void;
   registerItem: (id: string, data: CommandItemData) => void;
   unregisterItem: (id: string) => void;
   setLoading: (loading: boolean) => void;

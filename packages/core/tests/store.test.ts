@@ -148,6 +148,65 @@ describe("unregisterItem", () => {
   });
 });
 
+describe("registration batches", () => {
+  it("notifies once for every item registered in a batch", () => {
+    const store = createStoreWithItems(["a"]);
+    const listener = vi.fn();
+    store.subscribe(listener);
+
+    store.beginRegistrationBatch();
+    store.registerItem("b", { id: "b", value: "b" });
+    store.registerItem("c", { id: "c", value: "c" });
+    store.unregisterItem("a");
+    expect(listener).not.toHaveBeenCalled();
+    store.endRegistrationBatch();
+
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(store.getState().filteredIds).toEqual(["b", "c"]);
+    expect(store.getState().selectedId).toBe("b");
+  });
+
+  it("returns the collected items while a batch is open", () => {
+    const store = createStoreWithItems(["a"]);
+
+    store.beginRegistrationBatch();
+    store.registerItem("b", { id: "b", value: "b" });
+
+    expect(store.getState().filteredIds).toEqual(["a", "b"]);
+    store.endRegistrationBatch();
+  });
+
+  it("notifies only when the outermost batch ends", () => {
+    const store = createCommandStore();
+    const listener = vi.fn();
+    store.subscribe(listener);
+
+    store.beginRegistrationBatch();
+    store.beginRegistrationBatch();
+    store.registerItem("a", { id: "a", value: "a" });
+    store.endRegistrationBatch();
+    expect(listener).not.toHaveBeenCalled();
+    store.endRegistrationBatch();
+
+    expect(listener).toHaveBeenCalledTimes(1);
+  });
+
+  it("closes a batch that is never ended once microtasks run", async () => {
+    const store = createCommandStore();
+    const listener = vi.fn();
+    store.subscribe(listener);
+
+    store.beginRegistrationBatch();
+    store.registerItem("a", { id: "a", value: "a" });
+    await Promise.resolve();
+
+    expect(listener).toHaveBeenCalledTimes(1);
+
+    store.registerItem("b", { id: "b", value: "b" });
+    expect(listener).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe("syncOrder", () => {
   it("makes navigation follow the visible order", () => {
     const store = createStoreWithItems(["a", "b", "c"]);

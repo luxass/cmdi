@@ -2,7 +2,7 @@ import * as React from "react";
 import { describe, expect, it } from "vitest";
 
 import { renderWithUser, screen } from "../../../test/test-utils";
-import { Command, useCommandActions } from "../src/index.js";
+import { Command, useCommandActions, useStore } from "../src/index.js";
 
 /** Option texts in the order they appear in the DOM, which is the order the user sees. */
 function shownOptions() {
@@ -93,6 +93,114 @@ function ResultOrderActions() {
 
   return null;
 }
+
+/** Counts store notifications. Render it as the first child so it subscribes before items register. */
+function StoreNotificationCounter({ notifications }: { notifications: { count: number } }) {
+  const store = useStore();
+
+  React.useEffect(
+    () =>
+      store.subscribe(() => {
+        notifications.count += 1;
+      }),
+    [store],
+  );
+
+  return null;
+}
+
+function CountingPalette({
+  items,
+  notifications,
+}: {
+  items: string[];
+  notifications: { count: number };
+}) {
+  return (
+    <Command>
+      <StoreNotificationCounter notifications={notifications} />
+      <Command.Input placeholder="Search" />
+      <Command.List>
+        <Command.Group heading="Fruit">
+          {items.map((item) => (
+            <Command.Item key={item} value={item}>
+              {item}
+            </Command.Item>
+          ))}
+        </Command.Group>
+      </Command.List>
+    </Command>
+  );
+}
+
+const MANY_ITEMS = Array.from({ length: 200 }, (_, index) => `Item ${index + 1}`);
+
+function ManyRegisteredActions() {
+  useCommandActions(
+    "many-actions",
+    MANY_ITEMS.map((value) => ({ value, onSelect: () => {} })),
+  );
+  return null;
+}
+
+describe("registration batching", () => {
+  const manyItems = MANY_ITEMS;
+
+  it("updates the store a few times, not once per item, when a list mounts", () => {
+    const notifications = { count: 0 };
+    renderWithUser(<CountingPalette items={manyItems} notifications={notifications} />);
+
+    expect(screen.getAllByRole("option")).toHaveLength(200);
+    expect(selectedOption()).toBe("Item 1");
+    expect(notifications.count).toBeLessThan(5);
+  });
+
+  it("updates the store a few times when items are added to a mounted list", () => {
+    const notifications = { count: 0 };
+    const { rerender } = renderWithUser(
+      <CountingPalette items={manyItems.slice(0, 1)} notifications={notifications} />,
+    );
+    notifications.count = 0;
+
+    rerender(<CountingPalette items={manyItems} notifications={notifications} />);
+
+    expect(screen.getAllByRole("option")).toHaveLength(200);
+    expect(notifications.count).toBeLessThan(5);
+  });
+
+  it("updates the store once when many items unmount together", async () => {
+    const notifications = { count: 0 };
+    const { rerender } = renderWithUser(
+      <CountingPalette items={manyItems} notifications={notifications} />,
+    );
+    notifications.count = 0;
+
+    rerender(<CountingPalette items={manyItems.slice(0, 1)} notifications={notifications} />);
+    await Promise.resolve();
+
+    expect(screen.getAllByRole("option")).toHaveLength(1);
+    expect(notifications.count).toBeLessThan(5);
+  });
+
+  it("registers many actions with a few store updates", () => {
+    const notifications = { count: 0 };
+
+    renderWithUser(
+      <>
+        <ManyRegisteredActions />
+        <Command palette="many-actions">
+          <StoreNotificationCounter notifications={notifications} />
+          <Command.List>
+            <Command.Actions />
+          </Command.List>
+        </Command>
+      </>,
+    );
+
+    expect(screen.getAllByRole("option")).toHaveLength(200);
+    expect(notifications.count).toBeLessThan(5);
+  });
+});
 
 describe("disabled items", () => {
   it("does not select a disabled item first", () => {

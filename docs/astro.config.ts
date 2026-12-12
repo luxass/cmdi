@@ -10,6 +10,8 @@ function fromRepositoryRoot(path: string) {
 }
 
 export default defineConfig({
+  // The production address. Starlight uses it for canonical links and the sitemap.
+  site: "https://cmdi.luxass.dev",
   integrations: [
     starlight({
       title: "cmdi",

@@ -65,10 +65,27 @@ function CommandDialog({
   className?: string;
   showCloseButton?: boolean;
 }) {
+  // Radix returns focus only to a DialogTrigger. Palettes usually open from a shortcut or a plain
+  // button, so remember what had focus when the dialog opened and return focus there on close.
+  const returnFocusRef = React.useRef<HTMLElement | null>(null);
+
   return (
     <Dialog {...props}>
       <DialogContent
         className={cn("top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0", className)}
+        onOpenAutoFocus={() => {
+          returnFocusRef.current =
+            document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        }}
+        onCloseAutoFocus={(event) => {
+          const returnFocusTarget = returnFocusRef.current;
+          returnFocusRef.current = null;
+
+          if (returnFocusTarget?.isConnected) {
+            event.preventDefault();
+            returnFocusTarget.focus();
+          }
+        }}
         showCloseButton={showCloseButton}
       >
         <DialogHeader className="sr-only">

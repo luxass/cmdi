@@ -1,0 +1,29 @@
+# @cmdi/core
+
+## 0.1.0
+
+### Minor Changes
+
+- [`5f210df`](https://github.com/luxass/cmdi/commit/5f210df0a4d04e12845907d61c9ffbab3208d630) Thanks [@luxass](https://github.com/luxass)! - Show search results best match first, as `cmdk` does. While a search is active, items are ordered by score inside their group, groups and `Command.Actions` blocks are ordered by their best item, and the top result is selected. Arrow keys follow the order on screen, and clearing the search restores the written order.
+
+  Breaking changes: typing resets the selection to the top result, `Command.List` sets its own `id` and ignores an `id` prop, and `CommandStore` has a new required `syncOrder` method.
+
+### Patch Changes
+
+- [`5f210df`](https://github.com/luxass/cmdi/commit/5f210df0a4d04e12845907d61c9ffbab3208d630) Thanks [@luxass](https://github.com/luxass)! - Mount large lists faster. Mounting 2,000 items takes about one seventh of the time it did.
+
+- [#17](https://github.com/luxass/cmdi/pull/17) [`9ad2990`](https://github.com/luxass/cmdi/commit/9ad29903199a3cc58625797ac99999a802e7e29d) Thanks [@luxass](https://github.com/luxass)! - Remove an item from the palette when it unmounts while a search is hiding it. It used to stay registered, came back into the results once the search was cleared, and kept its group visible with nothing in it.
+
+- [`5f210df`](https://github.com/luxass/cmdi/commit/5f210df0a4d04e12845907d61c9ffbab3208d630) Thanks [@luxass](https://github.com/luxass)! - Hide the `Command.Actions` wrapper while none of its actions match the search, the same way an empty `Command.Group` hides.
+
+- [`5f210df`](https://github.com/luxass/cmdi/commit/5f210df0a4d04e12845907d61c9ffbab3208d630) Thanks [@luxass](https://github.com/luxass)! - Set `aria-controls` and `aria-activedescendant` on `Command.Input`, so assistive technology can follow the selected item.
+
+- [`5f210df`](https://github.com/luxass/cmdi/commit/5f210df0a4d04e12845907d61c9ffbab3208d630) Thanks [@luxass](https://github.com/luxass)! - Run the `onSelect` handler from the latest render for actions registered with `useCommandActions`. A handler that reads component state no longer sees stale values.
+
+- [`5f210df`](https://github.com/luxass/cmdi/commit/5f210df0a4d04e12845907d61c9ffbab3208d630) Thanks [@luxass](https://github.com/luxass)! - Publish peer dependencies as ranges (`react` and `react-dom` `^19.0.0`) instead of exact versions, ship a CommonJS build of the adapters, and include a README and the MIT license in each package.
+
+- [#17](https://github.com/luxass/cmdi/pull/17) [`9ad2990`](https://github.com/luxass/cmdi/commit/9ad29903199a3cc58625797ac99999a802e7e29d) Thanks [@luxass](https://github.com/luxass)! - Stop throwing `Missing getServerSnapshot` when a palette is rendered on a server, for example in Next.js.
+
+- [`5f210df`](https://github.com/luxass/cmdi/commit/5f210df0a4d04e12845907d61c9ffbab3208d630) Thanks [@luxass](https://github.com/luxass)! - Never select a disabled item, and make arrow keys skip disabled items instead of stopping in front of them.
+
+- [`5f210df`](https://github.com/luxass/cmdi/commit/5f210df0a4d04e12845907d61c9ffbab3208d630) Thanks [@luxass](https://github.com/luxass)! - Keep an item's position and the selection when its keywords, disabled flag or group changes. An inline `keywords` array no longer moves the item on every render.

@@ -1,6 +1,6 @@
 {
   "name": "@cmdi/core",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Core state management and logic for cmdi command palettes",
   "keywords": [
     "cmdk",

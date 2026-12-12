@@ -1,5 +1,13 @@
 # @cmdi/core
 
+## 0.1.1
+
+### Patch Changes
+
+- [#28](https://github.com/luxass/cmdi/pull/28) [`b118742`](https://github.com/luxass/cmdi/commit/b118742836800b5c0c070fc3916a8571c0ee859e) Thanks [@luxass](https://github.com/luxass)! - Open large palettes faster. Items that mount or unmount together now update the store once, instead of once per item, and items render their content on the first render when no search is active. Opening a palette with 2,000 registered actions went from about 1.7 seconds to about 0.3 seconds in Chrome.
+
+- [#29](https://github.com/luxass/cmdi/pull/29) [`39a4b67`](https://github.com/luxass/cmdi/commit/39a4b677169876847300009d5c20418a5b37acca) Thanks [@luxass](https://github.com/luxass)! - Select the first item in the list when a palette opens. An item without a `value` prop infers its value from its text and registers a render later, so an item further down that had a `value` could be selected first. Until the user or the `value` and `defaultValue` props pick an item, the selection now follows the visible order.
+
 ## 0.1.0
 
 ### Minor Changes

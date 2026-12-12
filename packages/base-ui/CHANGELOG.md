@@ -1,5 +1,12 @@
 # @cmdi/base-ui
 
+## 0.1.1
+
+### Patch Changes
+
+- Updated dependencies [[`b118742`](https://github.com/luxass/cmdi/commit/b118742836800b5c0c070fc3916a8571c0ee859e), [`39a4b67`](https://github.com/luxass/cmdi/commit/39a4b677169876847300009d5c20418a5b37acca)]:
+  - @cmdi/core@0.1.1
+
 ## 0.1.0
 
 ### Patch Changes

@@ -1,6 +1,6 @@
 {
   "name": "@cmdi/base-ui",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Base UI adapter for cmdi command palettes",
   "keywords": [
     "base-ui",

@@ -655,3 +655,41 @@ describe("accessibility", () => {
     expect(input.hasAttribute("aria-activedescendant")).toBe(false);
   });
 });
+
+describe("first selection", () => {
+  it("selects the first item shown when earlier items infer their value from text", () => {
+    renderWithUser(
+      <Command>
+        <Command.Input placeholder="Search" />
+        <Command.List>
+          <Command.Group heading="Inferred">
+            <Command.Item>Open workspace</Command.Item>
+            <Command.Item>Open settings</Command.Item>
+          </Command.Group>
+          <Command.Group heading="Explicit">
+            <Command.Item value="New project">New project</Command.Item>
+          </Command.Group>
+        </Command.List>
+      </Command>,
+    );
+
+    expect(selectedOption()).toBe("Open workspace");
+  });
+
+  it("selects the first item shown when registered actions follow inferred items", () => {
+    renderWithUser(
+      <>
+        <ResultOrderActions />
+        <Command palette="result-order">
+          <Command.Input placeholder="Search" />
+          <Command.List>
+            <Command.Item>Open workspace</Command.Item>
+            <Command.Actions />
+          </Command.List>
+        </Command>
+      </>,
+    );
+
+    expect(selectedOption()).toBe("Open workspace");
+  });
+});

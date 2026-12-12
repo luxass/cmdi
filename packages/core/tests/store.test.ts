@@ -210,6 +210,7 @@ describe("registration batches", () => {
 describe("syncOrder", () => {
   it("makes navigation follow the visible order", () => {
     const store = createStoreWithItems(["a", "b", "c"]);
+    store.selectItem("a");
 
     store.syncOrder(["c", "a", "b"]);
 
@@ -250,6 +251,33 @@ describe("syncOrder", () => {
     store.setSearch("");
 
     expect(store.getState().filteredIds).toEqual(["apple", "pineapple", "crab apple"]);
+  });
+
+  it("selects the first visible item when items registered out of order", () => {
+    const store = createStoreWithItems(["b", "a"]);
+    expect(store.getState().selectedId).toBe("b");
+
+    store.syncOrder(["a", "b"]);
+
+    expect(store.getState().selectedId).toBe("a");
+    expect(store.getState().value).toBe("a");
+  });
+
+  it("keeps an item the user selected when the order changes", () => {
+    const store = createStoreWithItems(["b", "a"]);
+    store.selectItem("b");
+
+    store.syncOrder(["a", "b"]);
+
+    expect(store.getState().selectedId).toBe("b");
+  });
+
+  it("keeps the initial value selected when the order changes", () => {
+    const store = createStoreWithItems(["b", "a"], { initialValue: "b" });
+
+    store.syncOrder(["a", "b"]);
+
+    expect(store.getState().selectedId).toBe("b");
   });
 
   it("does not notify when the order is unchanged", () => {

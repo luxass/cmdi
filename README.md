@@ -2,7 +2,7 @@
 
 A vendor-agnostic command palette library for React. Build command palettes with your choice of UI primitives.
 
-- [Documentation](https://cmdi-docs.vercel.app)
+- [Documentation](https://cmdi.luxass.dev)
 
 ## Packages
 

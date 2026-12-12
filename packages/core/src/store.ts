@@ -135,6 +135,12 @@ export function createCommandStore(options: CommandStoreOptions = {}): CommandSt
   // which is only known once the list has put the results in their visible order.
   let selectFirstOnNextSync = false;
 
+  // True until the user or the caller picks an item. Items register in the order their effects
+  // run, not the order they are shown: an item without a value prop infers it from its text and
+  // registers a render later. While this is true and nothing is ranked, syncOrder moves the
+  // selection to the first item in the visible order.
+  let selectionIsAutomatic = config.value === undefined && config.initialValue === null;
+
   let state: CommandState = {
     search: config.initialSearch,
     value: config.value ?? config.initialValue,
@@ -352,11 +358,17 @@ export function createCommandStore(options: CommandStoreOptions = {}): CommandSt
 
       if (selectFirstOnNextSync) {
         selectFirstOnNextSync = false;
+        // The top result is now selected. Later reorders keep it, so the selection does not
+        // jump while the user reads the results.
+        selectionIsAutomatic = false;
 
         if (config.value === undefined) {
           selectedId = findFirstEnabledId(filteredIds, items);
           value = getItemValue(items, selectedId) ?? state.value;
         }
+      } else if (selectionIsAutomatic && config.value === undefined && !isRanking()) {
+        selectedId = findFirstEnabledId(filteredIds, items);
+        value = getItemValue(items, selectedId) ?? state.value;
       }
 
       if (
@@ -388,6 +400,8 @@ export function createCommandStore(options: CommandStoreOptions = {}): CommandSt
         return;
       }
 
+      selectionIsAutomatic = false;
+
       if (state.value === value && state.selectedId === nextId) {
         return;
       }
@@ -416,6 +430,8 @@ export function createCommandStore(options: CommandStoreOptions = {}): CommandSt
         }
         return;
       }
+
+      selectionIsAutomatic = false;
 
       if (state.selectedId === id && state.value === item.value) {
         return;

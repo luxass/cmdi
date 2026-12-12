@@ -1,6 +1,6 @@
 {
   "name": "@cmdi/radix",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Radix UI adapter for cmdi command palettes",
   "keywords": [
     "cmdk",

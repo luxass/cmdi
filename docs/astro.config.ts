@@ -26,6 +26,7 @@ export default defineConfig({
             { label: "Installation", slug: "guide/installation" },
             { label: "Getting Started", slug: "guide/getting-started" },
             { label: "Basic Usage", slug: "guide/basic-usage" },
+            { label: "shadcn/ui Registry", slug: "guide/shadcn" },
             { label: "Migration from cmdk + shadcn", slug: "guide/migrating-from-cmdk-shadcn" },
             { label: "Styling", slug: "guide/styling" },
           ],

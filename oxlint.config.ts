@@ -1,6 +1,8 @@
 import { defineConfig } from "oxlint";
 
 export default defineConfig({
+  // Registry templates resolve shadcn aliases in the project that installs them.
+  ignorePatterns: ["docs/registry/**"],
   options: {
     typeAware: true,
     typeCheck: true,

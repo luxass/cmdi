@@ -1,0 +1,35 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "cmdi",
+  "homepage": "https://cmdi.luxass.dev",
+  "items": [
+    {
+      "name": "command-radix",
+      "type": "registry:ui",
+      "title": "Command (Radix UI)",
+      "description": "A shadcn/ui command palette for Radix UI projects, with shared cmdi actions.",
+      "dependencies": ["@cmdi/radix@^0.1.0", "@radix-ui/react-dialog@^1.1.15", "lucide-react"],
+      "registryDependencies": ["dialog", "input-group"],
+      "files": [
+        {
+          "path": "registry/command-radix/command.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "command-base-ui",
+      "type": "registry:ui",
+      "title": "Command (Base UI)",
+      "description": "A shadcn/ui command palette for Base UI projects, with shared cmdi actions.",
+      "dependencies": ["@cmdi/base-ui@^0.1.0", "lucide-react"],
+      "registryDependencies": ["dialog", "input-group"],
+      "files": [
+        {
+          "path": "registry/command-base-ui/command.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    }
+  ]
+}

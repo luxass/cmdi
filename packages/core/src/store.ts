@@ -144,10 +144,43 @@ export function createCommandStore(options: CommandStoreOptions = {}): CommandSt
     loading: false,
   };
 
+  // While a registration batch is open, registerItem and unregisterItem collect their changes in
+  // pendingItems. The batch then recomputes the results and notifies subscribers once, instead of
+  // once per item. Mounting 2,000 items one notification at a time took over a second.
+  let registrationBatchDepth = 0;
+  let registrationBatchId = 0;
+  let pendingItems: Map<string, CommandItemData> | null = null;
+  let hasUnsentChanges = false;
+
   function emit() {
+    if (registrationBatchDepth > 0) {
+      hasUnsentChanges = true;
+      return;
+    }
+
+    hasUnsentChanges = false;
     for (const listener of listeners) {
       listener();
     }
+  }
+
+  /** Applies the registrations collected by an open batch, without notifying subscribers. */
+  function applyPendingItems() {
+    if (!pendingItems) {
+      return;
+    }
+
+    const items = pendingItems;
+    pendingItems = null;
+
+    state = syncSelection({
+      ...state,
+      items,
+      filteredIds: computeFilteredIds(items, state.search),
+      selectedId:
+        state.selectedId !== null && items.has(state.selectedId) ? state.selectedId : null,
+    });
+    hasUnsentChanges = true;
   }
 
   function computeFilteredIds(items: Map<string, CommandItemData>, search: string): string[] {
@@ -237,7 +270,47 @@ export function createCommandStore(options: CommandStoreOptions = {}): CommandSt
 
   return {
     getState() {
+      applyPendingItems();
       return state;
+    },
+
+    beginRegistrationBatch() {
+      registrationBatchDepth += 1;
+      if (registrationBatchDepth > 1) {
+        return;
+      }
+
+      // A render error can skip the effect that ends a batch. Close it once the current task's
+      // microtasks run, so the store never stops notifying for good.
+      const batch = (registrationBatchId += 1);
+      queueMicrotask(() => {
+        if (batch === registrationBatchId && registrationBatchDepth > 0) {
+          registrationBatchDepth = 0;
+          registrationBatchId += 1;
+          applyPendingItems();
+          if (hasUnsentChanges) {
+            emit();
+          }
+        }
+      });
+    },
+
+    endRegistrationBatch() {
+      if (registrationBatchDepth === 0) {
+        return;
+      }
+
+      registrationBatchDepth -= 1;
+      if (registrationBatchDepth > 0) {
+        return;
+      }
+
+      registrationBatchId += 1;
+
+      applyPendingItems();
+      if (hasUnsentChanges) {
+        emit();
+      }
     },
 
     getConfig(): CommandStoreOptions {
@@ -254,6 +327,7 @@ export function createCommandStore(options: CommandStoreOptions = {}): CommandSt
     },
 
     subscribe(callback: () => void) {
+      applyPendingItems();
       listeners.add(callback);
       return () => {
         listeners.delete(callback);
@@ -261,6 +335,7 @@ export function createCommandStore(options: CommandStoreOptions = {}): CommandSt
     },
 
     configure(nextOptions: CommandStoreOptions) {
+      applyPendingItems();
       const previousFilter = config.filter;
       const previousShouldFilter = config.shouldFilter;
 
@@ -293,6 +368,7 @@ export function createCommandStore(options: CommandStoreOptions = {}): CommandSt
     },
 
     setSearch(value: string) {
+      applyPendingItems();
       if (state.search === value) {
         return;
       }
@@ -321,6 +397,7 @@ export function createCommandStore(options: CommandStoreOptions = {}): CommandSt
     },
 
     syncOrder(ids: string[]) {
+      applyPendingItems();
       const position = new Map<string, number>();
       for (const [index, id] of ids.entries()) {
         position.set(id, index);
@@ -379,6 +456,7 @@ export function createCommandStore(options: CommandStoreOptions = {}): CommandSt
     },
 
     setValue(value: string | null, notify = true) {
+      applyPendingItems();
       const nextId = findIdByValue(state.filteredIds, state.items, value);
 
       if (config.value !== undefined) {
@@ -405,6 +483,7 @@ export function createCommandStore(options: CommandStoreOptions = {}): CommandSt
     },
 
     selectItem(id: string, notify = true) {
+      applyPendingItems();
       const item = state.items.get(id);
       if (!item || item.disabled) {
         return;
@@ -434,6 +513,7 @@ export function createCommandStore(options: CommandStoreOptions = {}): CommandSt
     },
 
     selectNext() {
+      applyPendingItems();
       const nextId = findEnabledNeighbor(1);
       if (nextId) {
         this.selectItem(nextId);
@@ -441,6 +521,7 @@ export function createCommandStore(options: CommandStoreOptions = {}): CommandSt
     },
 
     selectPrev() {
+      applyPendingItems();
       const prevId = findEnabledNeighbor(-1);
       if (prevId) {
         this.selectItem(prevId);
@@ -452,8 +533,14 @@ export function createCommandStore(options: CommandStoreOptions = {}): CommandSt
      * the item's position, so changing a keyword or the disabled flag does not move it.
      */
     registerItem(id: string, data: CommandItemData) {
-      const previous = state.items.get(id);
+      const previous = (pendingItems ?? state.items).get(id);
       if (previous && itemDataEqual(previous, data)) {
+        return;
+      }
+
+      if (registrationBatchDepth > 0) {
+        pendingItems ??= new Map(state.items);
+        pendingItems.set(id, data);
         return;
       }
 
@@ -469,7 +556,13 @@ export function createCommandStore(options: CommandStoreOptions = {}): CommandSt
     },
 
     unregisterItem(id: string) {
-      if (!state.items.has(id)) {
+      if (!(pendingItems ?? state.items).has(id)) {
+        return;
+      }
+
+      if (registrationBatchDepth > 0) {
+        pendingItems ??= new Map(state.items);
+        pendingItems.delete(id);
         return;
       }
 

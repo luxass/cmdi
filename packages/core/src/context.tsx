@@ -103,6 +103,52 @@ export function useCommandState<T>(selector: (state: CommandState) => T): T {
   );
 }
 
+const storesBatchingUntilMicrotask = new WeakSet<CommandStore>();
+
+/**
+ * Collects item registrations until the current task's microtasks run. Items that unmount in the
+ * same commit then cost one store update instead of one each. Mounting is batched synchronously
+ * by RegistrationBatchStart and RegistrationBatchEnd instead.
+ */
+function batchRegistrationsUntilMicrotask(store: CommandStore) {
+  if (storesBatchingUntilMicrotask.has(store)) {
+    return;
+  }
+
+  storesBatchingUntilMicrotask.add(store);
+  store.beginRegistrationBatch();
+  queueMicrotask(() => {
+    storesBatchingUntilMicrotask.delete(store);
+    store.endRegistrationBatch();
+  });
+}
+
+/**
+ * Place before the children whose items register. React runs the effects of siblings in order,
+ * after the effects of their own children, so every item effect in between lands in one batch.
+ */
+export function RegistrationBatchStart() {
+  const store = useStore();
+
+  // No dependency list: this has to run in every commit that renders these children.
+  useEffect(() => {
+    store.beginRegistrationBatch();
+  });
+
+  return null;
+}
+
+/** Place after the children that RegistrationBatchStart precedes. */
+export function RegistrationBatchEnd() {
+  const store = useStore();
+
+  useEffect(() => {
+    store.endRegistrationBatch();
+  });
+
+  return null;
+}
+
 export function useCommandItem(
   value: string | undefined,
   keywords?: string[],
@@ -112,7 +158,16 @@ export function useCommandItem(
   const store = useStore();
   const id = useId();
   const isSelected = useCommandState((state) => state.selectedId === id);
-  const isVisible = useCommandState((state) => (value ? isInFilteredIds(state, id) : true));
+  // An item registers in an effect, after its first render. Without a search every registered
+  // item is shown, so show it from the first render too. Otherwise each item renders twice when
+  // a list mounts: empty, then again with its content once the registrations land.
+  const isVisible = useCommandState((state) => {
+    if (!value) {
+      return true;
+    }
+
+    return state.items.has(id) ? isInFilteredIds(state, id) : state.search === "";
+  });
 
   // Callers usually write keywords as an array literal, which is a new array on every render.
   // Keying on the contents keeps the same array until a keyword actually changes.
@@ -131,6 +186,7 @@ export function useCommandItem(
 
   useEffect(() => {
     return () => {
+      batchRegistrationsUntilMicrotask(store);
       store.unregisterItem(id);
     };
   }, [id, store]);

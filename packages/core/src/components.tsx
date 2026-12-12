@@ -2,6 +2,8 @@ import * as React from "react";
 
 import {
   CommandProvider,
+  RegistrationBatchEnd,
+  RegistrationBatchStart,
   isInFilteredIds,
   useCommandItem,
   useCommandListId,
@@ -134,7 +136,9 @@ export const CommandRoot = React.forwardRef<HTMLDivElement, CommandProps>(functi
   return (
     <CommandProvider store={store} palette={palette ?? null}>
       <div ref={ref} cmd-root="" className={className} aria-label={label} {...props}>
+        <RegistrationBatchStart />
         {children}
+        <RegistrationBatchEnd />
       </div>
     </CommandProvider>
   );
@@ -465,7 +469,11 @@ export const CommandGroup = React.forwardRef<HTMLDivElement, CommandGroupProps>(
           role="group"
         >
           {heading ? <div cmd-group-heading="">{heading}</div> : null}
-          <div cmd-group-items="">{children}</div>
+          <div cmd-group-items="">
+            <RegistrationBatchStart />
+            {children}
+            <RegistrationBatchEnd />
+          </div>
         </div>
       </GroupContext.Provider>
     );

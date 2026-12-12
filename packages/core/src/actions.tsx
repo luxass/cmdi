@@ -1,7 +1,13 @@
 import * as React from "react";
 
 import { CommandItem, GroupContext } from "./components";
-import { isInFilteredIds, useCommandState, useOptionalCommandPalette } from "./context";
+import {
+  RegistrationBatchEnd,
+  RegistrationBatchStart,
+  isInFilteredIds,
+  useCommandState,
+  useOptionalCommandPalette,
+} from "./context";
 import type { CommandAction } from "./types";
 
 interface PaletteActionRegistry {
@@ -194,6 +200,7 @@ export const CommandActions = React.forwardRef<HTMLDivElement, CommandActionsPro
     return (
       <GroupContext.Provider value={blockId}>
         <div ref={ref} cmd-actions="" className={className} hidden={!hasVisibleItem} {...props}>
+          <RegistrationBatchStart />
           {actions.map((action) => (
             <CommandItem
               key={action.id ?? action.value}
@@ -205,6 +212,7 @@ export const CommandActions = React.forwardRef<HTMLDivElement, CommandActionsPro
               {action.value}
             </CommandItem>
           ))}
+          <RegistrationBatchEnd />
         </div>
       </GroupContext.Provider>
     );

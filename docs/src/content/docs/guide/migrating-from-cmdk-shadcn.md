@@ -5,6 +5,8 @@ description: "The migration target is simple: keep your wrapper file, swap the c
 
 The migration target is simple: keep your wrapper file, swap the `cmdk` primitive import, and only opt into `cmdi` extras when you need route-scoped actions.
 
+If you want to install a new `command.tsx` instead, use the [shadcn/ui registry](/guide/shadcn/).
+
 ## Core Swap
 
 For a shadcn-style wrapper, the main change is:

@@ -43,6 +43,9 @@ Thumbs.db
 # Astro
 .astro/
 
+# Generated shadcn registry
+/docs/public/r/
+
 # Cloudflare (cf build output and local state)
 .cloudflare/
 .wrangler/

@@ -5,10 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "node scripts/build-shadcn-registry.mjs && astro build",
     "preview": "astro preview",
     "typecheck": "astro sync && tsc --noEmit",
-    "deploy": "astro build && cf deploy ./dist"
+    "deploy": "pnpm run build && cf deploy ./dist"
   },
   "dependencies": {
     "@astrojs/react": "catalog:docs",

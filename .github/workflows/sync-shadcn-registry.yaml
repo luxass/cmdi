@@ -1,0 +1,61 @@
+name: Sync shadcn registry
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-shadcn-registry
+
+jobs:
+  sync:
+    if: github.repository == 'luxass/cmdi' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: release
+      deployment: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26"
+          package-manager-cache: false
+
+      - name: Check published versions and update incompatible ranges
+        id: registry
+        run: node docs/scripts/sync-shadcn-registry.mjs >> "$GITHUB_OUTPUT"
+
+      - name: Generate release app token
+        if: steps.registry.outputs.version != ''
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: luxass
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Create or update registry PR
+        if: steps.registry.outputs.version != ''
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          sign-commits: true
+          base: main
+          branch: chore/sync-shadcn-registry
+          delete-branch: true
+          add-paths: docs/registry.json
+          commit-message: "chore(registry): update cmdi adapters to ^${{ steps.registry.outputs.version }}"
+          title: "chore(registry): update cmdi adapters to ^${{ steps.registry.outputs.version }}"
+          body: |-
+            Update the shadcn registry to use the published cmdi ${{ steps.registry.outputs.version }} adapters. Verified core, Radix and Base UI on npm.

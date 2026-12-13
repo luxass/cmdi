@@ -26,7 +26,8 @@ jobs:
       - name: set up workspace
         uses: luxass/shared-workflows/actions/setup@8e84402c426badbcb2e7db5a88fd69eb41b5313f # actions/setup/v0.1.6
         with:
-          node-version: "24"
+          node-version: ""
+          node-version-file: .nvmrc
 
       - name: select Changesets mode
         id: select-mode
@@ -47,7 +48,8 @@ jobs:
       - name: set up workspace
         uses: luxass/shared-workflows/actions/setup@8e84402c426badbcb2e7db5a88fd69eb41b5313f # actions/setup/v0.1.6
         with:
-          node-version: "24"
+          node-version: ""
+          node-version-file: .nvmrc
           fetch-depth: 0
 
       # Workflow tokens may not open pull requests, and PRs they open run no CI.

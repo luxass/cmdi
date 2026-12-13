@@ -95,11 +95,7 @@ function useVirtualActions(actions: CommandAction[]) {
 }
 
 /** Measure relative to the list, including any groups or static items above the block. */
-function useVirtualWindow(
-  block: React.RefObject<HTMLDivElement | null>,
-  height: number,
-  ids: string[],
-) {
+function useVirtualWindow(block: React.RefObject<HTMLDivElement | null>, height: number) {
   const [range, setRange] = React.useState({ start: 0, end: 1 });
   React.useLayoutEffect(() => {
     const node = block.current;
@@ -116,32 +112,45 @@ function useVirtualWindow(
       );
     };
 
-    measure();
-    // The parent list can reorder groups in its layout effect after this one.
-    const frame = requestAnimationFrame(measure);
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
     observer?.observe(list);
     observer?.observe(node);
-    // A heading or another block can resize and move this window without changing
-    // either the viewport height or the virtual block's own height.
-    if (observer) {
+
+    // Observe only the ancestors' direct children, never the moving window of
+    // options. Reconcile after DOM moves so unchanged siblings stay observed.
+    let preceding = new Set<Element>();
+    const updateSiblings = () => {
+      const next = new Set<Element>();
       for (let child: Element | null = node; child && child !== list; child = child.parentElement) {
         for (
           let sibling = child.previousElementSibling;
           sibling;
           sibling = sibling.previousElementSibling
         ) {
-          observer.observe(sibling);
+          next.add(sibling);
+          if (!preceding.has(sibling)) observer?.observe(sibling);
         }
       }
+      for (const sibling of preceding) {
+        if (!next.has(sibling)) observer?.unobserve(sibling);
+      }
+      preceding = next;
+      measure();
+    };
+
+    const mutations = new MutationObserver(updateSiblings);
+    for (let parent = node.parentElement; parent; parent = parent.parentElement) {
+      mutations.observe(parent, { childList: true });
+      if (parent === list) break;
     }
+    updateSiblings();
     list.addEventListener("scroll", measure, { passive: true });
     return () => {
-      cancelAnimationFrame(frame);
+      mutations.disconnect();
       observer?.disconnect();
       list.removeEventListener("scroll", measure);
     };
-  }, [block, height, ids]);
+  }, [block, height]);
   return range;
 }
 
@@ -167,23 +176,10 @@ export const VirtualActions = React.forwardRef<HTMLDivElement, VirtualActionsPro
 
     const height = Number.isFinite(itemHeight) && itemHeight > 0 ? itemHeight : 32;
     const buffer = Number.isFinite(overscan) ? Math.max(0, Math.floor(overscan)) : 4;
-    const range = useVirtualWindow(block, height, ids);
+    const range = useVirtualWindow(block, height);
     React.useLayoutEffect(() => {
       if (block.current) setVirtualOrder(block.current, ids);
     }, [ids]);
-
-    // The list's subscription can fire before an offscreen option has mounted.
-    // Metadata updates must not pull the viewport back to an unchanged selection.
-    const search = useCommandState((state) => state.search);
-    const lastSelection = React.useRef<{ id: string | null; search: string }>({ id: null, search });
-    React.useLayoutEffect(() => {
-      if (lastSelection.current.id === selectedId && lastSelection.current.search === search)
-        return;
-      lastSelection.current = { id: selectedId, search };
-      if (selectedId && rows.has(selectedId)) {
-        document.getElementById(selectedId)?.scrollIntoView({ block: "nearest" });
-      }
-    }, [selectedId, search, rows]);
 
     const start = Math.max(0, range.start - buffer);
     const end = Math.min(ids.length, range.end + buffer);

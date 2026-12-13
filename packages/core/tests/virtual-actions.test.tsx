@@ -1,7 +1,7 @@
 import * as React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { renderWithUser, screen } from "../../../test/test-utils";
+import { fireEvent, renderWithUser, screen } from "../../../test/test-utils";
 import { Command, useCommandActions } from "../src/index";
 
 const rowHeight = 32;
@@ -42,6 +42,40 @@ function Palette({ actions = allActions, onSelect, mixed, virtualized = true }: 
       </Command.List>
     </Command>
   );
+}
+
+function RankedPalette() {
+  useCommandActions("ranked", [
+    { value: "apple", onSelect: vi.fn() },
+    { value: "big apple", onSelect: vi.fn() },
+  ]);
+
+  return (
+    <Command palette="ranked">
+      <Command.Input />
+      <Command.List>
+        <Command.Group heading="Desserts">
+          <Command.Item value="apple pie">apple pie</Command.Item>
+        </Command.Group>
+        <Command.Actions virtualized />
+      </Command.List>
+    </Command>
+  );
+}
+
+function trackResizeObserver() {
+  const observe = vi.fn();
+  const unobserve = vi.fn();
+  const disconnect = vi.fn();
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe = observe;
+      unobserve = unobserve;
+      disconnect = disconnect;
+    },
+  );
+  return { observe, unobserve, disconnect };
 }
 
 function activeOption() {
@@ -242,16 +276,74 @@ describe("virtualized Command.Actions", () => {
     expect(scroll).not.toHaveBeenCalled();
   });
 
+  it("scrolls to the selected option after moving its block to the front", () => {
+    renderWithUser(<RankedPalette />);
+    const list = screen.getByRole("listbox");
+    const option = screen.getByText("apple");
+    const firstBlocks: (Element | null)[] = [];
+    vi.spyOn(option, "scrollIntoView").mockImplementation(() => {
+      firstBlocks.push(list.firstElementChild);
+    });
+
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "apple" } });
+
+    expect(activeOption()).toBe(option);
+    expect(firstBlocks).toEqual([list.querySelector("[cmd-virtual-actions]")]);
+  });
+
+  it("counts offscreen options when announcing static items on either side", () => {
+    renderWithUser(<Palette mixed />);
+
+    const before = screen.getByText("Before");
+    const after = screen.getByText("After");
+
+    expect(before.getAttribute("aria-posinset")).toBe("1");
+    expect(before.getAttribute("aria-setsize")).toBe("1002");
+    expect(screen.getByText("Action 0").getAttribute("aria-posinset")).toBe("2");
+    expect(after.getAttribute("aria-posinset")).toBe("1002");
+    expect(after.getAttribute("aria-setsize")).toBe("1002");
+  });
+
+  it("updates static positions when filtering removes the virtual results", async () => {
+    const { user } = renderWithUser(<Palette mixed />);
+
+    await user.type(screen.getByRole("combobox"), "After");
+
+    const after = screen.getByText("After");
+    expect(after.getAttribute("aria-posinset")).toBe("1");
+    expect(after.getAttribute("aria-setsize")).toBe("1");
+  });
+
+  it("keeps the same resize subscriptions while filtering in place", async () => {
+    const { observe, disconnect } = trackResizeObserver();
+    const { user } = renderWithUser(<Palette />);
+    observe.mockClear();
+    disconnect.mockClear();
+
+    await user.type(screen.getByRole("combobox"), "Act");
+
+    expect(observe).not.toHaveBeenCalled();
+    expect(disconnect).not.toHaveBeenCalled();
+  });
+
+  it("tracks the preceding group as ranking moves it past the virtual block and back", async () => {
+    const { observe, unobserve } = trackResizeObserver();
+    const { user } = renderWithUser(<RankedPalette />);
+    const group = screen.getByRole("group");
+    const input = screen.getByRole("combobox");
+    observe.mockClear();
+
+    await user.type(input, "apple");
+
+    expect(unobserve).toHaveBeenCalledWith(group);
+
+    await user.clear(input);
+
+    expect(observe).toHaveBeenCalledWith(group);
+  });
+
   it("observes content above the block for changes to its position", () => {
-    const observe = vi.fn();
-    const disconnect = vi.fn();
-    vi.stubGlobal(
-      "ResizeObserver",
-      class {
-        observe = observe;
-        disconnect = disconnect;
-      },
-    );
+    const { observe, disconnect } = trackResizeObserver();
 
     const { unmount } = renderWithUser(<Palette mixed />);
 

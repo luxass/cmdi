@@ -90,18 +90,30 @@ export function getItemIdsInDomOrder(list: Element): string[] {
 }
 
 /** Expand virtual blocks in place so navigation includes offscreen rows. */
-export function getListOrder(list: Element): string[] {
-  if (!list.querySelector("[cmd-virtual-actions]")) return getItemIdsInDomOrder(list);
+export function getListOrder(list: Element) {
+  if (!list.querySelector("[cmd-virtual-actions]")) {
+    return { ids: getItemIdsInDomOrder(list), positions: null };
+  }
+
+  // Store positions only for ordinary options. Virtual blocks already know
+  // their rows' positions, including those outside the mounted window.
+  const mounted = new Map<string, number>();
   const ids: string[] = [];
+  let size = 0;
   for (const element of list.querySelectorAll(ORDER_SELECTOR)) {
     const virtual = virtualOrders.get(element);
     if (virtual) {
       for (const id of virtual) ids.push(id);
+      size += virtual.length;
     } else if (element.id) {
       ids.push(element.id);
+      if (element.getAttribute("data-visible") !== "false") {
+        size += 1;
+        mounted.set(element.id, size);
+      }
     }
   }
-  return ids;
+  return { ids, positions: mounted.size ? { mounted, size } : null };
 }
 
 /**

@@ -1,0 +1,78 @@
+name: Sync shadcn registry
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-shadcn-registry
+
+jobs:
+  sync:
+    if: github.repository == 'luxass/cmdi' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: release
+      deployment: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26"
+          package-manager-cache: false
+
+      - name: Check published versions and update incompatible ranges
+        id: registry
+        run: node docs/scripts/sync-shadcn-registry.mjs >> "$GITHUB_OUTPUT"
+
+      - name: Generate release app token
+        if: steps.registry.outputs.version != ''
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: luxass
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Open registry update PR
+        if: steps.registry.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          VERSION: ${{ steps.registry.outputs.version }}
+        run: |
+          set -euo pipefail
+          branch="chore/shadcn-registry-$VERSION"
+          title="chore(registry): update cmdi adapters to ^$VERSION"
+          file=docs/registry.json
+          existing=$(gh pr list --base main --head "$branch" --json number --jq '.[].number')
+          if [[ -n $existing ]]; then
+            echo "Registry PR already open for $VERSION."
+            exit 0
+          fi
+
+          # GitHub signs the app's commit. A retry can reuse a branch left by a failed PR creation.
+          if ! gh api "repos/{owner}/{repo}/git/ref/heads/$branch" --silent 2>/dev/null; then
+            gh api 'repos/{owner}/{repo}/git/refs' --silent -f ref="refs/heads/$branch" -f sha="$(git rev-parse HEAD)"
+          fi
+          blob=$(gh api "repos/{owner}/{repo}/contents/$file?ref=$branch" --jq .sha)
+          if [[ $blob != "$(git hash-object "$file")" ]]; then
+            gh api --method PUT "repos/{owner}/{repo}/contents/$file" --silent \
+              -f branch="$branch" -f message="$title" -f sha="$(git rev-parse "HEAD:$file")" \
+              -f content="$(base64 -w0 "$file")"
+          fi
+          gh pr create --base main --head "$branch" --title "$title" --body-file - <<EOF
+          Update the shadcn registry to use the published cmdi $VERSION adapters. Verified core, Radix and Base UI on npm.
+
+          Made with GPT-6.3 Astra in Pi.
+          EOF

@@ -154,6 +154,56 @@ describe("unregisterItem", () => {
   });
 });
 
+describe("item subscriptions", () => {
+  it("only wakes the previous and next selections when navigating", () => {
+    const store = createStoreWithItems(["a", "b", "c"]);
+    const updates: string[] = [];
+    const all = vi.fn();
+    store.subscribe(all);
+    for (const id of ["a", "b", "c"]) {
+      store.subscribeItem?.(id, () => updates.push(id));
+    }
+
+    store.selectNext();
+    store.selectItem("c");
+    store.setLoading(true);
+    expect(updates).toEqual(["a", "b", "b", "c"]);
+    expect(all).toHaveBeenCalledTimes(3);
+  });
+
+  it("skips unchanged options as a query narrows and broadens", () => {
+    const store = createStoreWithItems(["apple", "apricot", "pear"]);
+    const updates: string[] = [];
+    for (const id of ["apple", "apricot", "pear"]) {
+      store.subscribeItem?.(id, () => updates.push(id));
+    }
+    store.setSearch("ap");
+    updates.length = 0;
+    store.setSearch("app");
+    expect(updates).toEqual(["apricot"]);
+    store.setSearch("ap");
+    expect(updates).toEqual(["apricot", "apricot"]);
+  });
+
+  it("notifies remaining listeners once after a batch and restores unfiltered items", () => {
+    const store = createStoreWithItems(["a", "b"]);
+    const removed = vi.fn();
+    const active = vi.fn();
+    const unsubscribe = store.subscribeItem?.("b", removed);
+    store.subscribeItem?.("b", active);
+    unsubscribe?.();
+    store.beginRegistrationBatch();
+    store.setSearch("a");
+    store.registerItem("aa", { id: "aa", value: "aa" });
+    expect(active).not.toHaveBeenCalled();
+    store.endRegistrationBatch();
+    expect(active).toHaveBeenCalledTimes(1);
+    store.setSearch("");
+    expect(active).toHaveBeenCalledTimes(2);
+    expect(removed).not.toHaveBeenCalled();
+  });
+});
+
 describe("registration batches", () => {
   it("sends one notification for the entire registration batch", () => {
     const store = createStoreWithItems(["a"]);

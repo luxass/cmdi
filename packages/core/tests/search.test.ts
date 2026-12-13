@@ -68,6 +68,32 @@ describe("fuzzySearch", () => {
     expect(results).toEqual(["exact", "prefix"]);
   });
 
+  it("keeps the original order of ties across exact, prefix and fuzzy matches", () => {
+    const items = new Map([
+      ["one", { value: "A_b_c" }],
+      ["two", { value: "abc def" }],
+      ["three", { value: "other", keywords: [" ABC "] }],
+      ["four", { value: "a-b-c" }],
+    ]);
+    expect(fuzzySearch(items, " ABc ")).toEqual(["three", "two", "one", "four"]);
+    expect(score("  A_b_c ", "ABC")).toBe(0.4);
+    expect(score("aba", "aaa")).toBe(0);
+  });
+
+  it("preserves raw custom filter inputs and arbitrary score ordering", () => {
+    const items = new Map([
+      ["a", { value: " A ", keywords: ["alias"] }],
+      ["b", { value: "B" }],
+      ["c", { value: "C" }],
+    ]);
+    const result = fuzzySearch(items, " X ", (value, query, keywords) => {
+      expect(query).toBe(" X ");
+      if (value === " A ") expect(keywords).toEqual(["alias"]);
+      return value === "alias" ? 9 : value === "B" ? 10 : 1;
+    });
+    expect(result).toEqual(["b", "a", "c"]);
+  });
+
   it("searches keywords when provided", () => {
     const items = new Map([
       ["copy", { value: "copy", keywords: ["duplicate", "clipboard"] }],

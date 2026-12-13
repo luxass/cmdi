@@ -35,15 +35,11 @@ function optionTexts(container: Element) {
 }
 
 describe("server rendering", () => {
-  let container: HTMLDivElement | null = null;
-
   afterEach(() => {
-    container?.remove();
-    container = null;
     vi.restoreAllMocks();
   });
 
-  it("renders a palette to a string without throwing", () => {
+  it("includes the command root and input in the server markup", () => {
     const html = renderToString(<Palette />);
 
     expect(html).toContain("cmd-root");
@@ -52,15 +48,18 @@ describe("server rendering", () => {
 
   it("hydrates the server markup and then shows every item", async () => {
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
-    container = document.createElement("div");
+    const container = document.createElement("div");
     container.innerHTML = renderToString(<Palette />);
     document.body.append(container);
 
-    await act(async () => {
-      hydrateRoot(container as HTMLDivElement, <Palette />);
-    });
+    const root = await act(async () => hydrateRoot(container, <Palette />));
 
-    expect(optionTexts(container)).toEqual(["Apple", "Banana", "Registered action"]);
-    expect(consoleError).not.toHaveBeenCalled();
+    try {
+      expect(optionTexts(container)).toEqual(["Apple", "Banana", "Registered action"]);
+      expect(consoleError).not.toHaveBeenCalled();
+    } finally {
+      await act(async () => root.unmount());
+      container.remove();
+    }
   });
 });

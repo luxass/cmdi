@@ -1,5 +1,5 @@
 import * as React from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { renderWithUser, screen } from "../../../test/test-utils";
 import { Command, useCommandActions, useStore } from "../src/index.js";
@@ -17,6 +17,17 @@ function selectedOption() {
 
   expect(selected.length).toBeLessThanOrEqual(1);
   return selected[0] ?? null;
+}
+
+async function walkResults(user: ReturnType<typeof renderWithUser>["user"], count: number) {
+  const visited = [selectedOption()];
+
+  for (let step = 1; step < count; step += 1) {
+    await user.keyboard("{ArrowDown}");
+    visited.push(selectedOption());
+  }
+
+  return visited;
 }
 
 function FruitPalette({ items, loop }: { items: string[]; loop?: boolean }) {
@@ -136,19 +147,149 @@ function CountingPalette({
   );
 }
 
-const MANY_ITEMS = Array.from({ length: 200 }, (_, index) => `Item ${index + 1}`);
+const manyItems = Array.from({ length: 200 }, (_, index) => `Item ${index + 1}`);
 
 function ManyRegisteredActions() {
   useCommandActions(
     "many-actions",
-    MANY_ITEMS.map((value) => ({ value, onSelect: () => {} })),
+    manyItems.map((value) => ({ value, onSelect: () => {} })),
   );
   return null;
 }
 
-describe("registration batching", () => {
-  const manyItems = MANY_ITEMS;
+function MixedLayoutPalette() {
+  return (
+    <>
+      <MixedLayoutActions />
+      <Command palette="mixed-layout">
+        <div data-slot="command-input-wrapper">
+          <Command.Input placeholder="Search" />
+        </div>
+        <Command.List>
+          <Command.Loading />
+          <Command.Empty>Nothing found</Command.Empty>
+          <Command.Group heading="Navigation">
+            <Command.Item value="Go home">Go home</Command.Item>
+            <Command.Item value="Go to the map page">Go to the map page</Command.Item>
+          </Command.Group>
+          <Command.Separator />
+          <Command.Group heading="Utilities">
+            <Command.Item value="Copy URL">Copy URL</Command.Item>
+            <Command.Item value="Map legend">Map legend</Command.Item>
+          </Command.Group>
+          <Command.Actions />
+        </Command.List>
+      </Command>
+    </>
+  );
+}
 
+function GroupedPalette() {
+  return (
+    <Command>
+      <Command.Input placeholder="Search" />
+      <Command.List>
+        <Command.Empty>Nothing found</Command.Empty>
+        <Command.Group heading="Fruit">
+          <Command.Item value="Crab apple">Crab apple</Command.Item>
+          <Command.Item value="Pineapple">Pineapple</Command.Item>
+        </Command.Group>
+        <Command.Separator />
+        <Command.Group heading="Companies">
+          <Command.Item value="Banana Republic">Banana Republic</Command.Item>
+          <Command.Item value="Apple">Apple</Command.Item>
+        </Command.Group>
+      </Command.List>
+    </Command>
+  );
+}
+
+function listLayout() {
+  const list = screen.getByRole("listbox");
+
+  return Array.from(list.children).map((child) => {
+    if (child.hasAttribute("cmd-separator")) return "separator";
+    if (child.hasAttribute("cmd-actions")) return "actions";
+    return child.querySelector("[cmd-group-heading]")?.textContent ?? child.textContent;
+  });
+}
+
+function OpenCommandPalette({
+  label,
+  value,
+  onSelect,
+}: {
+  label: string;
+  value?: string;
+  onSelect: (value: string) => void;
+}) {
+  return (
+    <Command>
+      <Command.Input placeholder="Search" />
+      <Command.List>
+        <Command.Item value={value} onSelect={onSelect}>
+          <span data-slot="icon">Icon</span>
+          <span>Open</span> {label}
+          <kbd>⌘O</kbd>
+        </Command.Item>
+        <Command.Item value="Other">Other</Command.Item>
+      </Command.List>
+    </Command>
+  );
+}
+
+describe("inferred item values", () => {
+  it("ignores icons and keyboard shortcuts when inferring the clicked label", async () => {
+    const onSelect = vi.fn();
+    const { user } = renderWithUser(<OpenCommandPalette label="file" onSelect={onSelect} />);
+    const option = screen.getByRole("option", { name: /Open/ });
+
+    await user.click(option);
+
+    expect(option.getAttribute("data-value")).toBe("Open file");
+    expect(onSelect).toHaveBeenCalledWith("Open file");
+  });
+
+  it("uses the updated label when a hidden option returns and Enter selects it", async () => {
+    const onSelect = vi.fn();
+    const { user, rerender } = renderWithUser(
+      <OpenCommandPalette label="file" onSelect={onSelect} />,
+    );
+    const input = screen.getByRole("combobox");
+    await user.type(input, "Other");
+    expect(screen.queryByText("Open")).toBeNull();
+
+    rerender(<OpenCommandPalette label="folder" onSelect={onSelect} />);
+    await user.clear(input);
+
+    const option = screen.getByRole("option", { name: /Open/ });
+    expect(option.getAttribute("data-value")).toBe("Open folder");
+
+    await user.type(input, "folder{Enter}");
+
+    expect(onSelect).toHaveBeenCalledWith("Open folder");
+  });
+
+  it("switches between inferred and explicit values without keeping a stale label", async () => {
+    const onSelect = vi.fn();
+    const { user, rerender } = renderWithUser(
+      <OpenCommandPalette label="file" onSelect={onSelect} />,
+    );
+
+    rerender(<OpenCommandPalette label="folder" value="custom" onSelect={onSelect} />);
+    await user.click(screen.getByText("Open"));
+
+    expect(onSelect).toHaveBeenNthCalledWith(1, "custom");
+
+    rerender(<OpenCommandPalette label="tab" onSelect={onSelect} />);
+    await user.click(screen.getByText("Open"));
+
+    expect(onSelect).toHaveBeenNthCalledWith(2, "Open tab");
+    expect(onSelect).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("registration batching", () => {
   it("updates the store a few times, not once per item, when a list mounts", () => {
     const notifications = { count: 0 };
     renderWithUser(<CountingPalette items={manyItems} notifications={notifications} />);
@@ -158,55 +299,24 @@ describe("registration batching", () => {
     expect(notifications.count).toBeLessThan(5);
   });
 
-  it("updates the store a few times when items read their value from their text", async () => {
+  it("batches registration when items infer their values from text", () => {
     const notifications = { count: 0 };
-    const { user } = renderWithUser(
-      <CountingPalette items={manyItems} notifications={notifications} inferValues />,
-    );
 
-    expect(screen.getAllByRole("option")).toHaveLength(200);
+    renderWithUser(<CountingPalette items={manyItems} notifications={notifications} inferValues />);
+
+    expect(screen.getAllByRole("option")).toHaveLength(manyItems.length);
     expect(selectedOption()).toBe("Item 1");
     expect(notifications.count).toBeLessThan(5);
-
-    await user.type(screen.getByPlaceholderText("Search"), "Item 150");
-    expect(shownOptions()).toEqual(["Item 150"]);
   });
 
-  it("keeps the inferred label for clicks and keyboard selection after filtering", async () => {
-    const selected: string[] = [];
-    function Palette({ label, value }: { label: string; value?: string }) {
-      return (
-        <Command>
-          <Command.Input placeholder="Search" />
-          <Command.List>
-            <Command.Item value={value} onSelect={(next) => selected.push(next)}>
-              <span data-slot="icon">Icon</span>
-              <span>Open</span> {label}
-              <kbd>⌘O</kbd>
-            </Command.Item>
-            <Command.Item value="Other">Other</Command.Item>
-          </Command.List>
-        </Command>
-      );
-    }
+  it("finds items by their inferred values after batch registration", async () => {
+    const { user } = renderWithUser(
+      <CountingPalette items={manyItems} notifications={{ count: 0 }} inferValues />,
+    );
 
-    const { user, rerender, getByRole } = renderWithUser(<Palette label="file" />);
-    const input = screen.getByPlaceholderText("Search");
-    const option = () => getByRole("option", { name: /Open/ });
-    expect(option().getAttribute("data-value")).toBe("Open file");
-    await user.click(option());
-    await user.type(input, "Other");
-    expect(screen.queryByText("Open")).toBeNull();
-    rerender(<Palette label="folder" />);
-    await user.clear(input);
-    expect(option().getAttribute("data-value")).toBe("Open folder");
-    await user.type(input, "folder{Enter}");
-    await user.clear(input);
-    rerender(<Palette label="folder" value="custom" />);
-    await user.click(option());
-    rerender(<Palette label="tab" />);
-    await user.click(option());
-    expect(selected).toEqual(["Open file", "Open folder", "custom", "Open tab"]);
+    await user.type(screen.getByPlaceholderText("Search"), "Item 150");
+
+    expect(shownOptions()).toEqual(["Item 150"]);
   });
 
   it("updates the store a few times when items are added to a mounted list", () => {
@@ -222,7 +332,7 @@ describe("registration batching", () => {
     expect(notifications.count).toBeLessThan(5);
   });
 
-  it("updates the store once when many items unmount together", async () => {
+  it("batches store updates when many items unmount together", async () => {
     const notifications = { count: 0 };
     const { rerender } = renderWithUser(
       <CountingPalette items={manyItems} notifications={notifications} />,
@@ -331,15 +441,18 @@ describe("result order", () => {
     const { user } = renderWithUser(<FruitPalette items={fruit} />);
     await user.type(screen.getByPlaceholderText("Search"), "app");
 
-    const walked = [selectedOption()];
-    await user.keyboard("{ArrowDown}");
-    walked.push(selectedOption());
-    await user.keyboard("{ArrowDown}");
-    walked.push(selectedOption());
+    const expected = shownOptions();
+    const visited = await walkResults(user, expected.length);
 
-    expect(walked).toEqual(shownOptions());
+    expect(visited).toEqual(expected);
+  });
 
-    await user.keyboard("{ArrowDown}");
+  it("wraps to the top ranked result after the last match", async () => {
+    const { user } = renderWithUser(<FruitPalette items={fruit} />);
+    await user.type(screen.getByRole("combobox"), "app");
+
+    await user.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}");
+
     expect(selectedOption()).toBe("Apple");
   });
 
@@ -410,47 +523,7 @@ describe("result order", () => {
     expect(selectedOption()).toBe("Crab apple");
   });
 
-  it("restores a list that mixes groups, a separator, and registered actions", async () => {
-    const { user, container } = renderWithUser(
-      <>
-        <MixedLayoutActions />
-        <Command palette="mixed-layout">
-          <div data-slot="command-input-wrapper">
-            <Command.Input placeholder="Search" />
-          </div>
-          <Command.List>
-            <Command.Loading />
-            <Command.Empty>Nothing found</Command.Empty>
-            <Command.Group heading="Navigation">
-              <Command.Item value="Go home">Go home</Command.Item>
-              <Command.Item value="Go to the map page">Go to the map page</Command.Item>
-            </Command.Group>
-            <Command.Separator />
-            <Command.Group heading="Utilities">
-              <Command.Item value="Copy URL">Copy URL</Command.Item>
-              <Command.Item value="Map legend">Map legend</Command.Item>
-            </Command.Group>
-            <Command.Actions />
-          </Command.List>
-        </Command>
-      </>,
-    );
-    const input = screen.getByPlaceholderText("Search");
-
-    function listLayout() {
-      return Array.from(container.querySelectorAll("[cmd-list] > *")).map((child) => {
-        if (child.hasAttribute("cmd-separator")) {
-          return "separator";
-        }
-
-        if (child.hasAttribute("cmd-actions")) {
-          return "actions";
-        }
-
-        return child.querySelector("[cmd-group-heading]")?.textContent ?? child.textContent;
-      });
-    }
-
+  describe("groups with a separator and registered actions", () => {
     const writtenOptions = [
       "Go home",
       "Go to the map page",
@@ -461,83 +534,84 @@ describe("result order", () => {
     ];
     const writtenLayout = ["Navigation", "separator", "Utilities", "actions"];
 
-    expect(shownOptions()).toEqual(writtenOptions);
-    expect(listLayout()).toEqual(writtenLayout);
+    it("orders blocks by their best match", async () => {
+      const { user } = renderWithUser(<MixedLayoutPalette />);
 
-    await user.type(input, "map");
+      await user.type(screen.getByRole("combobox"), "map");
 
-    // "Map legend" and "Map settings" start with the search, so their blocks come first.
-    expect(shownOptions()).toEqual([
-      "Map legend",
-      "Map settings",
-      "Open map",
-      "Go to the map page",
-    ]);
-    expect(listLayout()).toEqual(["Utilities", "actions", "Navigation"]);
-    expect(selectedOption()).toBe("Map legend");
+      expect(listLayout()).toEqual(["Utilities", "actions", "Navigation"]);
+      expect(shownOptions()).toEqual([
+        "Map legend",
+        "Map settings",
+        "Open map",
+        "Go to the map page",
+      ]);
+      expect(selectedOption()).toBe("Map legend");
+    });
 
-    const walked = [selectedOption()];
-    for (let step = 0; step < 3; step += 1) {
-      await user.keyboard("{ArrowDown}");
-      walked.push(selectedOption());
-    }
-    expect(walked).toEqual(shownOptions());
+    it("navigates through ranked groups and actions in their displayed order", async () => {
+      const { user } = renderWithUser(<MixedLayoutPalette />);
+      await user.type(screen.getByRole("combobox"), "map");
+      const expected = shownOptions();
 
-    await user.clear(input);
+      const visited = await walkResults(user, expected.length);
 
-    expect(shownOptions()).toEqual(writtenOptions);
-    expect(listLayout()).toEqual(writtenLayout);
+      expect(visited).toEqual(expected);
+    });
 
-    await user.type(input, "zzz");
-    expect(screen.getByText("Nothing found")).not.toBeNull();
+    it("restores the original layout after clearing a ranked search", async () => {
+      const { user } = renderWithUser(<MixedLayoutPalette />);
+      const input = screen.getByRole("combobox");
+      expect(shownOptions()).toEqual(writtenOptions);
+      expect(listLayout()).toEqual(writtenLayout);
 
-    await user.clear(input);
+      await user.type(input, "map");
+      await user.clear(input);
 
-    expect(shownOptions()).toEqual(writtenOptions);
-    expect(listLayout()).toEqual(writtenLayout);
+      expect(shownOptions()).toEqual(writtenOptions);
+      expect(listLayout()).toEqual(writtenLayout);
+    });
+
+    it("restores the layout after a second search with no matches", async () => {
+      const { user } = renderWithUser(<MixedLayoutPalette />);
+      const input = screen.getByRole("combobox");
+      await user.type(input, "map");
+      await user.clear(input);
+      await user.type(input, "zzz");
+      expect(screen.getByText("Nothing found")).toBeTruthy();
+
+      await user.clear(input);
+
+      expect(shownOptions()).toEqual(writtenOptions);
+      expect(listLayout()).toEqual(writtenLayout);
+    });
   });
 
-  it("orders groups by their best match and puts them back afterwards", async () => {
-    const { user, container } = renderWithUser(
-      <Command>
-        <Command.Input placeholder="Search" />
-        <Command.List>
-          <Command.Empty>Nothing found</Command.Empty>
-          <Command.Group heading="Fruit">
-            <Command.Item value="Crab apple">Crab apple</Command.Item>
-            <Command.Item value="Pineapple">Pineapple</Command.Item>
-          </Command.Group>
-          <Command.Separator />
-          <Command.Group heading="Companies">
-            <Command.Item value="Banana Republic">Banana Republic</Command.Item>
-            <Command.Item value="Apple">Apple</Command.Item>
-          </Command.Group>
-        </Command.List>
-      </Command>,
-    );
-    const input = screen.getByPlaceholderText("Search");
+  it("moves the group with the best match to the front", async () => {
+    const { user } = renderWithUser(<GroupedPalette />);
 
-    function listLayout() {
-      return Array.from(container.querySelectorAll("[cmd-list] > *")).map((child) => {
-        if (child.hasAttribute("cmd-separator")) {
-          return "separator";
-        }
-
-        return child.querySelector("[cmd-group-heading]")?.textContent ?? child.textContent;
-      });
-    }
-
-    expect(listLayout()).toEqual(["Fruit", "separator", "Companies"]);
-
-    await user.type(input, "app");
+    await user.type(screen.getByRole("combobox"), "app");
 
     expect(shownOptions()).toEqual(["Apple", "Crab apple", "Pineapple"]);
     expect(listLayout()).toEqual(["Companies", "Fruit"]);
     expect(selectedOption()).toBe("Apple");
+  });
+
+  it("moves from the best match into the next group on ArrowDown", async () => {
+    const { user } = renderWithUser(<GroupedPalette />);
+    await user.type(screen.getByRole("combobox"), "app");
 
     await user.keyboard("{ArrowDown}");
-    expect(selectedOption()).toBe("Crab apple");
 
+    expect(selectedOption()).toBe("Crab apple");
+  });
+
+  it("restores the original groups and separator after clearing the search", async () => {
+    const { user } = renderWithUser(<GroupedPalette />);
+    const input = screen.getByRole("combobox");
+    expect(listLayout()).toEqual(["Fruit", "separator", "Companies"]);
+
+    await user.type(input, "app");
     await user.clear(input);
 
     expect(shownOptions()).toEqual(["Crab apple", "Pineapple", "Banana Republic", "Apple"]);

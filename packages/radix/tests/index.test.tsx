@@ -33,8 +33,39 @@ function HouseActionRegistration() {
   return null;
 }
 
+function ActionPalette({ id }: { id: string }) {
+  return (
+    <Command palette={id}>
+      <Command.List>
+        <Command.Actions />
+      </Command.List>
+    </Command>
+  );
+}
+
+function createTestPalette(actionValue: string) {
+  const { Command, usePaletteActions } = createCommandPalette();
+
+  function RegisterAction() {
+    usePaletteActions([{ value: actionValue, onSelect: vi.fn() }]);
+
+    return null;
+  }
+
+  return function TestPalette() {
+    return (
+      <Command>
+        <RegisterAction />
+        <Command.List>
+          <Command.Actions />
+        </Command.List>
+      </Command>
+    );
+  };
+}
+
 describe("@cmdi/radix", () => {
-  it("supports a shadcn-style wrapper with manual dialog composition", async () => {
+  it("filters items inside a manually composed command dialog", async () => {
     const { user } = renderWithUser(
       <CommandDialog open onOpenChange={() => {}}>
         <Command>
@@ -56,8 +87,9 @@ describe("@cmdi/radix", () => {
     expect(screen.queryByText("Banana")).toBeNull();
   });
 
-  it("infers item value from rendered text and passes it to onSelect", async () => {
+  it("passes the item label without the keyboard shortcut to onSelect", async () => {
     const onSelect = vi.fn();
+
     const { user } = renderWithUser(
       <Command>
         <Command.List>
@@ -79,64 +111,22 @@ describe("@cmdi/radix", () => {
       <>
         <HouseActionRegistration />
 
-        <Command palette="house-actions">
-          <Command.List>
-            <Command.Actions />
-          </Command.List>
-        </Command>
-
-        <Command palette="company-actions">
-          <Command.List>
-            <Command.Actions />
-          </Command.List>
-        </Command>
+        <ActionPalette id="house-actions" />
+        <ActionPalette id="company-actions" />
       </>,
     );
 
     expect(screen.getAllByText("Add room")).toHaveLength(1);
   });
 
-  it("keeps actions isolated between createCommandPalette factories", () => {
-    const house = createCommandPalette();
-    const company = createCommandPalette();
-
-    function HousePaletteActions() {
-      house.usePaletteActions([
-        {
-          value: "House action",
-          onSelect: vi.fn(),
-        },
-      ]);
-
-      return null;
-    }
-
-    function CompanyPaletteActions() {
-      company.usePaletteActions([
-        {
-          value: "Company action",
-          onSelect: vi.fn(),
-        },
-      ]);
-
-      return null;
-    }
+  it("keeps actions separate across createCommandPalette calls", () => {
+    const HousePalette = createTestPalette("House action");
+    const CompanyPalette = createTestPalette("Company action");
 
     renderWithUser(
       <>
-        <house.Command>
-          <HousePaletteActions />
-          <house.Command.List>
-            <house.Command.Actions />
-          </house.Command.List>
-        </house.Command>
-
-        <company.Command>
-          <CompanyPaletteActions />
-          <company.Command.List>
-            <company.Command.Actions />
-          </company.Command.List>
-        </company.Command>
+        <HousePalette />
+        <CompanyPalette />
       </>,
     );
 
@@ -144,7 +134,7 @@ describe("@cmdi/radix", () => {
     expect(screen.getByText("Company action")).not.toBeNull();
   });
 
-  it("treats root value as the selected item value", () => {
+  it("selects only the item whose value matches the command root value", () => {
     renderWithUser(
       <Command value="banana">
         <Command.List>

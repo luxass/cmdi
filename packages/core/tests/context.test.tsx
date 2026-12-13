@@ -1,50 +1,40 @@
-import { act, render, waitFor } from "@testing-library/react";
-import { describe, it, expect, vi } from "vitest";
+import { act, renderHook, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   CommandProvider,
+  type CommandStoreOptions,
   createCommandStore,
   useCommandItem,
   useCommandState,
 } from "../src/index.js";
 
-function TestItem({
-  value,
-  keywords,
-  disabled,
-  testId,
-}: {
-  value: string;
-  keywords?: string[];
-  disabled?: boolean;
-  testId: string;
-}) {
-  const { isSelected, isVisible } = useCommandItem(value, keywords, disabled);
+function TestItem({ value }: { value: string }) {
+  useCommandItem(value);
+  return null;
+}
 
-  return (
-    <div data-testid={testId} data-selected={isSelected} data-visible={isVisible}>
-      {value}
-    </div>
-  );
+function renderCommandState(options: CommandStoreOptions = {}, values = ["apple", "banana"]) {
+  const store = createCommandStore(options);
+  const { result } = renderHook(() => useCommandState((state) => state), {
+    wrapper: ({ children }) => (
+      <CommandProvider store={store}>
+        {children}
+        {values.map((value) => (
+          <TestItem key={value} value={value} />
+        ))}
+      </CommandProvider>
+    ),
+  });
+
+  return { store, result };
 }
 
 describe("CommandProvider", () => {
-  it("provides initial state", () => {
-    let state: unknown;
-    const store = createCommandStore();
+  it("provides initial state before any items register", () => {
+    const { result } = renderCommandState({}, []);
 
-    function TestComponent() {
-      state = useCommandState((snapshot) => snapshot);
-      return null;
-    }
-
-    render(
-      <CommandProvider store={store}>
-        <TestComponent />
-      </CommandProvider>,
-    );
-
-    expect(state).toMatchObject({
+    expect(result.current).toMatchObject({
       search: "",
       value: null,
       selectedId: null,
@@ -54,212 +44,73 @@ describe("CommandProvider", () => {
     });
   });
 
-  it("registers items automatically and tracks the selected value", async () => {
-    let state: unknown;
-    const store = createCommandStore();
+  it("automatically registers mounted items", async () => {
+    const { result } = renderCommandState();
 
-    function TestComponent() {
-      state = useCommandState((snapshot) => snapshot);
-      return (
-        <>
-          <TestItem value="apple" testId="apple" />
-          <TestItem value="banana" testId="banana" />
-        </>
-      );
-    }
+    await waitFor(() => expect(result.current.filteredIds).toHaveLength(2));
+  });
 
-    render(
-      <CommandProvider store={store}>
-        <TestComponent />
-      </CommandProvider>,
-    );
+  it("selects the first item by default", async () => {
+    const { result } = renderCommandState();
 
-    await waitFor(() => {
-      expect((state as { filteredIds: string[] }).filteredIds).toHaveLength(2);
-      expect((state as { value: string | null }).value).toBe("apple");
-    });
+    await waitFor(() => expect(result.current.value).toBe("apple"));
   });
 
   it("filters items based on search", async () => {
-    let state: unknown;
-    const store = createCommandStore();
-
-    function Wrapper() {
-      state = useCommandState((snapshot) => snapshot);
-      return (
-        <>
-          <TestItem value="apple" testId="apple" />
-          <TestItem value="banana" testId="banana" />
-        </>
-      );
-    }
-
-    render(
-      <CommandProvider store={store}>
-        <Wrapper />
-      </CommandProvider>,
-    );
+    const { store, result } = renderCommandState();
 
     await act(async () => {
       store.setSearch("app");
     });
 
-    await waitFor(() => {
-      expect((state as { filteredIds: string[] }).filteredIds).toHaveLength(1);
-      expect((state as { value: string | null }).value).toBe("apple");
-    });
+    expect(result.current.filteredIds).toHaveLength(1);
+    expect(result.current.value).toBe("apple");
   });
 
-  it("supports a controlled selected value", async () => {
-    let state: unknown;
-    const store = createCommandStore({ value: "banana" });
+  it("selects the item matching the controlled value", async () => {
+    const { result } = renderCommandState({ value: "banana" });
 
-    function Wrapper() {
-      state = useCommandState((snapshot) => snapshot);
-      return (
-        <>
-          <TestItem value="apple" testId="apple" />
-          <TestItem value="banana" testId="banana" />
-        </>
-      );
-    }
-
-    render(
-      <CommandProvider store={store}>
-        <Wrapper />
-      </CommandProvider>,
-    );
-
-    await waitFor(() => {
-      expect((state as { value: string | null }).value).toBe("banana");
-      expect((state as { selectedId: string | null }).selectedId).not.toBeNull();
-    });
+    await waitFor(() => expect(result.current.selectedId).not.toBeNull());
+    expect(result.current.value).toBe("banana");
   });
 
-  it("calls onValueChange when selection changes", async () => {
+  it("calls onValueChange with the new selection", async () => {
     const onValueChange = vi.fn();
-    let state: unknown;
-    const store = createCommandStore({ onValueChange });
-
-    function Wrapper() {
-      state = useCommandState((snapshot) => snapshot);
-      return (
-        <>
-          <TestItem value="apple" testId="apple" />
-          <TestItem value="banana" testId="banana" />
-        </>
-      );
-    }
-
-    render(
-      <CommandProvider store={store}>
-        <Wrapper />
-      </CommandProvider>,
-    );
-
-    await waitFor(() => {
-      expect((state as { value: string | null }).value).toBe("apple");
-    });
+    const { store, result } = renderCommandState({ onValueChange });
+    await waitFor(() => expect(result.current.value).toBe("apple"));
 
     await act(async () => {
       store.selectNext();
     });
 
     expect(onValueChange).toHaveBeenCalledWith("banana");
-    expect((state as { value: string | null }).value).toBe("banana");
+    expect(result.current.value).toBe("banana");
   });
 
-  it("loops navigation when loop is true", async () => {
-    let state: unknown;
-    const store = createCommandStore({ loop: true });
-
-    function Wrapper() {
-      state = useCommandState((snapshot) => snapshot);
-      return (
-        <>
-          <TestItem value="apple" testId="apple" />
-          <TestItem value="banana" testId="banana" />
-        </>
-      );
-    }
-
-    render(
-      <CommandProvider store={store}>
-        <Wrapper />
-      </CommandProvider>,
-    );
+  it.each([
+    { loop: true, expected: "apple" },
+    { loop: false, expected: "banana" },
+  ])("selects $expected past the last item with loop=$loop", async ({ loop, expected }) => {
+    const { store, result } = renderCommandState({ loop });
+    await waitFor(() => expect(result.current.value).toBe("apple"));
 
     await act(async () => {
       store.selectNext();
       store.selectNext();
     });
 
-    expect((state as { value: string | null }).value).toBe("apple");
+    expect(result.current.value).toBe(expected);
   });
 
-  it("does not loop navigation when loop is false", async () => {
-    let state: unknown;
-    const store = createCommandStore({ loop: false });
-
-    function Wrapper() {
-      state = useCommandState((snapshot) => snapshot);
-      return (
-        <>
-          <TestItem value="apple" testId="apple" />
-          <TestItem value="banana" testId="banana" />
-        </>
-      );
-    }
-
-    render(
-      <CommandProvider store={store}>
-        <Wrapper />
-      </CommandProvider>,
-    );
-
-    await act(async () => {
-      store.selectNext();
-      store.selectNext();
-    });
-
-    expect((state as { value: string | null }).value).toBe("banana");
-  });
-
-  it("handles a custom filter function", async () => {
-    const customFilter = vi.fn((value: string, search: string) => {
-      if (value.includes(search)) {
-        return 1;
-      }
-      return 0;
-    });
-
-    let state: unknown;
-    const store = createCommandStore({ filter: customFilter });
-
-    function Wrapper() {
-      state = useCommandState((snapshot) => snapshot);
-      return (
-        <>
-          <TestItem value="hello world" testId="hello" />
-          <TestItem value="goodbye world" testId="goodbye" />
-        </>
-      );
-    }
-
-    render(
-      <CommandProvider store={store}>
-        <Wrapper />
-      </CommandProvider>,
-    );
+  it("uses the custom filter to match items", async () => {
+    const filter = vi.fn((value: string, search: string) => (value.includes(search) ? 1 : 0));
+    const { store, result } = renderCommandState({ filter }, ["hello world", "goodbye world"]);
 
     await act(async () => {
       store.setSearch("hello");
     });
 
-    expect(customFilter).toHaveBeenCalled();
-
-    await waitFor(() => {
-      expect((state as { filteredIds: string[] }).filteredIds).toHaveLength(1);
-    });
+    expect(filter).toHaveBeenCalled();
+    expect(result.current.filteredIds).toHaveLength(1);
   });
 });

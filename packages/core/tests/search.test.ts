@@ -34,45 +34,48 @@ describe("score", () => {
 });
 
 describe("fuzzySearch", () => {
-  it("returns all items for empty search", () => {
+  it("returns all items in their original order for an empty search", () => {
     const items = new Map([
-      ["1", { value: "apple" }],
-      ["2", { value: "banana" }],
+      ["first", { value: "apple" }],
+      ["second", { value: "banana" }],
     ]);
-    const result = fuzzySearch(items, "");
-    expect(result).toHaveLength(2);
-    expect(result).toContain("1");
-    expect(result).toContain("2");
+
+    const results = fuzzySearch(items, "");
+
+    expect(results).toEqual(["first", "second"]);
   });
 
-  it("filters items by search", () => {
+  it("excludes items that do not match the query", () => {
     const items = new Map([
-      ["1", { value: "apple" }],
-      ["2", { value: "banana" }],
-      ["3", { value: "cherry" }],
+      ["apple", { value: "apple" }],
+      ["banana", { value: "banana" }],
+      ["cherry", { value: "cherry" }],
     ]);
-    const result = fuzzySearch(items, "app");
-    expect(result).toContain("1");
-    expect(result).not.toContain("2");
-    expect(result).not.toContain("3");
+
+    const results = fuzzySearch(items, "app");
+
+    expect(results).toEqual(["apple"]);
   });
 
-  it("sorts by relevance", () => {
+  it("ranks an exact match ahead of a prefix match", () => {
     const items = new Map([
-      ["1", { value: "application" }],
-      ["2", { value: "apple" }],
+      ["prefix", { value: "apple pie" }],
+      ["exact", { value: "apple" }],
     ]);
-    const result = fuzzySearch(items, "apple");
-    expect(result[0]).toBe("2"); // exact match first
+
+    const results = fuzzySearch(items, "apple");
+
+    expect(results).toEqual(["exact", "prefix"]);
   });
 
   it("searches keywords when provided", () => {
     const items = new Map([
-      ["1", { value: "copy", keywords: ["duplicate", "clipboard"] }],
-      ["2", { value: "paste", keywords: ["insert"] }],
+      ["copy", { value: "copy", keywords: ["duplicate", "clipboard"] }],
+      ["paste", { value: "paste", keywords: ["insert"] }],
     ]);
-    const result = fuzzySearch(items, "clipboard");
-    expect(result).toContain("1");
-    expect(result).not.toContain("2");
+
+    const results = fuzzySearch(items, "clipboard");
+
+    expect(results).toEqual(["copy"]);
   });
 });

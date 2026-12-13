@@ -64,8 +64,11 @@ describe("selection", () => {
       { id: "d", disabled: true },
     ]);
 
-    expect(walk(store, "selectNext", 3)).toEqual(["c", "a", "c"]);
-    expect(walk(store, "selectPrev", 3)).toEqual(["a", "c", "a"]);
+    const forward = walk(store, "selectNext", 3);
+    const backward = walk(store, "selectPrev", 3);
+
+    expect(forward).toEqual(["c", "a", "c"]);
+    expect(backward).toEqual(["a", "c", "a"]);
   });
 
   it("stops at the ends when loop is off", () => {
@@ -74,8 +77,11 @@ describe("selection", () => {
       { loop: false },
     );
 
-    expect(walk(store, "selectNext", 3)).toEqual(["d", "d", "d"]);
-    expect(walk(store, "selectPrev", 3)).toEqual(["b", "b", "b"]);
+    const forward = walk(store, "selectNext", 3);
+    const backward = walk(store, "selectPrev", 3);
+
+    expect(forward).toEqual(["d", "d", "d"]);
+    expect(backward).toEqual(["b", "b", "b"]);
   });
 
   it("selects the best match when the search changes", () => {
@@ -130,9 +136,9 @@ describe("unregisterItem", () => {
     expect(store.getState().filteredIds).toEqual(["apple"]);
 
     store.unregisterItem("banana");
-    expect(Array.from(store.getState().items.keys())).toEqual(["apple"]);
-
     store.setSearch("");
+
+    expect(Array.from(store.getState().items.keys())).toEqual(["apple"]);
     expect(store.getState().filteredIds).toEqual(["apple"]);
   });
 
@@ -149,7 +155,7 @@ describe("unregisterItem", () => {
 });
 
 describe("registration batches", () => {
-  it("notifies once for every item registered in a batch", () => {
+  it("sends one notification for the entire registration batch", () => {
     const store = createStoreWithItems(["a"]);
     const listener = vi.fn();
     store.subscribe(listener);
@@ -158,7 +164,9 @@ describe("registration batches", () => {
     store.registerItem("b", { id: "b", value: "b" });
     store.registerItem("c", { id: "c", value: "c" });
     store.unregisterItem("a");
+
     expect(listener).not.toHaveBeenCalled();
+
     store.endRegistrationBatch();
 
     expect(listener).toHaveBeenCalledTimes(1);
@@ -174,9 +182,13 @@ describe("registration batches", () => {
     store.beginRegistrationBatch();
     store.registerItem("b", { id: "b", value: "b" });
     store.subscribe(listener);
+
     expect(store.getSnapshot?.()).toBe(before);
+
     store.registerItem("c", { id: "c", value: "c" });
+
     expect(store.getSnapshot?.()).toBe(before);
+
     store.endRegistrationBatch();
 
     expect(listener).toHaveBeenCalledTimes(1);
@@ -202,7 +214,9 @@ describe("registration batches", () => {
     store.beginRegistrationBatch();
     store.registerItem("a", { id: "a", value: "a" });
     store.endRegistrationBatch();
+
     expect(listener).not.toHaveBeenCalled();
+
     store.endRegistrationBatch();
 
     expect(listener).toHaveBeenCalledTimes(1);
@@ -215,11 +229,13 @@ describe("registration batches", () => {
 
     store.beginRegistrationBatch();
     store.registerItem("a", { id: "a", value: "a" });
+
     await Promise.resolve();
 
     expect(listener).toHaveBeenCalledTimes(1);
 
     store.registerItem("b", { id: "b", value: "b" });
+
     expect(listener).toHaveBeenCalledTimes(2);
   });
 });

@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { CommandItem, GroupContext } from "./components";
+import { CommandItem, GroupContext, ListOrderContext } from "./components";
 import {
   RegistrationBatchEnd,
   RegistrationBatchStart,
@@ -181,6 +181,17 @@ export const CommandActions = React.forwardRef<HTMLDivElement, CommandActionsPro
     // Inside a Command.Group the actions belong to that group, which already hides itself.
     // Outside a group the block is its own unit, so it hides itself while no action matches.
     const enclosingGroupId = React.useContext(GroupContext);
+
+    // Reordering keyed actions changes the DOM without registering any new items.
+    const requestOrderCheck = React.useContext(ListOrderContext);
+    const previousActions = React.useRef(actions);
+    React.useLayoutEffect(() => {
+      const previous = previousActions.current;
+      previousActions.current = actions;
+      // Initial registration and removal already cause the list to sync.
+      if (previous !== actions && previous.length && actions.length) requestOrderCheck?.();
+    }, [actions, requestOrderCheck]);
+
     const ownBlockId = React.useId();
     const blockId = enclosingGroupId ?? ownBlockId;
     const hasVisibleItem = useCommandState((state) => hasVisibleGroup(state, blockId));

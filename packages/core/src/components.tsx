@@ -27,6 +27,9 @@ import type { CommandStore, CommandStoreOptions } from "./types";
  */
 export const GroupContext = React.createContext<string | null>(null);
 
+/** Lets mounted actions request an order check when React moves existing rows. */
+export const ListOrderContext = React.createContext<(() => void) | null>(null);
+
 function normalizeText(value: string) {
   return value.replace(/\s+/g, " ").trim();
 }
@@ -243,6 +246,10 @@ export const CommandList = React.forwardRef<HTMLDivElement, CommandListProps>(fu
   const store = useStore();
   const listId = useCommandListId();
   const listRef = React.useRef<HTMLDivElement>(null);
+  const [actionRevision, requestOrderCheck] = React.useReducer(
+    (revision: number) => revision + 1,
+    0,
+  );
   const filteredIds = useCommandState((state) => state.filteredIds);
   const search = useCommandState((state) => state.search);
 
@@ -295,7 +302,7 @@ export const CommandList = React.forwardRef<HTMLDivElement, CommandListProps>(fu
 
     // The DOM is now in the order the user sees. Arrow keys follow the store's order, so tell it.
     store.syncOrder(getItemIdsInDomOrder(list));
-  }, [filteredIds, restoreWrittenOrder, search, store]);
+  }, [actionRevision, filteredIds, restoreWrittenOrder, search, store]);
 
   React.useEffect(() => {
     let lastSelectedId: string | null = null;
@@ -335,7 +342,7 @@ export const CommandList = React.forwardRef<HTMLDivElement, CommandListProps>(fu
       className={className}
       role="listbox"
     >
-      {children}
+      <ListOrderContext.Provider value={requestOrderCheck}>{children}</ListOrderContext.Provider>
     </div>
   );
 });

@@ -59,5 +59,3 @@ jobs:
           title: "chore(registry): update cmdi adapters to ^${{ steps.registry.outputs.version }}"
           body: |-
             Update the shadcn registry to use the published cmdi ${{ steps.registry.outputs.version }} adapters. Verified core, Radix and Base UI on npm.
-
-            Made with GPT-6.3 Astra in Pi.

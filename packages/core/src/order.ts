@@ -28,10 +28,17 @@ const UNRANKED = Number.MAX_SAFE_INTEGER;
 
 /** Sorts by rank and keeps the current order for equal ranks. */
 function sortByRank<T>(entries: T[], rankOf: (entry: T) => number) {
-  return entries
-    .map((entry, index) => ({ entry, index, rank: rankOf(entry) }))
-    .sort((left, right) => left.rank - right.rank || left.index - right.index)
-    .map((ranked) => ranked.entry);
+  if (entries.length < 2) return entries;
+  const ranks = entries.map(rankOf);
+  for (let index = 1; index < ranks.length; index++) {
+    if (ranks[index] < ranks[index - 1]) {
+      return entries
+        .map((entry, position) => ({ entry, rank: ranks[position] }))
+        .sort((left, right) => left.rank - right.rank)
+        .map((ranked) => ranked.entry);
+    }
+  }
+  return entries;
 }
 
 /**
@@ -43,13 +50,15 @@ function permuteInPlace(current: Element[], ordered: Element[]) {
     return;
   }
 
-  const markers = current.map((node) => {
+  const markers = current.map((node, index) => {
+    if (node === ordered[index]) return null;
     const marker = node.ownerDocument.createComment("");
     node.before(marker);
     return marker;
   });
 
   for (const [index, marker] of markers.entries()) {
+    if (!marker) continue;
     const node = ordered[index];
     if (node) {
       marker.before(node);
@@ -71,9 +80,13 @@ function findDirectChild(container: Element, node: Element) {
 
 /** Item ids in the order they appear in the list element. */
 export function getItemIdsInDomOrder(list: Element): string[] {
-  return Array.from(list.querySelectorAll(ITEM_SELECTOR))
-    .map((item) => item.id)
-    .filter((id) => id !== "");
+  const ids: string[] = [];
+  const items = list.querySelectorAll(ITEM_SELECTOR);
+  for (let index = 0; index < items.length; index++) {
+    const id = items[index]?.id;
+    if (id) ids.push(id);
+  }
+  return ids;
 }
 
 /** Expand virtual blocks in place so navigation includes offscreen rows. */

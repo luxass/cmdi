@@ -8,6 +8,7 @@ import {
   useEffect,
 } from "react";
 
+import { filteredIdSet } from "./search";
 import type { CommandProviderProps, CommandState, CommandStore } from "./types";
 
 interface CommandContextValue {
@@ -58,34 +59,45 @@ export function useCommandPalette(): string {
   return palette;
 }
 
-const filteredIdSets = new WeakMap<string[], Set<string>>();
+const visibleGroups = new WeakMap<CommandState["items"], WeakMap<string[], Set<string>>>();
 
-/**
- * Whether an item is in the current results, without scanning the results array.
- *
- * Every mounted item, group and action block asks this each time the store changes, and the store
- * changes once per item while a list mounts. With an array scan per question, mounting 2,000
- * items took about seven times longer than with this lookup. The set is built once per
- * `filteredIds` array; the store never changes an array in place, it replaces it.
- */
-export function isInFilteredIds(state: CommandState, id: string): boolean {
-  let ids = filteredIdSets.get(state.filteredIds);
-  if (!ids) {
-    ids = new Set(state.filteredIds);
-    filteredIdSets.set(state.filteredIds, ids);
+/** Share a single pass over the results across groups, action blocks and selection changes. */
+export function hasVisibleGroup(state: CommandState, id: string) {
+  let results = visibleGroups.get(state.items);
+  if (!results) {
+    results = new WeakMap();
+    visibleGroups.set(state.items, results);
   }
-
-  return ids.has(id);
+  let groups = results.get(state.filteredIds);
+  if (!groups) {
+    groups = new Set();
+    for (const itemId of state.filteredIds) {
+      const group = state.items.get(itemId)?.groupId;
+      if (group) groups.add(group);
+    }
+    results.set(state.filteredIds, groups);
+  }
+  return groups.has(id);
 }
 
 export function useCommandState<T>(selector: (state: CommandState) => T): T {
+  return useStoreSelector(selector);
+}
+
+function useStoreSelector<T>(selector: (state: CommandState) => T, itemId?: string): T {
   const store = useStore();
   const getSnapshot = () => selector(store.getSnapshot ? store.getSnapshot() : store.getState());
 
   // The third argument is the snapshot for server rendering. Without it React throws
   // "Missing getServerSnapshot" as soon as a palette is rendered on a server.
   return useSyncExternalStore(
-    useCallback((callback) => store.subscribe(callback), [store]),
+    useCallback(
+      (callback) =>
+        itemId && store.subscribeItem
+          ? store.subscribeItem(itemId, callback)
+          : store.subscribe(callback),
+      [itemId, store],
+    ),
     getSnapshot,
     getSnapshot,
   );
@@ -147,16 +159,16 @@ export function useCommandItem(
   const store = useStore();
   const id = useId();
   // A primitive snapshot lets selection and visibility share one subscription.
-  const status = useCommandState((state) => {
+  const status = useStoreSelector((state) => {
     if (state.search) {
       // An unregistered item without a value must render once so we can read its text.
-      const visible = state.items.has(id) ? isInFilteredIds(state, id) : !value;
+      const visible = state.items.has(id) ? filteredIdSet(state.filteredIds).has(id) : !value;
       if (!visible) {
         return "hidden";
       }
     }
     return state.selectedId === id ? "selected" : "visible";
-  });
+  }, id);
   const isSelected = status === "selected";
   const isVisible = status !== "hidden";
   // A remounted node needs its inferred data-value again. Explicit values are rendered by React.

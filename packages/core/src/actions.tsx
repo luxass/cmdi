@@ -1,10 +1,10 @@
 import * as React from "react";
 
-import { CommandItem, GroupContext } from "./components";
+import { CommandItem, GroupContext, ListOrderContext } from "./components";
 import {
   RegistrationBatchEnd,
   RegistrationBatchStart,
-  isInFilteredIds,
+  hasVisibleGroup,
   useCommandState,
   useOptionalCommandPalette,
 } from "./context";
@@ -210,17 +210,38 @@ const MountedActions = React.forwardRef<HTMLDivElement, MountedActionsProps>(
     // Inside a Command.Group the actions belong to that group, which already hides itself.
     // Outside a group the block is its own unit, so it hides itself while no action matches.
     const enclosingGroupId = React.useContext(GroupContext);
+
+    // Reordering keyed actions changes the DOM without registering any new items.
+    const requestOrderCheck = React.useContext(ListOrderContext);
+    const previousActions = React.useRef(actions);
+    React.useLayoutEffect(() => {
+      const previous = previousActions.current;
+      previousActions.current = actions;
+      // Initial registration and removal already cause the list to sync.
+      if (previous !== actions && previous.length && actions.length) requestOrderCheck?.();
+    }, [actions, requestOrderCheck]);
+
     const ownBlockId = React.useId();
     const blockId = enclosingGroupId ?? ownBlockId;
-    const hasVisibleItem = useCommandState((state) => {
-      for (const item of state.items.values()) {
-        if (item.groupId === blockId && isInFilteredIds(state, item.id)) {
-          return true;
-        }
-      }
+    const hasVisibleItem = useCommandState((state) => hasVisibleGroup(state, blockId));
 
-      return false;
-    });
+    // Registration changes the block's visibility. Reuse its children while the
+    // action snapshot is unchanged instead of rendering every item a second time.
+    const actionItems = React.useMemo(
+      () =>
+        actions.map((action) => (
+          <CommandItem
+            key={action.id ?? action.value}
+            value={action.value}
+            keywords={action.keywords}
+            disabled={action.disabled}
+            onSelect={() => action.onSelect()}
+          >
+            {action.value}
+          </CommandItem>
+        )),
+      [actions],
+    );
 
     if (actions.length === 0) {
       return null;
@@ -230,17 +251,7 @@ const MountedActions = React.forwardRef<HTMLDivElement, MountedActionsProps>(
       <GroupContext.Provider value={blockId}>
         <div ref={ref} cmd-actions="" className={className} hidden={!hasVisibleItem} {...props}>
           <RegistrationBatchStart />
-          {actions.map((action) => (
-            <CommandItem
-              key={action.id ?? action.value}
-              value={action.value}
-              keywords={action.keywords}
-              disabled={action.disabled}
-              onSelect={() => action.onSelect()}
-            >
-              {action.value}
-            </CommandItem>
-          ))}
+          {actionItems}
           <RegistrationBatchEnd />
         </div>
       </GroupContext.Provider>

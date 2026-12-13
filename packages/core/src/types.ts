@@ -39,6 +39,8 @@ export interface CommandStore {
   /** React snapshot reads must not flush a partially registered list. */
   getSnapshot?: () => CommandState;
   subscribe: (callback: () => void) => () => void;
+  /** Subscribe only to changes that can affect this item's visibility or selection. */
+  subscribeItem?: (id: string, callback: () => void) => () => void;
   configure: (options: CommandStoreOptions) => void;
   getConfig: () => CommandStoreOptions;
   setSearch: (value: string) => void;

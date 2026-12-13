@@ -112,9 +112,12 @@ function StoreNotificationCounter({ notifications }: { notifications: { count: n
 function CountingPalette({
   items,
   notifications,
+  inferValues = false,
 }: {
   items: string[];
   notifications: { count: number };
+  /** Leave out the value prop, so each item reads its value from its text. */
+  inferValues?: boolean;
 }) {
   return (
     <Command>
@@ -123,7 +126,7 @@ function CountingPalette({
       <Command.List>
         <Command.Group heading="Fruit">
           {items.map((item) => (
-            <Command.Item key={item} value={item}>
+            <Command.Item key={item} value={inferValues ? undefined : item}>
               {item}
             </Command.Item>
           ))}
@@ -153,6 +156,57 @@ describe("registration batching", () => {
     expect(screen.getAllByRole("option")).toHaveLength(200);
     expect(selectedOption()).toBe("Item 1");
     expect(notifications.count).toBeLessThan(5);
+  });
+
+  it("updates the store a few times when items read their value from their text", async () => {
+    const notifications = { count: 0 };
+    const { user } = renderWithUser(
+      <CountingPalette items={manyItems} notifications={notifications} inferValues />,
+    );
+
+    expect(screen.getAllByRole("option")).toHaveLength(200);
+    expect(selectedOption()).toBe("Item 1");
+    expect(notifications.count).toBeLessThan(5);
+
+    await user.type(screen.getByPlaceholderText("Search"), "Item 150");
+    expect(shownOptions()).toEqual(["Item 150"]);
+  });
+
+  it("keeps the inferred label for clicks and keyboard selection after filtering", async () => {
+    const selected: string[] = [];
+    function Palette({ label, value }: { label: string; value?: string }) {
+      return (
+        <Command>
+          <Command.Input placeholder="Search" />
+          <Command.List>
+            <Command.Item value={value} onSelect={(next) => selected.push(next)}>
+              <span data-slot="icon">Icon</span>
+              <span>Open</span> {label}
+              <kbd>⌘O</kbd>
+            </Command.Item>
+            <Command.Item value="Other">Other</Command.Item>
+          </Command.List>
+        </Command>
+      );
+    }
+
+    const { user, rerender, getByRole } = renderWithUser(<Palette label="file" />);
+    const input = screen.getByPlaceholderText("Search");
+    const option = () => getByRole("option", { name: /Open/ });
+    expect(option().getAttribute("data-value")).toBe("Open file");
+    await user.click(option());
+    await user.type(input, "Other");
+    expect(screen.queryByText("Open")).toBeNull();
+    rerender(<Palette label="folder" />);
+    await user.clear(input);
+    expect(option().getAttribute("data-value")).toBe("Open folder");
+    await user.type(input, "folder{Enter}");
+    await user.clear(input);
+    rerender(<Palette label="folder" value="custom" />);
+    await user.click(option());
+    rerender(<Palette label="tab" />);
+    await user.click(option());
+    expect(selected).toEqual(["Open file", "Open folder", "custom", "Open tab"]);
   });
 
   it("updates the store a few times when items are added to a mounted list", () => {

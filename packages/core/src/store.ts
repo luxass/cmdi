@@ -135,9 +135,8 @@ export function createCommandStore(options: CommandStoreOptions = {}): CommandSt
   // which is only known once the list has put the results in their visible order.
   let selectFirstOnNextSync = false;
 
-  // True until the user or the caller picks an item. Items register in the order their effects
-  // run, not the order they are shown: an item without a value prop infers it from its text and
-  // registers a render later. While this is true and nothing is ranked, syncOrder moves the
+  // True until the user or the caller picks an item. Items added later can appear before
+  // already registered siblings. While this is true and nothing is ranked, syncOrder moves the
   // selection to the first item in the visible order.
   let selectionIsAutomatic = config.value === undefined && config.initialValue === null;
 
@@ -332,8 +331,13 @@ export function createCommandStore(options: CommandStoreOptions = {}): CommandSt
       };
     },
 
+    // React subscribes and checks the snapshot between sibling registration effects.
+    // Neither operation should copy the item map or filter the partial list.
+    getSnapshot() {
+      return state;
+    },
+
     subscribe(callback: () => void) {
-      applyPendingItems();
       listeners.add(callback);
       return () => {
         listeners.delete(callback);

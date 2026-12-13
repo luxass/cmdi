@@ -4,7 +4,7 @@ import {
   CommandProvider,
   RegistrationBatchEnd,
   RegistrationBatchStart,
-  isInFilteredIds,
+  hasVisibleGroup,
   useCommandItem,
   useCommandListId,
   useCommandState,
@@ -454,15 +454,7 @@ export interface CommandGroupProps extends React.HTMLAttributes<HTMLDivElement> 
 export const CommandGroup = React.forwardRef<HTMLDivElement, CommandGroupProps>(
   function CommandGroup({ children, heading, className, forceMount, value, ...props }, ref) {
     const groupId = React.useId();
-    const isVisible = useCommandState((state) => {
-      for (const item of state.items.values()) {
-        if (item.groupId === groupId && isInFilteredIds(state, item.id)) {
-          return true;
-        }
-      }
-
-      return false;
-    });
+    const isVisible = useCommandState((state) => hasVisibleGroup(state, groupId));
 
     const hidden = !forceMount && !isVisible;
 

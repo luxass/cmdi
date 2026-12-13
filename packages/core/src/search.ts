@@ -1,7 +1,20 @@
-export function score(value: string, search: string): number {
-  value = value.toLowerCase().trim();
-  search = search.toLowerCase().trim();
+const filteredIdSets = new WeakMap<string[], Set<string>>();
 
+/** The store replaces result arrays instead of changing them in place. */
+export function filteredIdSet(ids: string[]) {
+  let set = filteredIdSets.get(ids);
+  if (!set) {
+    set = new Set(ids);
+    filteredIdSets.set(ids, set);
+  }
+  return set;
+}
+
+export function score(value: string, search: string): number {
+  return scoreNormalized(value.toLowerCase().trim(), search.toLowerCase().trim());
+}
+
+function scoreNormalized(value: string, search: string): number {
   if (search === "") return 1;
   if (value === search) return 1;
 
@@ -12,25 +25,13 @@ export function score(value: string, search: string): number {
   if (value.includes(search)) return 0.7;
 
   // Fuzzy match
-  let searchIdx = 0;
-  let valueIdx = 0;
-  let matchedCount = 0;
-
-  while (searchIdx < search.length && valueIdx < value.length) {
-    if (search[searchIdx] === value[valueIdx]) {
-      searchIdx++;
-      matchedCount++;
-    }
-    valueIdx++;
+  let end = 0;
+  for (let index = 0; index < search.length; index++) {
+    const match = value.indexOf(search[index], end);
+    if (match === -1) return 0;
+    end = match + 1;
   }
-
-  if (searchIdx === search.length) {
-    // All characters matched - calculate score based on how spread out they were
-    const spread = valueIdx - matchedCount;
-    return Math.max(0.1, 0.5 - spread * 0.05);
-  }
-
-  return 0;
+  return Math.max(0.1, 0.5 - (end - search.length) * 0.05);
 }
 
 export function fuzzySearch(
@@ -38,8 +39,13 @@ export function fuzzySearch(
   search: string,
   filter?: (value: string, search: string, keywords?: string[]) => number,
 ): string[] {
-  const searcher = filter ?? score;
+  // Custom filters receive the original strings and may return arbitrary scores.
+  const query = filter ? search : search.toLowerCase().trim();
+  const searcher =
+    filter ?? ((value: string) => scoreNormalized(value.toLowerCase().trim(), query));
   const results: Array<{ id: string; score: number }> = [];
+  let sorted = true;
+  let previousScore = Infinity;
 
   for (const [id, item] of items) {
     let bestScore = searcher(item.value, search, item.keywords);
@@ -54,10 +60,12 @@ export function fuzzySearch(
     }
 
     if (bestScore > 0) {
+      if (bestScore > previousScore) sorted = false;
+      previousScore = bestScore;
       results.push({ id, score: bestScore });
     }
   }
 
-  results.sort((a, b) => b.score - a.score);
+  if (!sorted) results.sort((a, b) => b.score - a.score);
   return results.map((result) => result.id);
 }

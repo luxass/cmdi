@@ -1,7 +1,7 @@
 import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { renderWithUser, screen } from "../../../test/test-utils";
+import { renderWithUser, screen, within } from "../../../test/test-utils";
 import {
   CommandActions,
   CommandList,
@@ -10,97 +10,72 @@ import {
   useCommandActions,
 } from "../src/index.js";
 
-function HouseActions() {
-  useCommandActions("house", [
-    {
-      value: "Add room",
-      onSelect: vi.fn(),
-    },
-  ]);
+function ActionPalette({ palette, children }: React.PropsWithChildren<{ palette: string }>) {
+  const [store] = React.useState(() => createCommandStore());
 
+  return (
+    <CommandProvider store={store} palette={palette}>
+      {children}
+      <CommandList aria-label={palette}>
+        <CommandActions />
+      </CommandList>
+    </CommandProvider>
+  );
+}
+
+function HouseActions() {
+  useCommandActions("house", [{ value: "Add room", onSelect: vi.fn() }]);
   return null;
 }
 
 function LocalActions() {
-  useCommandActions([
-    {
-      value: "Open settings",
-      onSelect: vi.fn(),
-    },
-  ]);
-
+  useCommandActions([{ value: "Open settings", onSelect: vi.fn() }]);
   return null;
 }
 
 describe("useCommandActions", () => {
-  it("isolates actions by palette id", () => {
-    const houseStore = createCommandStore();
-    const companyStore = createCommandStore();
-
+  it("shows actions only in the matching palette", () => {
     renderWithUser(
       <>
         <HouseActions />
-
-        <CommandProvider store={houseStore} palette="house">
-          <CommandList>
-            <CommandActions />
-          </CommandList>
-        </CommandProvider>
-
-        <CommandProvider store={companyStore} palette="company">
-          <CommandList>
-            <CommandActions />
-          </CommandList>
-        </CommandProvider>
+        <ActionPalette palette="house" />
+        <ActionPalette palette="company" />
       </>,
     );
 
-    expect(screen.getAllByText("Add room")).toHaveLength(1);
-    expect(screen.getByText("Add room")).not.toBeNull();
+    const house = within(screen.getByLabelText("house"));
+    const company = within(screen.getByLabelText("company"));
+
+    expect(house.getByText("Add room")).not.toBeNull();
+    expect(company.queryByText("Add room")).toBeNull();
   });
 
   it("unregisters actions on unmount", () => {
-    const houseStore = createCommandStore();
-
-    function Wrapper({ show }: { show: boolean }) {
-      return (
-        <>
-          {show ? <HouseActions /> : null}
-          <CommandProvider store={houseStore} palette="house">
-            <CommandList>
-              <CommandActions />
-            </CommandList>
-          </CommandProvider>
-        </>
-      );
-    }
-
-    const { rerender } = renderWithUser(<Wrapper show />);
+    const { rerender } = renderWithUser(
+      <>
+        <ActionPalette palette="house" />
+        <HouseActions />
+      </>,
+    );
 
     expect(screen.getByText("Add room")).not.toBeNull();
 
-    rerender(<Wrapper show={false} />);
+    rerender(<ActionPalette palette="house" />);
 
     expect(screen.queryByText("Add room")).toBeNull();
   });
 
-  it("can infer the palette from local context", () => {
-    const store = createCommandStore();
-
+  it("infers the palette from local context", () => {
     renderWithUser(
-      <CommandProvider store={store} palette="local">
+      <ActionPalette palette="local">
         <LocalActions />
-        <CommandList>
-          <CommandActions />
-        </CommandList>
-      </CommandProvider>,
+      </ActionPalette>,
     );
 
     expect(screen.getByText("Open settings")).not.toBeNull();
   });
 
   it("runs the handler from the latest render", async () => {
-    const store = createCommandStore();
     const reported: number[] = [];
 
     function CounterActions() {
@@ -121,11 +96,7 @@ describe("useCommandActions", () => {
     const { user } = renderWithUser(
       <>
         <CounterActions />
-        <CommandProvider store={store} palette="counter">
-          <CommandList>
-            <CommandActions />
-          </CommandList>
-        </CommandProvider>
+        <ActionPalette palette="counter" />
       </>,
     );
 

@@ -11,23 +11,63 @@ interface VirtualActionsProps extends React.HTMLAttributes<HTMLDivElement> {
   overscan?: number;
 }
 
+interface VirtualRows {
+  actions: CommandAction[];
+  rows: Map<string, CommandAction>;
+  nextId: number;
+}
+
+/** Preserve identity across removals without putting labels in DOM ids. */
+function reconcileRows(
+  prefix: string,
+  actions: CommandAction[],
+  previous?: VirtualRows,
+): VirtualRows {
+  let priorIds: Map<string, string> | undefined;
+  if (previous) {
+    priorIds = new Map();
+    for (const [id, action] of previous.rows) {
+      priorIds.set(action.id ?? action.value, id);
+    }
+  }
+
+  let nextId = previous?.nextId ?? 0;
+  const rows = new Map<string, CommandAction>();
+  for (const action of actions) {
+    const key = action.id ?? action.value;
+    const id = priorIds?.get(key) ?? `${prefix}-${nextId++}`;
+    priorIds?.delete(key);
+    rows.set(id, action);
+  }
+  return { actions, rows, nextId };
+}
+
 /** Register the data, not the mounted rows. Scrolling must never change the search results. */
 function useVirtualActions(actions: CommandAction[]) {
   const store = useStore();
   const prefix = React.useId();
   const groupId = React.useContext(GroupContext) ?? prefix;
-  const rows = React.useMemo(() => {
-    const entries = new Map<string, CommandAction>();
-    actions.forEach((action, index) => entries.set(`${prefix}-${index}`, action));
-    return entries;
-  }, [actions, prefix]);
+  const [snapshot, setSnapshot] = React.useState(() => reconcileRows(prefix, actions));
+  if (snapshot.actions !== actions) {
+    setSnapshot(reconcileRows(prefix, actions, snapshot));
+  }
+  const { rows } = snapshot;
   const registered = React.useRef(new Map<string, CommandAction>());
 
   React.useEffect(() => {
     store.beginRegistrationBatch();
     try {
+      // Existing entries retain their position in the store's map. Only reinsert the
+      // suffix after the first insertion or move, so metadata edits leave order alone.
+      const next = rows.keys();
+      let reordered = false;
       for (const id of registered.current.keys()) {
-        if (!rows.has(id)) store.unregisterItem(id);
+        if (!rows.has(id)) {
+          store.unregisterItem(id);
+          continue;
+        }
+        reordered ||= next.next().value !== id;
+        if (reordered) store.unregisterItem(id);
       }
       for (const [id, { value, disabled, keywords }] of rows) {
         store.registerItem(id, { id, value, disabled, keywords, groupId });
@@ -55,11 +95,7 @@ function useVirtualActions(actions: CommandAction[]) {
 }
 
 /** Measure relative to the list, including any groups or static items above the block. */
-function useVirtualWindow(
-  block: React.RefObject<HTMLDivElement | null>,
-  height: number,
-  ids: string[],
-) {
+function useVirtualWindow(block: React.RefObject<HTMLDivElement | null>, height: number) {
   const [range, setRange] = React.useState({ start: 0, end: 1 });
   React.useLayoutEffect(() => {
     const node = block.current;
@@ -76,19 +112,45 @@ function useVirtualWindow(
       );
     };
 
-    measure();
-    // The parent list can reorder groups in its layout effect after this one.
-    const frame = requestAnimationFrame(measure);
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
     observer?.observe(list);
     observer?.observe(node);
+
+    // Observe only the ancestors' direct children, never the moving window of
+    // options. Reconcile after DOM moves so unchanged siblings stay observed.
+    let preceding = new Set<Element>();
+    const updateSiblings = () => {
+      const next = new Set<Element>();
+      for (let child: Element | null = node; child && child !== list; child = child.parentElement) {
+        for (
+          let sibling = child.previousElementSibling;
+          sibling;
+          sibling = sibling.previousElementSibling
+        ) {
+          next.add(sibling);
+          if (!preceding.has(sibling)) observer?.observe(sibling);
+        }
+      }
+      for (const sibling of preceding) {
+        if (!next.has(sibling)) observer?.unobserve(sibling);
+      }
+      preceding = next;
+      measure();
+    };
+
+    const mutations = new MutationObserver(updateSiblings);
+    for (let parent = node.parentElement; parent; parent = parent.parentElement) {
+      mutations.observe(parent, { childList: true });
+      if (parent === list) break;
+    }
+    updateSiblings();
     list.addEventListener("scroll", measure, { passive: true });
     return () => {
-      cancelAnimationFrame(frame);
+      mutations.disconnect();
       observer?.disconnect();
       list.removeEventListener("scroll", measure);
     };
-  }, [block, height, ids]);
+  }, [block, height]);
   return range;
 }
 
@@ -114,17 +176,10 @@ export const VirtualActions = React.forwardRef<HTMLDivElement, VirtualActionsPro
 
     const height = Number.isFinite(itemHeight) && itemHeight > 0 ? itemHeight : 32;
     const buffer = Number.isFinite(overscan) ? Math.max(0, Math.floor(overscan)) : 4;
-    const range = useVirtualWindow(block, height, ids);
+    const range = useVirtualWindow(block, height);
     React.useLayoutEffect(() => {
       if (block.current) setVirtualOrder(block.current, ids);
     }, [ids]);
-
-    // The list's subscription can fire before an offscreen option has mounted.
-    React.useLayoutEffect(() => {
-      if (selectedId && rows.has(selectedId)) {
-        document.getElementById(selectedId)?.scrollIntoView({ block: "nearest" });
-      }
-    }, [selectedId, rows, ids]);
 
     const start = Math.max(0, range.start - buffer);
     const end = Math.min(ids.length, range.end + buffer);

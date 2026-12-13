@@ -359,11 +359,19 @@ export const CommandItem = React.forwardRef<HTMLDivElement, CommandItemProps>(fu
   const groupId = React.useContext(GroupContext);
   const localRef = React.useRef<HTMLDivElement>(null);
   const [resolvedValue, setResolvedValue] = React.useState(value);
+
+  /** The item's text without icons and shortcuts, or undefined before it is rendered. */
+  const inferItemValue = React.useCallback(() => {
+    const node = localRef.current;
+    return node ? normalizeText(extractItemText(node)) || undefined : undefined;
+  }, []);
+
   const { id, isSelected, isVisible } = useCommandItem(
     resolvedValue,
     keywords,
     disabled,
     groupId ?? undefined,
+    inferItemValue,
   );
   const store = useStore();
 
@@ -373,16 +381,11 @@ export const CommandItem = React.forwardRef<HTMLDivElement, CommandItemProps>(fu
       return;
     }
 
-    const node = localRef.current;
-    if (!node) {
-      return;
-    }
-
-    const inferredValue = normalizeText(extractItemText(node));
+    const inferredValue = inferItemValue();
     if (inferredValue && inferredValue !== resolvedValue) {
       setResolvedValue(inferredValue);
     }
-  }, [children, resolvedValue, value]);
+  }, [children, inferItemValue, resolvedValue, value]);
 
   if (!isVisible && !forceMount) {
     return null;

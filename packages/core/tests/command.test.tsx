@@ -112,9 +112,12 @@ function StoreNotificationCounter({ notifications }: { notifications: { count: n
 function CountingPalette({
   items,
   notifications,
+  inferValues = false,
 }: {
   items: string[];
   notifications: { count: number };
+  /** Leave out the value prop, so each item reads its value from its text. */
+  inferValues?: boolean;
 }) {
   return (
     <Command>
@@ -123,7 +126,7 @@ function CountingPalette({
       <Command.List>
         <Command.Group heading="Fruit">
           {items.map((item) => (
-            <Command.Item key={item} value={item}>
+            <Command.Item key={item} value={inferValues ? undefined : item}>
               {item}
             </Command.Item>
           ))}
@@ -153,6 +156,20 @@ describe("registration batching", () => {
     expect(screen.getAllByRole("option")).toHaveLength(200);
     expect(selectedOption()).toBe("Item 1");
     expect(notifications.count).toBeLessThan(5);
+  });
+
+  it("updates the store a few times when items read their value from their text", async () => {
+    const notifications = { count: 0 };
+    const { user } = renderWithUser(
+      <CountingPalette items={manyItems} notifications={notifications} inferValues />,
+    );
+
+    expect(screen.getAllByRole("option")).toHaveLength(200);
+    expect(selectedOption()).toBe("Item 1");
+    expect(notifications.count).toBeLessThan(5);
+
+    await user.type(screen.getByPlaceholderText("Search"), "Item 150");
+    expect(shownOptions()).toEqual(["Item 150"]);
   });
 
   it("updates the store a few times when items are added to a mounted list", () => {

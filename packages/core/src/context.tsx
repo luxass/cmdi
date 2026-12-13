@@ -149,11 +149,16 @@ export function RegistrationBatchEnd() {
   return null;
 }
 
+/**
+ * Registers a command item with the store. `inferValue` reads the value from the rendered item
+ * when `value` is not known yet. Pass a stable function, for example from useCallback.
+ */
 export function useCommandItem(
   value: string | undefined,
   keywords?: string[],
   disabled?: boolean,
   groupId?: string,
+  inferValue?: () => string | undefined,
 ) {
   const store = useStore();
   const id = useId();
@@ -176,13 +181,26 @@ export function useCommandItem(
 
   // Registering again updates the item in place. Unregistering on every change instead would
   // move the item to the end of the order and drop the selection when it was the selected one.
+  //
+  // An item without a value prop reads its value from its text. Reading it here, and not only
+  // after the item re-renders with the value, registers the item in the same commit as its
+  // siblings. That commit is batched, so a list of 2,000 such items updates the store once
+  // instead of once per item.
   useEffect(() => {
-    if (value) {
-      store.registerItem(id, { id, value, keywords: stableKeywords, disabled, groupId });
+    const registeredValue = value || inferValue?.();
+
+    if (registeredValue) {
+      store.registerItem(id, {
+        id,
+        value: registeredValue,
+        keywords: stableKeywords,
+        disabled,
+        groupId,
+      });
     } else {
       store.unregisterItem(id);
     }
-  }, [id, value, stableKeywords, disabled, groupId, store]);
+  }, [id, value, stableKeywords, disabled, groupId, store, inferValue]);
 
   useEffect(() => {
     return () => {

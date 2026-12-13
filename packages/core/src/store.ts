@@ -1,4 +1,4 @@
-import { fuzzySearch } from "./search";
+import { filteredIdSet, fuzzySearch } from "./search";
 import type { CommandItemData, CommandState, CommandStore, CommandStoreOptions } from "./types";
 
 function arraysEqual(left: string[], right: string[]) {
@@ -156,6 +156,15 @@ export function createCommandStore(options: CommandStoreOptions = {}): CommandSt
   let registrationBatchId = 0;
   let pendingItems: Map<string, CommandItemData> | null = null;
   let hasUnsentChanges = false;
+  // Almost every id has just one mounted item. Only allocate a set for shared ids.
+  type ItemListener = () => void;
+  const itemListeners = new Map<string, ItemListener | Set<ItemListener>>();
+  let lastEmitted = state;
+
+  function notifyItem(callbacks?: ItemListener | Set<ItemListener>) {
+    if (typeof callbacks === "function") callbacks();
+    else callbacks?.forEach((callback) => callback());
+  }
 
   function emit() {
     if (registrationBatchDepth > 0) {
@@ -164,6 +173,35 @@ export function createCommandStore(options: CommandStoreOptions = {}): CommandSt
     }
 
     hasUnsentChanges = false;
+    const previous = lastEmitted;
+    lastEmitted = state;
+    const { selectedId, search, filteredIds, items } = state;
+    // Without a search all items are visible, even before registration. Arrow keys
+    // and pointer moves only change the status of the old and new selections.
+    if (Boolean(previous.search) !== Boolean(search) || (search && previous.items !== items)) {
+      for (const callbacks of itemListeners.values()) notifyItem(callbacks);
+    } else {
+      const selectionChanged = previous.selectedId !== selectedId;
+      if (search && previous.filteredIds !== filteredIds) {
+        // On successive keystrokes most items stay hidden. Notify just those entering
+        // or leaving the results, excluding selections notified separately below.
+        const before = filteredIdSet(previous.filteredIds);
+        const after = filteredIdSet(filteredIds);
+        const changingSelection = (id: string) =>
+          selectionChanged && (id === previous.selectedId || id === selectedId);
+        for (const id of before) {
+          if (!after.has(id) && !changingSelection(id)) notifyItem(itemListeners.get(id));
+        }
+        for (const id of after) {
+          if (!before.has(id) && !changingSelection(id)) notifyItem(itemListeners.get(id));
+        }
+      }
+      if (selectionChanged) {
+        if (previous.selectedId !== null) notifyItem(itemListeners.get(previous.selectedId));
+        if (selectedId !== null) notifyItem(itemListeners.get(selectedId));
+      }
+    }
+
     for (const listener of listeners) {
       listener();
     }
@@ -337,6 +375,23 @@ export function createCommandStore(options: CommandStoreOptions = {}): CommandSt
       return state;
     },
 
+    subscribeItem(id, callback) {
+      const current = itemListeners.get(id);
+      if (!current) itemListeners.set(id, callback);
+      else if (typeof current === "function") itemListeners.set(id, new Set([current, callback]));
+      else current.add(callback);
+
+      return () => {
+        const callbacks = itemListeners.get(id);
+        if (callbacks instanceof Set) {
+          callbacks.delete(callback);
+          if (!callbacks.size) itemListeners.delete(id);
+        } else if (callbacks === callback) {
+          itemListeners.delete(id);
+        }
+      };
+    },
+
     subscribe(callback: () => void) {
       listeners.add(callback);
       return () => {
@@ -408,29 +463,28 @@ export function createCommandStore(options: CommandStoreOptions = {}): CommandSt
 
     syncOrder(ids: string[]) {
       applyPendingItems();
-      const position = new Map<string, number>();
-      for (const [index, id] of ids.entries()) {
-        position.set(id, index);
+      // On mount the DOM usually matches registration order. Still run selection below:
+      // a new search can request the first enabled result even when nothing moved.
+      let filteredIds = state.filteredIds;
+      if (!arraysEqual(ids, filteredIds)) {
+        const position = new Map<string, number>();
+        for (const [index, id] of ids.entries()) {
+          position.set(id, index);
+        }
+        filteredIds = reorderByPosition(filteredIds, position);
       }
-
-      const filteredIds = reorderByPosition(state.filteredIds, position);
-      const orderChanged = !arraysEqual(filteredIds, state.filteredIds);
+      const orderChanged =
+        filteredIds !== state.filteredIds && !arraysEqual(filteredIds, state.filteredIds);
 
       // While nothing is being ranked, the visible order is the order the items were written
       // in. Remember it, so that order can be restored after a search.
       let items = state.items;
-      if (!isRanking()) {
-        const currentKeys = Array.from(state.items.keys());
-        const orderedKeys = reorderByPosition(currentKeys, position);
-
-        if (!arraysEqual(currentKeys, orderedKeys)) {
-          items = new Map();
-          for (const key of orderedKeys) {
-            const item = state.items.get(key);
-            if (item) {
-              items.set(key, item);
-            }
-          }
+      if (orderChanged && !isRanking()) {
+        // Without ranking, filteredIds contains every item in written order.
+        items = new Map();
+        for (const key of filteredIds) {
+          const item = state.items.get(key);
+          if (item) items.set(key, item);
         }
       }
 

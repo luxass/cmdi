@@ -4,7 +4,7 @@ import { CommandItem, GroupContext } from "./components";
 import {
   RegistrationBatchEnd,
   RegistrationBatchStart,
-  isInFilteredIds,
+  hasVisibleGroup,
   useCommandState,
   useOptionalCommandPalette,
 } from "./context";
@@ -183,15 +183,25 @@ export const CommandActions = React.forwardRef<HTMLDivElement, CommandActionsPro
     const enclosingGroupId = React.useContext(GroupContext);
     const ownBlockId = React.useId();
     const blockId = enclosingGroupId ?? ownBlockId;
-    const hasVisibleItem = useCommandState((state) => {
-      for (const item of state.items.values()) {
-        if (item.groupId === blockId && isInFilteredIds(state, item.id)) {
-          return true;
-        }
-      }
+    const hasVisibleItem = useCommandState((state) => hasVisibleGroup(state, blockId));
 
-      return false;
-    });
+    // Registration changes the block's visibility. Reuse its children while the
+    // action snapshot is unchanged instead of rendering every item a second time.
+    const actionItems = React.useMemo(
+      () =>
+        actions.map((action) => (
+          <CommandItem
+            key={action.id ?? action.value}
+            value={action.value}
+            keywords={action.keywords}
+            disabled={action.disabled}
+            onSelect={() => action.onSelect()}
+          >
+            {action.value}
+          </CommandItem>
+        )),
+      [actions],
+    );
 
     if (actions.length === 0) {
       return null;
@@ -201,17 +211,7 @@ export const CommandActions = React.forwardRef<HTMLDivElement, CommandActionsPro
       <GroupContext.Provider value={blockId}>
         <div ref={ref} cmd-actions="" className={className} hidden={!hasVisibleItem} {...props}>
           <RegistrationBatchStart />
-          {actions.map((action) => (
-            <CommandItem
-              key={action.id ?? action.value}
-              value={action.value}
-              keywords={action.keywords}
-              disabled={action.disabled}
-              onSelect={() => action.onSelect()}
-            >
-              {action.value}
-            </CommandItem>
-          ))}
+          {actionItems}
           <RegistrationBatchEnd />
         </div>
       </GroupContext.Provider>

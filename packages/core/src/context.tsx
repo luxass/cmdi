@@ -6,7 +6,6 @@ import {
   useSyncExternalStore,
   useCallback,
   useEffect,
-  useRef,
 } from "react";
 
 import type { CommandProviderProps, CommandState, CommandStore } from "./types";
@@ -81,18 +80,7 @@ export function isInFilteredIds(state: CommandState, id: string): boolean {
 
 export function useCommandState<T>(selector: (state: CommandState) => T): T {
   const store = useStore();
-  const selectorRef = useRef(selector);
-  selectorRef.current = selector;
-
-  const lastRef = useRef(selectorRef.current(store.getState()));
-
-  const getSnapshot = useCallback(() => {
-    const next = selectorRef.current(store.getState());
-    if (!Object.is(next, lastRef.current)) {
-      lastRef.current = next;
-    }
-    return lastRef.current;
-  }, [store]);
+  const getSnapshot = () => selector(store.getSnapshot ? store.getSnapshot() : store.getState());
 
   // The third argument is the snapshot for server rendering. Without it React throws
   // "Missing getServerSnapshot" as soon as a palette is rendered on a server.
@@ -154,20 +142,25 @@ export function useCommandItem(
   keywords?: string[],
   disabled?: boolean,
   groupId?: string,
+  inferValue?: () => string | undefined,
 ) {
   const store = useStore();
   const id = useId();
-  const isSelected = useCommandState((state) => state.selectedId === id);
-  // An item registers in an effect, after its first render. Without a search every registered
-  // item is shown, so show it from the first render too. Otherwise each item renders twice when
-  // a list mounts: empty, then again with its content once the registrations land.
-  const isVisible = useCommandState((state) => {
-    if (!value) {
-      return true;
+  // A primitive snapshot lets selection and visibility share one subscription.
+  const status = useCommandState((state) => {
+    if (state.search) {
+      // An unregistered item without a value must render once so we can read its text.
+      const visible = state.items.has(id) ? isInFilteredIds(state, id) : !value;
+      if (!visible) {
+        return "hidden";
+      }
     }
-
-    return state.items.has(id) ? isInFilteredIds(state, id) : state.search === "";
+    return state.selectedId === id ? "selected" : "visible";
   });
+  const isSelected = status === "selected";
+  const isVisible = status !== "hidden";
+  // A remounted node needs its inferred data-value again. Explicit values are rendered by React.
+  const inferOnMount = Boolean(inferValue && isVisible);
 
   // Callers usually write keywords as an array literal, which is a new array on every render.
   // Keying on the contents keeps the same array until a keyword actually changes.
@@ -177,12 +170,13 @@ export function useCommandItem(
   // Registering again updates the item in place. Unregistering on every change instead would
   // move the item to the end of the order and drop the selection when it was the selected one.
   useEffect(() => {
-    if (value) {
-      store.registerItem(id, { id, value, keywords: stableKeywords, disabled, groupId });
+    const label = value || inferValue?.();
+    if (label) {
+      store.registerItem(id, { id, value: label, keywords: stableKeywords, disabled, groupId });
     } else {
       store.unregisterItem(id);
     }
-  }, [id, value, stableKeywords, disabled, groupId, store]);
+  }, [id, value, stableKeywords, disabled, groupId, store, inferValue, inferOnMount]);
 
   useEffect(() => {
     return () => {

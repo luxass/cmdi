@@ -166,6 +166,23 @@ describe("registration batches", () => {
     expect(store.getState().selectedId).toBe("b");
   });
 
+  it("does not rebuild the partial list when React subscribes and checks the snapshot", () => {
+    const store = createStoreWithItems(["a"]);
+    const before = store.getState();
+    const listener = vi.fn();
+
+    store.beginRegistrationBatch();
+    store.registerItem("b", { id: "b", value: "b" });
+    store.subscribe(listener);
+    expect(store.getSnapshot?.()).toBe(before);
+    store.registerItem("c", { id: "c", value: "c" });
+    expect(store.getSnapshot?.()).toBe(before);
+    store.endRegistrationBatch();
+
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(store.getSnapshot?.().filteredIds).toEqual(["a", "b", "c"]);
+  });
+
   it("returns the collected items while a batch is open", () => {
     const store = createStoreWithItems(["a"]);
 

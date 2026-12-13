@@ -51,7 +51,15 @@ function extractItemText(node: Node): string {
     return "";
   }
 
-  return Array.from(node.childNodes).map(extractItemText).join(" ");
+  // Walk siblings directly rather than allocating two arrays for every label.
+  let text = "";
+  for (let child = node.firstChild; child; child = child.nextSibling) {
+    const part = extractItemText(child);
+    if (part) {
+      text = text ? text + " " + part : part;
+    }
+  }
+  return text;
 }
 
 /** True while results are shown best match first instead of in the order they were written. */
@@ -358,37 +366,39 @@ export const CommandItem = React.forwardRef<HTMLDivElement, CommandItemProps>(fu
 ) {
   const groupId = React.useContext(GroupContext);
   const localRef = React.useRef<HTMLDivElement>(null);
-  const [resolvedValue, setResolvedValue] = React.useState(value);
+  const inferredValue = React.useRef<string | undefined>(undefined);
+
+  // Read once during registration, not during render. Hidden items keep their last label
+  // until they have a node again. A new set of children can change the label in place.
+  const inferValue = React.useCallback(() => {
+    const node = localRef.current;
+    if (node) {
+      const label = normalizeText(extractItemText(node));
+      inferredValue.current = label || undefined;
+      if (label) {
+        node.dataset.value = label;
+      } else {
+        delete node.dataset.value;
+      }
+    }
+    return inferredValue.current;
+  }, [children, forceMount]);
+
   const { id, isSelected, isVisible } = useCommandItem(
-    resolvedValue,
+    value,
     keywords,
     disabled,
     groupId ?? undefined,
+    value ? undefined : inferValue,
   );
   const store = useStore();
-
-  React.useEffect(() => {
-    if (value) {
-      setResolvedValue(value);
-      return;
-    }
-
-    const node = localRef.current;
-    if (!node) {
-      return;
-    }
-
-    const inferredValue = normalizeText(extractItemText(node));
-    if (inferredValue && inferredValue !== resolvedValue) {
-      setResolvedValue(inferredValue);
-    }
-  }, [children, resolvedValue, value]);
 
   if (!isVisible && !forceMount) {
     return null;
   }
 
   const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    const resolvedValue = value || inferredValue.current;
     if (!disabled && resolvedValue) {
       store.selectItem(id);
       onSelect?.(resolvedValue);
@@ -424,12 +434,12 @@ export const CommandItem = React.forwardRef<HTMLDivElement, CommandItemProps>(fu
       data-selected={isSelected}
       data-disabled={disabled}
       data-visible={isVisible}
-      data-value={resolvedValue}
+      data-value={value || undefined}
       id={id}
       onClick={handleClick}
       onPointerMove={handlePointerMove}
     >
-      {children ?? resolvedValue}
+      {children ?? value}
     </div>
   );
 });

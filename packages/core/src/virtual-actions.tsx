@@ -11,23 +11,63 @@ interface VirtualActionsProps extends React.HTMLAttributes<HTMLDivElement> {
   overscan?: number;
 }
 
+interface VirtualRows {
+  actions: CommandAction[];
+  rows: Map<string, CommandAction>;
+  nextId: number;
+}
+
+/** Preserve identity across removals without putting labels in DOM ids. */
+function reconcileRows(
+  prefix: string,
+  actions: CommandAction[],
+  previous?: VirtualRows,
+): VirtualRows {
+  let priorIds: Map<string, string> | undefined;
+  if (previous) {
+    priorIds = new Map();
+    for (const [id, action] of previous.rows) {
+      priorIds.set(action.id ?? action.value, id);
+    }
+  }
+
+  let nextId = previous?.nextId ?? 0;
+  const rows = new Map<string, CommandAction>();
+  for (const action of actions) {
+    const key = action.id ?? action.value;
+    const id = priorIds?.get(key) ?? `${prefix}-${nextId++}`;
+    priorIds?.delete(key);
+    rows.set(id, action);
+  }
+  return { actions, rows, nextId };
+}
+
 /** Register the data, not the mounted rows. Scrolling must never change the search results. */
 function useVirtualActions(actions: CommandAction[]) {
   const store = useStore();
   const prefix = React.useId();
   const groupId = React.useContext(GroupContext) ?? prefix;
-  const rows = React.useMemo(() => {
-    const entries = new Map<string, CommandAction>();
-    actions.forEach((action, index) => entries.set(`${prefix}-${index}`, action));
-    return entries;
-  }, [actions, prefix]);
+  const [snapshot, setSnapshot] = React.useState(() => reconcileRows(prefix, actions));
+  if (snapshot.actions !== actions) {
+    setSnapshot(reconcileRows(prefix, actions, snapshot));
+  }
+  const { rows } = snapshot;
   const registered = React.useRef(new Map<string, CommandAction>());
 
   React.useEffect(() => {
     store.beginRegistrationBatch();
     try {
+      // Existing entries retain their position in the store's map. Only reinsert the
+      // suffix after the first insertion or move, so metadata edits leave order alone.
+      const next = rows.keys();
+      let reordered = false;
       for (const id of registered.current.keys()) {
-        if (!rows.has(id)) store.unregisterItem(id);
+        if (!rows.has(id)) {
+          store.unregisterItem(id);
+          continue;
+        }
+        reordered ||= next.next().value !== id;
+        if (reordered) store.unregisterItem(id);
       }
       for (const [id, { value, disabled, keywords }] of rows) {
         store.registerItem(id, { id, value, disabled, keywords, groupId });
@@ -82,6 +122,19 @@ function useVirtualWindow(
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
     observer?.observe(list);
     observer?.observe(node);
+    // A heading or another block can resize and move this window without changing
+    // either the viewport height or the virtual block's own height.
+    if (observer) {
+      for (let child: Element | null = node; child && child !== list; child = child.parentElement) {
+        for (
+          let sibling = child.previousElementSibling;
+          sibling;
+          sibling = sibling.previousElementSibling
+        ) {
+          observer.observe(sibling);
+        }
+      }
+    }
     list.addEventListener("scroll", measure, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
@@ -120,11 +173,17 @@ export const VirtualActions = React.forwardRef<HTMLDivElement, VirtualActionsPro
     }, [ids]);
 
     // The list's subscription can fire before an offscreen option has mounted.
+    // Metadata updates must not pull the viewport back to an unchanged selection.
+    const search = useCommandState((state) => state.search);
+    const lastSelection = React.useRef<{ id: string | null; search: string }>({ id: null, search });
     React.useLayoutEffect(() => {
+      if (lastSelection.current.id === selectedId && lastSelection.current.search === search)
+        return;
+      lastSelection.current = { id: selectedId, search };
       if (selectedId && rows.has(selectedId)) {
         document.getElementById(selectedId)?.scrollIntoView({ block: "nearest" });
       }
-    }, [selectedId, rows, ids]);
+    }, [selectedId, search, rows]);
 
     const start = Math.max(0, range.start - buffer);
     const end = Math.min(ids.length, range.end + buffer);

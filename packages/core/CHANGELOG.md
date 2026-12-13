@@ -1,5 +1,19 @@
 # @cmdi/core
 
+## 0.2.0
+
+### Minor Changes
+
+- [#36](https://github.com/luxass/cmdi/pull/36) [`891afd2`](https://github.com/luxass/cmdi/commit/891afd276ac5dbce3a36dea0b22edf9066d4c608) Thanks [@luxass](https://github.com/luxass)! - Add opt-in virtualization to `Command.Actions`. Set `virtualized` inside a scrollable `Command.List` to keep all registered actions searchable while rendering only the visible rows, a buffer, and the active option. Use `itemHeight` and `overscan` to adjust the fixed row height and buffer size.
+
+### Patch Changes
+
+- [#32](https://github.com/luxass/cmdi/pull/32) [`92d0488`](https://github.com/luxass/cmdi/commit/92d04883984b39c47d98f6e1f02db29beea20607) Thanks [@luxass](https://github.com/luxass)! - Open large palettes faster. Items without a `value` prop now register their text without a second render. React subscriptions no longer rebuild the list after each item registers.
+
+- [#39](https://github.com/luxass/cmdi/pull/39) [`a22f2c9`](https://github.com/luxass/cmdi/commit/a22f2c9f2e7fca00940b86931eec6462d10b8094) Thanks [@luxass](https://github.com/luxass)! - Keep keyboard navigation in sync with the displayed order when registered actions move.
+
+- [#35](https://github.com/luxass/cmdi/pull/35) [`bf0bf64`](https://github.com/luxass/cmdi/commit/bf0bf6461ce2f0d718ad807b456c7d8472c038d8) Thanks [@luxass](https://github.com/luxass)! - Reduce work when searching and navigating large palettes. Commands now skip redundant sorting, keep unchanged rows in place, and notify only the affected items when the selection moves.
+
 ## 0.1.1
 
 ### Patch Changes

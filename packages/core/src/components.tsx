@@ -4,7 +4,7 @@ import {
   CommandProvider,
   RegistrationBatchEnd,
   RegistrationBatchStart,
-  isInFilteredIds,
+  hasVisibleGroup,
   useCommandItem,
   useCommandListId,
   useCommandState,
@@ -26,6 +26,9 @@ import type { CommandStore, CommandStoreOptions } from "./types";
  * inside a group. The block uses it to hide itself while none of its items match the search.
  */
 export const GroupContext = React.createContext<string | null>(null);
+
+/** Lets mounted actions request an order check when React moves existing rows. */
+export const ListOrderContext = React.createContext<(() => void) | null>(null);
 
 function normalizeText(value: string) {
   return value.replace(/\s+/g, " ").trim();
@@ -247,6 +250,10 @@ export const CommandList = React.forwardRef<HTMLDivElement, CommandListProps>(fu
   const store = useStore();
   const listId = useCommandListId();
   const listRef = React.useRef<HTMLDivElement>(null);
+  const [actionRevision, requestOrderCheck] = React.useReducer(
+    (revision: number) => revision + 1,
+    0,
+  );
   const filteredIds = useCommandState((state) => state.filteredIds);
   const search = useCommandState((state) => state.search);
 
@@ -304,7 +311,7 @@ export const CommandList = React.forwardRef<HTMLDivElement, CommandListProps>(fu
     const order = getListOrder(list);
     store.syncOrder(order.ids);
     setPositions(order.positions);
-  }, [filteredIds, restoreWrittenOrder, search, store]);
+  }, [actionRevision, filteredIds, restoreWrittenOrder, search, store]);
 
   // Offscreen selections mount during render. Scroll only after the list has
   // moved ranked blocks, not on unrelated registrations or metadata edits.
@@ -332,7 +339,9 @@ export const CommandList = React.forwardRef<HTMLDivElement, CommandListProps>(fu
       className={className}
       role="listbox"
     >
-      <ListPositionsContext.Provider value={positions}>{children}</ListPositionsContext.Provider>
+      <ListOrderContext.Provider value={requestOrderCheck}>
+        <ListPositionsContext.Provider value={positions}>{children}</ListPositionsContext.Provider>
+      </ListOrderContext.Provider>
     </div>
   );
 });
@@ -454,15 +463,7 @@ export interface CommandGroupProps extends React.HTMLAttributes<HTMLDivElement> 
 export const CommandGroup = React.forwardRef<HTMLDivElement, CommandGroupProps>(
   function CommandGroup({ children, heading, className, forceMount, value, ...props }, ref) {
     const groupId = React.useId();
-    const isVisible = useCommandState((state) => {
-      for (const item of state.items.values()) {
-        if (item.groupId === groupId && isInFilteredIds(state, item.id)) {
-          return true;
-        }
-      }
-
-      return false;
-    });
+    const isVisible = useCommandState((state) => hasVisibleGroup(state, groupId));
 
     const hidden = !forceMount && !isVisible;
 

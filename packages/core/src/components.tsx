@@ -232,6 +232,10 @@ export const CommandInput = React.forwardRef<HTMLInputElement, CommandInputProps
   },
 );
 
+// Only mounted items in a partly virtual list need explicit set positions.
+type ListPositions = ReturnType<typeof getListOrder>["positions"];
+const ListPositionsContext = React.createContext<ListPositions>(null);
+
 export interface CommandListProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
 }
@@ -245,6 +249,9 @@ export const CommandList = React.forwardRef<HTMLDivElement, CommandListProps>(fu
   const listRef = React.useRef<HTMLDivElement>(null);
   const filteredIds = useCommandState((state) => state.filteredIds);
   const search = useCommandState((state) => state.search);
+
+  const selectedId = useCommandState((state) => state.selectedId);
+  const [positions, setPositions] = React.useState<ListPositions>(null);
 
   // Whether this list has moved its elements out of the order they were written in, and the
   // written order of groups and action blocks to go back to.
@@ -294,30 +301,20 @@ export const CommandList = React.forwardRef<HTMLDivElement, CommandListProps>(fu
     }
 
     // The DOM is now in the order the user sees. Arrow keys follow the store's order, so tell it.
-    store.syncOrder(getListOrder(list));
+    const order = getListOrder(list);
+    store.syncOrder(order.ids);
+    setPositions(order.positions);
   }, [filteredIds, restoreWrittenOrder, search, store]);
 
-  React.useEffect(() => {
-    let lastSelectedId: string | null = null;
-
-    return store.subscribe(() => {
-      const { selectedId } = store.getState();
-      if (selectedId === lastSelectedId) {
-        return;
-      }
-
-      lastSelectedId = selectedId;
-
-      if (!selectedId || !listRef.current) {
-        return;
-      }
-
-      const element = document.getElementById(selectedId);
-      if (element && listRef.current.contains(element)) {
-        element.scrollIntoView({ block: "nearest" });
-      }
-    });
-  }, [store]);
+  // Offscreen selections mount during render. Scroll only after the list has
+  // moved ranked blocks, not on unrelated registrations or metadata edits.
+  React.useLayoutEffect(() => {
+    if (!selectedId || store.getState().selectedId !== selectedId) return;
+    const option = document.getElementById(selectedId);
+    if (option && listRef.current?.contains(option)) {
+      option.scrollIntoView({ block: "nearest" });
+    }
+  }, [selectedId, search, store]);
 
   return (
     <div
@@ -335,7 +332,7 @@ export const CommandList = React.forwardRef<HTMLDivElement, CommandListProps>(fu
       className={className}
       role="listbox"
     >
-      {children}
+      <ListPositionsContext.Provider value={positions}>{children}</ListPositionsContext.Provider>
     </div>
   );
 });
@@ -365,6 +362,7 @@ export const CommandItem = React.forwardRef<HTMLDivElement, CommandItemProps>(fu
   ref,
 ) {
   const groupId = React.useContext(GroupContext);
+  const positions = React.useContext(ListPositionsContext);
   const localRef = React.useRef<HTMLDivElement>(null);
   const inferredValue = React.useRef<string | undefined>(undefined);
 
@@ -431,6 +429,8 @@ export const CommandItem = React.forwardRef<HTMLDivElement, CommandItemProps>(fu
       role="option"
       aria-disabled={Boolean(disabled)}
       aria-selected={isSelected}
+      aria-posinset={positions?.mounted.get(id) ?? props["aria-posinset"]}
+      aria-setsize={positions?.size ?? props["aria-setsize"]}
       data-selected={isSelected}
       data-disabled={disabled}
       data-visible={isVisible}

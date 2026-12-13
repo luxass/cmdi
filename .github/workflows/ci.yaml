@@ -17,8 +17,7 @@ jobs:
     permissions:
       contents: read
     with:
-      node-version: ""
-      node-version-file: .nvmrc
+      node-version: "26"
       fmt: true
       fmt-script: "format:check"
 
@@ -27,5 +26,4 @@ jobs:
     permissions:
       contents: read
     with:
-      node-version: ""
-      node-version-file: .nvmrc
+      node-version: "26"

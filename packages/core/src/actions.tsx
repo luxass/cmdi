@@ -9,6 +9,7 @@ import {
   useOptionalCommandPalette,
 } from "./context";
 import type { CommandAction } from "./types";
+import { VirtualActions } from "./virtual-actions";
 
 interface PaletteActionRegistry {
   listeners: Set<() => void>;
@@ -155,10 +156,16 @@ export function useCommandActions(
 
 export interface CommandActionsProps extends React.HTMLAttributes<HTMLDivElement> {
   palette?: string;
+  /** Render only the viewport, overscan and active option inside a scrollable Command.List. */
+  virtualized?: boolean;
+  /** Fixed row height in pixels for virtualized actions. Defaults to 32. */
+  itemHeight?: number;
+  /** Extra rows on each side of the viewport. Defaults to 4. */
+  overscan?: number;
 }
 
 export const CommandActions = React.forwardRef<HTMLDivElement, CommandActionsProps>(
-  function CommandActions({ palette, className, ...props }, ref) {
+  function CommandActions({ palette, virtualized, itemHeight, overscan, ...props }, ref) {
     const resolvedPalette = useResolvedPalette(palette);
     const actions = React.useSyncExternalStore(
       React.useCallback(
@@ -178,6 +185,28 @@ export const CommandActions = React.forwardRef<HTMLDivElement, CommandActionsPro
       getServerActions,
     );
 
+    if (virtualized) {
+      if (!actions.length) return null;
+      return (
+        <VirtualActions
+          {...props}
+          ref={ref}
+          actions={actions}
+          itemHeight={itemHeight}
+          overscan={overscan}
+        />
+      );
+    }
+    return <MountedActions {...props} ref={ref} actions={actions} />;
+  },
+);
+
+interface MountedActionsProps extends React.HTMLAttributes<HTMLDivElement> {
+  actions: CommandAction[];
+}
+
+const MountedActions = React.forwardRef<HTMLDivElement, MountedActionsProps>(
+  function MountedActions({ actions, className, ...props }, ref) {
     // Inside a Command.Group the actions belong to that group, which already hides itself.
     // Outside a group the block is its own unit, so it hides itself while no action matches.
     const enclosingGroupId = React.useContext(GroupContext);

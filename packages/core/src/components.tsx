@@ -14,7 +14,7 @@ import type { WrittenBlockOrder } from "./order";
 import {
   applyBlockOrderByBestItem,
   applyItemOrder,
-  getItemIdsInDomOrder,
+  getListOrder,
   recordWrittenBlockOrder,
   restoreWrittenBlockOrder,
 } from "./order";
@@ -294,7 +294,7 @@ export const CommandList = React.forwardRef<HTMLDivElement, CommandListProps>(fu
     }
 
     // The DOM is now in the order the user sees. Arrow keys follow the store's order, so tell it.
-    store.syncOrder(getItemIdsInDomOrder(list));
+    store.syncOrder(getListOrder(list));
   }, [filteredIds, restoreWrittenOrder, search, store]);
 
   React.useEffect(() => {

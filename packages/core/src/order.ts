@@ -8,7 +8,15 @@
  * written order restorable once the search is cleared.
  */
 
-const ITEM_SELECTOR = "[cmd-item]";
+// A virtual block owns its rows' positions. Treat the block as one DOM node, but
+// expand its entire result list when synchronizing keyboard order with the store.
+const ITEM_SELECTOR = "[cmd-item]:not([cmd-virtual-item])";
+const ORDER_SELECTOR = `${ITEM_SELECTOR}, [cmd-virtual-actions]`;
+const virtualOrders = new WeakMap<Element, string[]>();
+
+export function setVirtualOrder(block: Element, ids: string[]) {
+  virtualOrders.set(block, ids);
+}
 
 /** Elements whose direct children are ordered as a unit: a group's items, registered actions, the list. */
 const ITEM_CONTAINER_SELECTOR = "[cmd-group-items], [cmd-actions], [cmd-list]";
@@ -66,6 +74,21 @@ export function getItemIdsInDomOrder(list: Element): string[] {
   return Array.from(list.querySelectorAll(ITEM_SELECTOR))
     .map((item) => item.id)
     .filter((id) => id !== "");
+}
+
+/** Expand virtual blocks in place so navigation includes offscreen rows. */
+export function getListOrder(list: Element): string[] {
+  if (!list.querySelector("[cmd-virtual-actions]")) return getItemIdsInDomOrder(list);
+  const ids: string[] = [];
+  for (const element of list.querySelectorAll(ORDER_SELECTOR)) {
+    const virtual = virtualOrders.get(element);
+    if (virtual) {
+      for (const id of virtual) ids.push(id);
+    } else if (element.id) {
+      ids.push(element.id);
+    }
+  }
+  return ids;
 }
 
 /**
@@ -141,10 +164,12 @@ export function applyBlockOrderByBestItem(list: Element, orderedIds: string[]) {
   }
 
   applyBlockOrder(list, (block) => {
-    let best = UNRANKED;
+    const first = virtualOrders.get(block)?.[0];
+    let best = first ? (rankById.get(first) ?? UNRANKED) : UNRANKED;
 
-    for (const item of Array.from(block.querySelectorAll(ITEM_SELECTOR))) {
-      best = Math.min(best, rankById.get(item.id) ?? UNRANKED);
+    for (const item of block.querySelectorAll(ORDER_SELECTOR)) {
+      const id = virtualOrders.get(item)?.[0] ?? item.id;
+      best = Math.min(best, rankById.get(id) ?? UNRANKED);
     }
 
     return best;
